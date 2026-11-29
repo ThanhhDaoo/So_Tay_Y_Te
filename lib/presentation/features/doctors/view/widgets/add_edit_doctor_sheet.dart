@@ -106,7 +106,8 @@ class _AddEditDoctorSheetState extends State<AddEditDoctorSheet> {
   }
 
   Future<void> _pickDoctorAvatar() async {
-    final ocr = sl.isRegistered<OcrService>() ? sl<OcrService>() : OcrServiceImpl();
+    final ocr =
+        sl.isRegistered<OcrService>() ? sl<OcrService>() : OcrServiceImpl();
     final picked = await ocr.pickImage(source: ImageSource.gallery);
     if (picked != null && mounted) {
       setState(() => _avatarPath = picked);
@@ -125,30 +126,32 @@ class _AddEditDoctorSheetState extends State<AddEditDoctorSheet> {
     return Row(
       children: [
         Container(
-          width: 72,
-          height: 72,
+          width: 64,
+          height: 64,
           decoration: BoxDecoration(
-            color: AppColors.surfaceCream,
-            shape: BoxShape.circle,
-            border: Border.all(color: AppColors.primary, width: 2),
+            color: AppColors.iceAccentCream,
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: AppColors.iceBorderCream, width: 1.5),
             image: img != null
                 ? DecorationImage(image: img, fit: BoxFit.cover)
                 : null,
           ),
+          alignment: Alignment.center,
           child: img == null
               ? const Icon(
                   Icons.medical_services_rounded,
-                  size: 34,
+                  size: 30,
                   color: AppColors.primary,
                 )
               : null,
         ),
-        const SizedBox(width: 14),
+        const SizedBox(width: 16),
         Expanded(
           child: SeniorActionButton(
             label: 'Chọn ảnh đại diện bác sĩ',
             icon: Icons.photo_library_rounded,
             variant: SeniorButtonVariant.secondaryOutline,
+            minHeight: 52,
             onPressed: _pickDoctorAvatar,
           ),
         ),
@@ -166,60 +169,61 @@ class _AddEditDoctorSheetState extends State<AddEditDoctorSheet> {
         maxHeight: MediaQuery.sizeOf(context).height * 0.92,
       ),
       decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+        color: AppColors.iceBackground,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        border: Border(
+          top: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
+        ),
       ),
-      padding: EdgeInsets.fromLTRB(20, 18, 20, 20 + bottomInset + bottomPad),
+      padding: EdgeInsets.fromLTRB(16, 16, 16, 24 + bottomInset + bottomPad),
       child: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(
-                  Icons.person_add_alt_1_rounded,
-                  size: 30,
-                  color: AppColors.primary,
-                ),
-                const SizedBox(width: 10),
                 Expanded(
                   child: Text(
                     widget.existing != null
                         ? 'Cập Nhật Thông Tin Bác Sĩ'
                         : 'Thêm Bác Sĩ Đã Khám',
+                    textAlign: TextAlign.left,
                     style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w800,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w600,
                       color: AppColors.iceTextNavy,
+                      height: 1.4,
                     ),
                   ),
                 ),
+                const SizedBox(width: 12),
                 SeniorLabeledIconButton(
                   icon: Icons.close_rounded,
                   label: 'Đóng',
+                  color: AppColors.iceTextNavy,
                   onTap: () => Navigator.pop(context),
                 ),
               ],
             ),
             const SizedBox(height: 16),
-
             _buildAvatarPreview(),
             const SizedBox(height: 16),
-
             _SeniorField(
               controller: _nameCtrl,
               label: 'Họ tên bác sĩ (Bắt buộc) *',
               hint: 'VD: PGS.TS.BS Nguyễn Văn An',
               icon: Icons.badge_rounded,
             ),
-            const SizedBox(height: 14),
-
+            const SizedBox(height: 16),
             const Text(
               'Chọn nhanh chuyên khoa:',
+              textAlign: TextAlign.left,
               style: TextStyle(
                 fontSize: 16,
-                fontWeight: FontWeight.w700,
-                color: AppColors.iceTextSlate,
+                fontWeight: FontWeight.w600,
+                color: AppColors.iceTextNavy,
+                height: 1.4,
               ),
             ),
             const SizedBox(height: 8),
@@ -228,39 +232,63 @@ class _AddEditDoctorSheetState extends State<AddEditDoctorSheet> {
               runSpacing: 8,
               children: _specialtyPresets.map((sp) {
                 final active = _specialtyCtrl.text.trim() == sp;
-                return ChoiceChip(
-                  selected: active,
-                  selectedColor: AppColors.primary,
-                  onSelected: (_) => setState(() => _specialtyCtrl.text = sp),
-                  label: Text(
-                    sp,
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w700,
-                      color: active ? Colors.white : AppColors.iceTextNavy,
+                return Material(
+                  color: active
+                      ? AppColors.iceAccentCream
+                      : AppColors.surfaceLight,
+                  borderRadius: BorderRadius.circular(12),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(12),
+                    onTap: () => setState(() => _specialtyCtrl.text = sp),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 48),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 14,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: active
+                                ? AppColors.primary
+                                : AppColors.checkboxBorder,
+                            width: 1.5,
+                          ),
+                        ),
+                        child: Text(
+                          sp,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: active
+                                ? AppColors.primary
+                                : AppColors.iceTextNavy,
+                            height: 1.4,
+                          ),
+                        ),
+                      ),
                     ),
                   ),
                 );
               }).toList(),
             ),
-            const SizedBox(height: 12),
-
+            const SizedBox(height: 16),
             _SeniorField(
               controller: _specialtyCtrl,
               label: 'Chuyên khoa *',
               hint: 'VD: Nội Tim mạch',
               icon: Icons.local_hospital_rounded,
             ),
-            const SizedBox(height: 14),
-
+            const SizedBox(height: 16),
             _SeniorField(
               controller: _hospitalCtrl,
               label: 'Bệnh viện / Phòng khám *',
               hint: 'VD: Bệnh viện Đại học Y Dược',
               icon: Icons.apartment_rounded,
             ),
-            const SizedBox(height: 14),
-
+            const SizedBox(height: 16),
             _SeniorField(
               controller: _phoneCtrl,
               label: 'Số điện thoại liên hệ *',
@@ -268,16 +296,14 @@ class _AddEditDoctorSheetState extends State<AddEditDoctorSheet> {
               icon: Icons.phone_rounded,
               keyboardType: TextInputType.phone,
             ),
-            const SizedBox(height: 14),
-
+            const SizedBox(height: 16),
             _SeniorField(
               controller: _dateCtrl,
               label: 'Ngày khám gần nhất',
               hint: 'VD: 15/10/2026',
               icon: Icons.event_rounded,
             ),
-            const SizedBox(height: 14),
-
+            const SizedBox(height: 16),
             _SeniorField(
               controller: _noteCtrl,
               label: 'Ghi chú lần khám gần nhất',
@@ -285,25 +311,42 @@ class _AddEditDoctorSheetState extends State<AddEditDoctorSheet> {
               icon: Icons.notes_rounded,
               maxLines: 3,
             ),
-            const SizedBox(height: 12),
-
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: const Text(
-                'Đặt làm Bác sĩ theo dõi chính',
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700),
+            const SizedBox(height: 16),
+            Container(
+              decoration: BoxDecoration(
+                color: AppColors.surfaceLight,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: AppColors.checkboxBorder,
+                  width: 1.5,
+                ),
               ),
-              value: _isPrimary,
-              activeThumbColor: SeniorTokens.callActionGreen,
-              onChanged: (v) => setState(() => _isPrimary = v),
+              child: SwitchListTile(
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 4,
+                ),
+                title: const Text(
+                  'Đặt làm Bác sĩ theo dõi chính',
+                  textAlign: TextAlign.left,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.iceTextNavy,
+                    height: 1.4,
+                  ),
+                ),
+                value: _isPrimary,
+                activeThumbColor: AppColors.primary,
+                onChanged: (v) => setState(() => _isPrimary = v),
+              ),
             ),
-            const SizedBox(height: 12),
-
+            const SizedBox(height: 24),
             SeniorActionButton(
               label: 'Lưu vào danh bạ bác sĩ',
               icon: Icons.check_circle_rounded,
-              variant: SeniorButtonVariant.callNow,
-              minHeight: 56,
+              variant: SeniorButtonVariant.primary,
+              minHeight: 52,
               onPressed: () async {
                 if (_nameCtrl.text.trim().isEmpty ||
                     _phoneCtrl.text.trim().isEmpty) {
@@ -361,20 +404,60 @@ class _SeniorField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return TextField(
-      controller: controller,
-      keyboardType: keyboardType,
-      maxLines: maxLines,
-      style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
-      decoration: InputDecoration(
-        labelText: label,
-        hintText: hint,
-        labelStyle: const TextStyle(fontSize: 16),
-        prefixIcon: Icon(icon, size: 26, color: AppColors.primary),
-        border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(14),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          textAlign: TextAlign.left,
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            color: AppColors.iceTextNavy,
+            height: 1.4,
+          ),
         ),
-      ),
+        const SizedBox(height: 8),
+        TextField(
+          controller: controller,
+          keyboardType: keyboardType,
+          maxLines: maxLines,
+          style: const TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.w400,
+            color: AppColors.iceTextNavy,
+            height: 1.45,
+          ),
+          decoration: InputDecoration(
+            hintText: hint,
+            hintStyle: const TextStyle(
+              fontSize: 16,
+              color: AppColors.iceTextSlate,
+            ),
+            filled: true,
+            fillColor: AppColors.surfaceLight,
+            prefixIcon: Icon(icon, size: 24, color: AppColors.primary),
+            contentPadding: const EdgeInsets.all(16),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(
+                color: AppColors.checkboxBorder,
+                width: 1.5,
+              ),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(
+                color: AppColors.primary,
+                width: 1.5,
+              ),
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

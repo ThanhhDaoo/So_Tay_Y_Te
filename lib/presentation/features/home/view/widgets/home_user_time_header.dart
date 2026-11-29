@@ -5,7 +5,7 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../../core/theme/app_colors.dart';
 
 /// Khối định danh bệnh nhân & thời gian thực trên Trang chủ Sổ Tay Y Tế:
-/// Tỷ lệ chữ và khoảng cách cân đối chuẩn di động, không tràn viền hay rớt dòng.
+/// Nền trắng sạch, bo góc 16px, viền 1.5px rõ nét, căn lề trái, không tràn trên màn hình 360px.
 class HomeUserTimeHeader extends StatefulWidget {
   final String fullName;
   final String ageLabel;
@@ -95,11 +95,11 @@ class _HomeUserTimeHeaderState extends State<HomeUserTimeHeader> {
     }
 
     return Container(
-      width: 48,
-      height: 48,
+      width: 56,
+      height: 56,
       decoration: BoxDecoration(
         color: AppColors.iceAccentCream,
-        shape: BoxShape.circle,
+        borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.iceBorderCream, width: 1.5),
         image: provider != null
             ? DecorationImage(image: provider, fit: BoxFit.cover)
@@ -108,7 +108,7 @@ class _HomeUserTimeHeaderState extends State<HomeUserTimeHeader> {
       child: provider == null
           ? Icon(
               _genderFallbackIcon(widget.genderLabel),
-              size: 24,
+              size: 28,
               color: AppColors.primary,
             )
           : null,
@@ -127,56 +127,64 @@ class _HomeUserTimeHeaderState extends State<HomeUserTimeHeader> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          width: double.infinity,
+          padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: AppColors.surfaceLight,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: AppColors.iceCardBorder),
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColors.checkboxBorder, width: 1.5),
           ),
-          child: Row(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: InkWell(
-                  onTap: widget.onTapProfile,
-                  borderRadius: BorderRadius.circular(10),
+              InkWell(
+                onTap: widget.onTapProfile,
+                borderRadius: BorderRadius.circular(12),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
                   child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       _buildPortrait(),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: 16),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             const Text(
                               'Xin chào,',
+                              textAlign: TextAlign.left,
                               style: TextStyle(
-                                fontSize: 12.5,
+                                fontSize: 16,
                                 fontWeight: FontWeight.w400,
-                                color: AppColors.iceTextMuted,
+                                color: AppColors.iceTextSlate,
+                                height: 1.4,
                               ),
                             ),
-                            const SizedBox(height: 1),
+                            const SizedBox(height: 4),
                             Text(
                               widget.fullName,
-                              maxLines: 1,
+                              textAlign: TextAlign.left,
+                              maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                fontSize: 17,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: -0.2,
+                                fontSize: 20,
+                                fontWeight: FontWeight.w600,
                                 color: AppColors.iceTextNavy,
-                                height: 1.22,
+                                height: 1.4,
                               ),
                             ),
-                            const SizedBox(height: 2),
+                            const SizedBox(height: 4),
                             Text(
                               '${widget.ageLabel} • Giới tính: $genderText',
-                              maxLines: 1,
+                              textAlign: TextAlign.left,
+                              maxLines: 2,
                               overflow: TextOverflow.ellipsis,
                               style: const TextStyle(
-                                fontSize: 13,
+                                fontSize: 16,
                                 fontWeight: FontWeight.w500,
                                 color: AppColors.iceTextSlate,
+                                height: 1.4,
                               ),
                             ),
                           ],
@@ -186,46 +194,57 @@ class _HomeUserTimeHeaderState extends State<HomeUserTimeHeader> {
                   ),
                 ),
               ),
-              const SizedBox(width: 8),
-              Material(
-                color: AppColors.iceDangerBg,
-                borderRadius: BorderRadius.circular(10),
-                child: InkWell(
-                  onTap: widget.onOpenEmergencyCard,
-                  borderRadius: BorderRadius.circular(10),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 8,
-                    ),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(
-                        color: AppColors.iceDangerText.withValues(alpha: 0.22),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        SvgPicture.asset(
-                          'assets/icons/ic_nav_ice.svg',
-                          width: 15,
-                          height: 15,
-                          colorFilter: const ColorFilter.mode(
-                            AppColors.iceDangerText,
-                            BlendMode.srcIn,
-                          ),
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                child: Material(
+                  color: AppColors.surfaceLight,
+                  borderRadius: BorderRadius.circular(12),
+                  child: InkWell(
+                    onTap: widget.onOpenEmergencyCard,
+                    borderRadius: BorderRadius.circular(12),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 52),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 12,
                         ),
-                        const SizedBox(width: 5),
-                        const Text(
-                          'Thẻ ICE',
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w700,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
                             color: AppColors.iceDangerText,
+                            width: 1.5,
                           ),
                         ),
-                      ],
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            SvgPicture.asset(
+                              'assets/icons/ic_nav_ice.svg',
+                              width: 22,
+                              height: 22,
+                              colorFilter: const ColorFilter.mode(
+                                AppColors.iceDangerText,
+                                BlendMode.srcIn,
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            const Flexible(
+                              child: Text(
+                                'Mở Thẻ Cấp Cứu (ICE)',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.iceDangerText,
+                                  height: 1.4,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
                   ),
                 ),
@@ -233,121 +252,72 @@ class _HomeUserTimeHeaderState extends State<HomeUserTimeHeader> {
             ],
           ),
         ),
-        const SizedBox(height: 12),
-
+        const SizedBox(height: 16),
         Container(
           width: double.infinity,
+          padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.centerLeft,
-              end: Alignment.centerRight,
-              colors: [
-                Color(0xFF1E56A0),
-                Color(0xFF3E74C2),
-              ],
-            ),
+            color: AppColors.surfaceLight,
             borderRadius: BorderRadius.circular(16),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x1E1E56A0),
-                blurRadius: 12,
-                offset: Offset(0, 4),
-              ),
-            ],
+            border: Border.all(color: AppColors.checkboxBorder, width: 1.5),
           ),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(16),
-            child: Stack(
-              children: [
-                Positioned(
-                  right: -6,
-                  bottom: -12,
-                  child: Opacity(
-                    opacity: 0.14,
-                    child: SvgPicture.asset(
-                      'assets/icons/ic_prof_shield_watermark.svg',
-                      width: 88,
-                      height: 88,
-                      colorFilter: const ColorFilter.mode(
-                        Colors.white,
-                        BlendMode.srcIn,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Sổ Tay Y Tế • Nhật ký hôm nay',
+                textAlign: TextAlign.left,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.primary,
+                  height: 1.4,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                crossAxisAlignment: WrapCrossAlignment.end,
+                spacing: 12,
+                runSpacing: 4,
+                children: [
+                  Text(
+                    timeText,
+                    textAlign: TextAlign.left,
+                    style: const TextStyle(
+                      fontSize: 30,
+                      fontWeight: FontWeight.w700,
+                      fontFeatures: [FontFeature.tabularFigures()],
+                      color: AppColors.iceTextNavy,
+                      height: 1.3,
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 4),
+                    child: Text(
+                      dateText,
+                      textAlign: TextAlign.left,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.iceTextSlate,
+                        height: 1.4,
                       ),
                     ),
                   ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Đo huyết áp và uống thuốc đúng giờ mỗi ngày',
+                textAlign: TextAlign.left,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w400,
+                  color: AppColors.iceTextSlate,
+                  height: 1.45,
                 ),
-                Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 14,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.18),
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: const Text(
-                          'Sổ Tay Y Tế • Nhật ký hôm nay',
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 9),
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.baseline,
-                        textBaseline: TextBaseline.alphabetic,
-                        children: [
-                          Text(
-                            timeText,
-                            style: const TextStyle(
-                              fontSize: 23,
-                              fontWeight: FontWeight.w700,
-                              letterSpacing: -0.4,
-                              fontFeatures: [FontFeature.tabularFigures()],
-                              color: Colors.white,
-                              height: 1.1,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Flexible(
-                            child: Text(
-                              dateText,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w500,
-                                color: Color(0xFFEAF2FF),
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      const Text(
-                        'Đo huyết áp và uống thuốc đúng giờ mỗi ngày',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w400,
-                          color: Color(0xFFDCE8FF),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ],

@@ -15,10 +15,9 @@ import '../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 import '../../prescriptions/view/widgets/prescription_ocr_result_modal.dart';
 import '../../prescriptions/viewmodel/prescriptions_viewmodel.dart';
 
-/// Màn hình Chụp hình Scan chỉ số (Máy đo Huyết áp / Đơn thuốc) chuẩn 40+:
-/// Mở Camera hoặc Chọn ảnh từ thư viện -> Nhận diện văn bản/số bằng OCR ->
-/// Đổ số liệu (Tâm thu, Tâm trương, Nhịp tim) vào màn hình xác nhận chữ to (30px)
-/// để người lớn tuổi kiểm tra và bấm "Lưu vào hệ thống".
+/// Màn hình Chụp hình Scan chỉ số (Máy đo Huyết áp / Đơn thuốc) chuẩn Trợ năng người lớn tuổi:
+/// Tách bạch rõ ràng 3 con số Tâm thu (SYS), Tâm trương (DIA), Nhịp tim (PULSE) ở cỡ chữ 30px Bold,
+/// căn lề trái, viền 1.5px rõ nét, 1 nút Primary CTA duy nhất trên mỗi trạng thái màn hình.
 class BloodPressureScanScreen extends StatefulWidget {
   final OcrService? ocrService;
   final ElderCareRepository? elderCareRepository;
@@ -147,7 +146,7 @@ class _BloodPressureScanScreenState extends State<BloodPressureScanScreen> {
           'Đã lưu chỉ số $_sys/$_dia mmHg (Nhịp tim $_pulse l/p) vào hệ thống!',
           style: const TextStyle(fontSize: 16),
         ),
-        backgroundColor: SeniorTokens.callActionGreen,
+        backgroundColor: AppColors.reportTeal,
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -169,7 +168,7 @@ class _BloodPressureScanScreenState extends State<BloodPressureScanScreen> {
               'Đã lưu toa thuốc (${rxResult.medicines.length} loại) vào lịch uống thuốc!',
               style: const TextStyle(fontSize: 16),
             ),
-            backgroundColor: SeniorTokens.callActionGreen,
+            backgroundColor: AppColors.reportTeal,
           ),
         );
       },
@@ -178,7 +177,6 @@ class _BloodPressureScanScreenState extends State<BloodPressureScanScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final topPad = MediaQuery.paddingOf(context).top;
     final bottomPad = MediaQuery.paddingOf(context).bottom;
     final eval = DailyVitalLog(
       id: 'preview',
@@ -192,7 +190,6 @@ class _BloodPressureScanScreenState extends State<BloodPressureScanScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.iceBackground,
-      extendBodyBehindAppBar: true,
       appBar: MedVaultGlassAppBar(
         title: 'Chụp Quét Chỉ Số',
         onBack: () => Navigator.pop(context),
@@ -200,42 +197,45 @@ class _BloodPressureScanScreenState extends State<BloodPressureScanScreen> {
       body: ListView(
         padding: EdgeInsets.fromLTRB(
           AppLayoutTokens.screenPadding,
-          topPad + 66,
+          16,
           AppLayoutTokens.screenPadding,
-          bottomPad + 36,
+          bottomPad + 32,
         ),
         children: [
           if (_isScanning)
             SeniorCard(
-              padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 20),
+              padding: const EdgeInsets.all(20),
               child: const Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   SizedBox(
-                    width: 56,
-                    height: 56,
+                    width: 48,
+                    height: 48,
                     child: CircularProgressIndicator(
-                      strokeWidth: 5,
+                      strokeWidth: 4,
                       color: AppColors.primary,
                     ),
                   ),
-                  SizedBox(height: 18),
+                  SizedBox(height: 16),
                   Text(
                     'Đang đọc con số trên màn hình máy đo...',
-                    textAlign: TextAlign.center,
+                    textAlign: TextAlign.left,
                     style: TextStyle(
-                      fontSize: 19,
-                      fontWeight: FontWeight.w800,
+                      fontSize: 20,
+                      fontWeight: FontWeight.w600,
                       color: AppColors.iceTextNavy,
+                      height: 1.4,
                     ),
                   ),
                   SizedBox(height: 8),
                   Text(
                     'Hệ thống nhận diện chữ số thông minh đang bóc tách Tâm thu, Tâm trương và Nhịp tim.',
-                    textAlign: TextAlign.center,
+                    textAlign: TextAlign.left,
                     style: TextStyle(
                       fontSize: 16,
+                      fontWeight: FontWeight.w400,
                       color: AppColors.iceTextSlate,
-                      height: 1.4,
+                      height: 1.45,
                     ),
                   ),
                 ],
@@ -255,61 +255,97 @@ class _BloodPressureScanScreenState extends State<BloodPressureScanScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         SeniorCard(
-          padding: const EdgeInsets.all(22),
-          borderColor: AppColors.iceBorderCream,
+          padding: const EdgeInsets.all(16),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // Minh họa trực quan màn hình máy đo huyết áp điện tử
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(20),
+                padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: AppColors.iceMetricBox,
+                  color: AppColors.iceBackground,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: AppColors.iceCardBorder),
+                  border: Border.all(
+                    color: AppColors.checkboxBorder,
+                    width: 1.5,
+                  ),
                 ),
-                child: const Column(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(
-                      Icons.document_scanner_outlined,
-                      size: 38,
-                      color: AppColors.iceOlive,
+                    Row(
+                      children: [
+                        Container(
+                          width: 48,
+                          height: 48,
+                          decoration: BoxDecoration(
+                            color: AppColors.iceAccentCream,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: AppColors.iceBorderCream,
+                              width: 1.5,
+                            ),
+                          ),
+                          alignment: Alignment.center,
+                          child: const Icon(
+                            Icons.document_scanner_outlined,
+                            size: 24,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        const Expanded(
+                          child: Text(
+                            'Ví dụ màn hình máy đo điện tử',
+                            textAlign: TextAlign.left,
+                            style: TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.iceTextNavy,
+                              height: 1.4,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                    SizedBox(height: 10),
-                    Text(
-                      'SYS 125  •  DIA 80  •  PUL 72',
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700,
-                        fontFeatures: [FontFeature.tabularFigures()],
-                        color: AppColors.iceTextNavy,
-                        letterSpacing: 0.2,
-                      ),
+                    const SizedBox(height: 16),
+                    const _SampleVitalRow(
+                      code: 'SYS (Số trên)',
+                      sampleValue: '125 mmHg',
                     ),
-                    SizedBox(height: 6),
-                    Text(
+                    const SizedBox(height: 8),
+                    const _SampleVitalRow(
+                      code: 'DIA (Số dưới)',
+                      sampleValue: '80 mmHg',
+                    ),
+                    const SizedBox(height: 8),
+                    const _SampleVitalRow(
+                      code: 'Nhịp tim (PULSE)',
+                      sampleValue: '72 nhịp/phút',
+                    ),
+                    const SizedBox(height: 12),
+                    const Text(
                       'Hướng camera thẳng vào màn hình máy đo huyết áp, tránh bóng đèn chói lóa.',
-                      textAlign: TextAlign.center,
+                      textAlign: TextAlign.left,
                       style: TextStyle(
-                        fontSize: 15.5,
+                        fontSize: 16,
                         fontWeight: FontWeight.w400,
                         color: AppColors.iceTextSlate,
-                        height: 1.4,
+                        height: 1.45,
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 18),
-
+              const SizedBox(height: 16),
               SeniorActionButton(
                 label: 'Mở Camera chụp máy đo huyết áp',
                 icon: Icons.camera_alt_outlined,
                 variant: SeniorButtonVariant.primary,
-                minHeight: 54,
+                minHeight: 52,
                 onPressed: () => _captureAndRecognize(ImageSource.camera),
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: 12),
               SeniorActionButton(
                 label: 'Chọn ảnh máy đo từ Thư viện',
                 icon: Icons.photo_library_outlined,
@@ -320,22 +356,20 @@ class _BloodPressureScanScreenState extends State<BloodPressureScanScreen> {
             ],
           ),
         ),
-        const SizedBox(height: SeniorTokens.sectionGap),
-
-        // Lối tắt quét Toa thuốc bác sĩ ngay trên cùng màn hình Scan
+        const SizedBox(height: 24),
         SeniorSectionBlock(
           title: 'Bạn muốn chụp Đơn thuốc bác sĩ?',
           subtitle: 'Tự động đọc tên thuốc, hàm lượng và lên lịch nhắc uống',
           icon: Icons.receipt_long_rounded,
-          iconColor: AppColors.accent,
+          iconColor: AppColors.primary,
           bottomSpacing: 0,
           child: SeniorCard(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(16),
             child: SeniorActionButton(
               label: 'Chụp / Quét ảnh Đơn thuốc bác sĩ',
               icon: Icons.medication_rounded,
-              variant: SeniorButtonVariant.amberHighlight,
-              minHeight: 56,
+              variant: SeniorButtonVariant.secondaryOutline,
+              minHeight: 52,
               onPressed: _openPrescriptionScanModal,
             ),
           ),
@@ -351,44 +385,48 @@ class _BloodPressureScanScreenState extends State<BloodPressureScanScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // Trạng thái đọc số từ ảnh
         Container(
           width: double.infinity,
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: autoDetected
-                ? SeniorTokens.callActionGreenSoft
-                : SeniorTokens.warningAmberBg,
+                ? AppColors.reportTealSoft
+                : AppColors.iceAllergyBg,
             borderRadius: BorderRadius.circular(16),
             border: Border.all(
               color: autoDetected
-                  ? SeniorTokens.callActionGreen
-                  : SeniorTokens.warningAmberBorder,
-              width: 1.6,
+                  ? AppColors.reportTeal
+                  : AppColors.iceAllergyBorder,
+              width: 1.5,
             ),
           ),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(
-                autoDetected
-                    ? Icons.check_circle_rounded
-                    : Icons.info_rounded,
-                size: 30,
-                color: autoDetected
-                    ? SeniorTokens.callActionGreen
-                    : SeniorTokens.warningAmberText,
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Icon(
+                  autoDetected
+                      ? Icons.check_circle_rounded
+                      : Icons.info_rounded,
+                  size: 26,
+                  color: autoDetected
+                      ? AppColors.reportTeal
+                      : AppColors.iceCriticalBadge,
+                ),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
                   autoDetected
-                      ? 'Đã nhận diện thành công con số trên máy đo! Mời bác kiểm tra lại trước khi lưu.'
-                      : 'Ảnh màn hình hơi mờ/nghiêng nên chưa rõ đủ 3 số. Mời bác bấm nút (-) (+) bên dưới để chỉnh lại cho đúng.',
+                      ? 'Đã nhận diện thành công con số trên máy đo! Mời bác kiểm tra lại từng chỉ số bên dưới trước khi lưu.'
+                      : 'Ảnh màn hình hơi mờ nên chưa rõ đủ 3 số. Mời bác bấm nút Giảm / Tăng bên dưới để chỉnh lại cho đúng.',
+                  textAlign: TextAlign.left,
                   style: const TextStyle(
-                    fontSize: 16.5,
-                    fontWeight: FontWeight.w700,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
                     color: AppColors.iceTextNavy,
-                    height: 1.35,
+                    height: 1.45,
                   ),
                 ),
               ),
@@ -396,36 +434,39 @@ class _BloodPressureScanScreenState extends State<BloodPressureScanScreen> {
           ),
         ),
         const SizedBox(height: 16),
-
         if (imgPath != null &&
             imgPath.isNotEmpty &&
             File(imgPath).existsSync()) ...[
-          ClipRRect(
-            borderRadius: BorderRadius.circular(16),
+          Container(
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: AppColors.checkboxBorder, width: 1.5),
+            ),
+            clipBehavior: Clip.antiAlias,
             child: SizedBox(
-              height: 132,
+              height: 144,
               width: double.infinity,
               child: Image.file(File(imgPath), fit: BoxFit.cover),
             ),
           ),
           const SizedBox(height: 16),
         ],
-
-        // Màn hình xác nhận 3 chỉ số chữ cực to (30px)
         SeniorCard(
-          padding: const EdgeInsets.all(20),
+          padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Text(
-                'Kiểm tra chỉ số bóc tách:',
+                'Kiểm tra từng chỉ số bóc tách:',
+                textAlign: TextAlign.left,
                 style: TextStyle(
                   fontSize: 20,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                   color: AppColors.iceTextNavy,
+                  height: 1.4,
                 ),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 16),
               SeniorNumberStepperField(
                 label: 'Tâm thu (Số trên - SYS)',
                 unit: 'mmHg',
@@ -435,7 +476,7 @@ class _BloodPressureScanScreenState extends State<BloodPressureScanScreen> {
                 accentColor: AppColors.iceTextNavy,
                 onChanged: (v) => setState(() => _sys = v),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 16),
               SeniorNumberStepperField(
                 label: 'Tâm trương (Số dưới - DIA)',
                 unit: 'mmHg',
@@ -445,43 +486,45 @@ class _BloodPressureScanScreenState extends State<BloodPressureScanScreen> {
                 accentColor: AppColors.iceOliveDark,
                 onChanged: (v) => setState(() => _dia = v),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 16),
               SeniorNumberStepperField(
                 label: 'Nhịp tim (Mạch - PULSE)',
                 unit: 'nhịp/phút',
                 value: _pulse,
                 min: 35,
                 max: 190,
-                accentColor: AppColors.textWarmBrown,
+                accentColor: AppColors.primary,
                 onChanged: (v) => setState(() => _pulse = v),
               ),
               const SizedBox(height: 16),
-
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(14),
+                padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: AppColors.surfaceCream,
-                  borderRadius: BorderRadius.circular(14),
+                  color: AppColors.iceBackground,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: AppColors.checkboxBorder,
+                    width: 1.5,
+                  ),
                 ),
                 child: Text(
                   'Kết luận: ${eval.statusLabelVi} — ${eval.seniorAdviceVi}',
+                  textAlign: TextAlign.left,
                   style: const TextStyle(
-                    fontSize: 16.5,
-                    fontWeight: FontWeight.w700,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
                     color: AppColors.iceTextNavy,
-                    height: 1.4,
+                    height: 1.45,
                   ),
                 ),
               ),
-              const SizedBox(height: 20),
-
-              // Nút lớn "Lưu vào hệ thống"
+              const SizedBox(height: 24),
               SeniorActionButton(
                 label: 'Lưu vào hệ thống',
                 icon: Icons.save_rounded,
-                variant: SeniorButtonVariant.callNow,
-                minHeight: 58,
+                variant: SeniorButtonVariant.primary,
+                minHeight: 52,
                 onPressed: _saveConfirmedVitals,
               ),
               const SizedBox(height: 12),
@@ -489,10 +532,51 @@ class _BloodPressureScanScreenState extends State<BloodPressureScanScreen> {
                 label: 'Chụp lại ảnh khác',
                 icon: Icons.refresh_rounded,
                 variant: SeniorButtonVariant.secondaryOutline,
-                minHeight: 54,
+                minHeight: 52,
                 onPressed: () => setState(() => _scanResult = null),
               ),
             ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _SampleVitalRow extends StatelessWidget {
+  final String code;
+  final String sampleValue;
+
+  const _SampleVitalRow({
+    required this.code,
+    required this.sampleValue,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            code,
+            textAlign: TextAlign.left,
+            style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w500,
+              color: AppColors.iceTextSlate,
+              height: 1.4,
+            ),
+          ),
+        ),
+        Text(
+          sampleValue,
+          textAlign: TextAlign.left,
+          style: const TextStyle(
+            fontSize: 18,
+            fontWeight: FontWeight.w700,
+            fontFeatures: [FontFeature.tabularFigures()],
+            color: AppColors.iceTextNavy,
+            height: 1.4,
           ),
         ),
       ],

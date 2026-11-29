@@ -3,7 +3,7 @@ import '../../../../../core/theme/app_colors.dart';
 import '../../../../../domain/entities/daily_vital_log.dart';
 import '../../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 
-/// Bảng nhập chỉ số huyết áp thủ công cỡ chữ lớn (28px - 30px) với nút [-] [+].
+/// Bảng nhập chỉ số huyết áp thủ công cỡ chữ lớn (30px Bold) với nút Giảm / Tăng rõ ràng.
 class ManualBloodPressureSheet extends StatefulWidget {
   final int initialSystolic;
   final int initialDiastolic;
@@ -21,7 +21,8 @@ class ManualBloodPressureSheet extends StatefulWidget {
   static Future<void> show(
     BuildContext context, {
     DailyVitalLog? previousLog,
-    required Future<void> Function(int sys, int dia, int pulse, String? note) onSave,
+    required Future<void> Function(int sys, int dia, int pulse, String? note)
+        onSave,
   }) {
     return showModalBottomSheet<void>(
       context: context,
@@ -37,7 +38,8 @@ class ManualBloodPressureSheet extends StatefulWidget {
   }
 
   @override
-  State<ManualBloodPressureSheet> createState() => _ManualBloodPressureSheetState();
+  State<ManualBloodPressureSheet> createState() =>
+      _ManualBloodPressureSheetState();
 }
 
 class _ManualBloodPressureSheetState extends State<ManualBloodPressureSheet> {
@@ -80,35 +82,41 @@ class _ManualBloodPressureSheetState extends State<ManualBloodPressureSheet> {
       ),
       decoration: const BoxDecoration(
         color: AppColors.iceBackground,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        border: Border(
+          top: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
+        ),
       ),
-      padding: EdgeInsets.fromLTRB(20, 18, 20, 20 + bottomInset + bottomPad),
+      padding: EdgeInsets.fromLTRB(16, 16, 16, 24 + bottomInset + bottomPad),
       child: SingleChildScrollView(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 const Expanded(
                   child: Text(
                     'Cập Nhật Huyết Áp Hôm Nay',
+                    textAlign: TextAlign.left,
                     style: TextStyle(
-                      fontSize: 19.5,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: -0.3,
+                      fontSize: 22,
+                      fontWeight: FontWeight.w600,
                       color: AppColors.iceTextNavy,
+                      height: 1.4,
                     ),
                   ),
                 ),
+                const SizedBox(width: 12),
                 SeniorLabeledIconButton(
                   icon: Icons.close_rounded,
                   label: 'Đóng',
+                  color: AppColors.iceTextNavy,
                   onTap: () => Navigator.pop(context),
                 ),
               ],
             ),
             const SizedBox(height: 16),
-
             SeniorNumberStepperField(
               label: 'Số trên • Tâm thu (SYS)',
               unit: 'mmHg',
@@ -118,7 +126,7 @@ class _ManualBloodPressureSheetState extends State<ManualBloodPressureSheet> {
               accentColor: AppColors.iceTextNavy,
               onChanged: (v) => setState(() => _sys = v),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
             SeniorNumberStepperField(
               label: 'Số dưới • Tâm trương (DIA)',
               unit: 'mmHg',
@@ -128,55 +136,93 @@ class _ManualBloodPressureSheetState extends State<ManualBloodPressureSheet> {
               accentColor: AppColors.iceOliveDark,
               onChanged: (v) => setState(() => _dia = v),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
             SeniorNumberStepperField(
               label: 'Nhịp tim (PULSE)',
               unit: 'nhịp/phút',
               value: _pulse,
               min: 35,
               max: 190,
-              accentColor: AppColors.textWarmBrown,
+              accentColor: AppColors.primary,
               onChanged: (v) => setState(() => _pulse = v),
             ),
-            const SizedBox(height: 14),
-
+            const SizedBox(height: 16),
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.all(14),
+              padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: SeniorTokens.callActionGreenSoft,
-                borderRadius: BorderRadius.circular(14),
+                color: AppColors.surfaceLight,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: AppColors.checkboxBorder,
+                  width: 1.5,
+                ),
               ),
               child: Text(
                 'Đánh giá nhanh: ${eval.statusLabelVi} — ${eval.seniorAdviceVi}',
+                textAlign: TextAlign.left,
                 style: const TextStyle(
                   fontSize: 16,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w500,
                   color: AppColors.iceTextNavy,
-                  height: 1.35,
+                  height: 1.45,
                 ),
               ),
             ),
-            const SizedBox(height: 14),
-
+            const SizedBox(height: 16),
+            const Text(
+              'Ghi chú thêm',
+              textAlign: TextAlign.left,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: AppColors.iceTextNavy,
+                height: 1.4,
+              ),
+            ),
+            const SizedBox(height: 8),
             TextField(
               controller: _noteCtrl,
-              style: const TextStyle(fontSize: 16.5),
+              style: const TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w400,
+                color: AppColors.iceTextNavy,
+                height: 1.45,
+              ),
               decoration: InputDecoration(
-                labelText: 'Ghi chú thêm (VD: Đo buổi sáng trước ăn)',
-                labelStyle: const TextStyle(fontSize: 16),
+                hintText: 'VD: Đo buổi sáng trước ăn',
+                hintStyle: const TextStyle(
+                  fontSize: 16,
+                  color: AppColors.iceTextSlate,
+                ),
+                filled: true,
+                fillColor: AppColors.surfaceLight,
+                contentPadding: const EdgeInsets.all(16),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(
+                    color: AppColors.checkboxBorder,
+                    width: 1.5,
+                  ),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(
+                    color: AppColors.primary,
+                    width: 1.5,
+                  ),
+                ),
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(12),
                 ),
               ),
             ),
-            const SizedBox(height: 18),
-
+            const SizedBox(height: 24),
             SeniorActionButton(
               label: 'Lưu vào hệ thống ($_sys/$_dia mmHg)',
               icon: Icons.check_circle_rounded,
-              variant: SeniorButtonVariant.callNow,
-              minHeight: 56,
+              variant: SeniorButtonVariant.primary,
+              minHeight: 52,
               onPressed: () async {
                 if (_sys <= _dia) {
                   ScaffoldMessenger.of(context).showSnackBar(

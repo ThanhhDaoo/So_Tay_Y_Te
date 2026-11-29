@@ -4,8 +4,9 @@ import '../../../../../core/theme/app_colors.dart';
 import '../../../../../domain/entities/medication_popup_reminder.dart';
 import '../../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 
-/// Popup nhắc uống thuốc thiết kế sáng sạch, trực quan với Header Xanh Y Tế
-/// và 2 nút hành động lớn: "Đã uống xong cữ này" & "Nhắc lại sau (15 phút)".
+/// Popup nhắc uống thuốc chuẩn Trợ năng người lớn tuổi:
+/// Bề mặt trắng sạch, bo góc 16px, viền 1.5px, không dùng gradient/bóng mờ,
+/// 1 nút Primary CTA "Đã uống xong cữ này" và 1 nút Outlined "Nhắc lại sau (15 phút)".
 class MedicationReminderPopup extends StatelessWidget {
   final MedicationPopupReminder reminder;
   final VoidCallback onMarkTaken;
@@ -28,9 +29,13 @@ class MedicationReminderPopup extends StatelessWidget {
       context: context,
       barrierDismissible: true,
       builder: (ctx) => Dialog(
-        insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+        insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: AppColors.checkboxBorder, width: 1.5),
+        ),
         backgroundColor: AppColors.surfaceLight,
+        surfaceTintColor: Colors.transparent,
         clipBehavior: Clip.antiAlias,
         child: MedicationReminderPopup(
           reminder: reminder,
@@ -59,22 +64,29 @@ class MedicationReminderPopup extends StatelessWidget {
         children: [
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+            padding: const EdgeInsets.all(16),
             decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [AppColors.iceBannerStart, AppColors.iceBannerEnd],
+              color: AppColors.surfaceLight,
+              border: Border(
+                bottom: BorderSide(
+                  color: AppColors.checkboxBorder,
+                  width: 1.5,
+                ),
               ),
             ),
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
                   width: 48,
                   height: 48,
                   decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.18),
-                    borderRadius: BorderRadius.circular(14),
+                    color: AppColors.iceAccentCream,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: AppColors.iceBorderCream,
+                      width: 1.5,
+                    ),
                   ),
                   alignment: Alignment.center,
                   child: SvgPicture.asset(
@@ -82,58 +94,47 @@ class MedicationReminderPopup extends StatelessWidget {
                     width: 24,
                     height: 24,
                     colorFilter: const ColorFilter.mode(
-                      Colors.white,
+                      AppColors.primary,
                       BlendMode.srcIn,
                     ),
                   ),
                 ),
-                const SizedBox(width: 14),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       const Text(
                         'Đến giờ uống thuốc theo đơn',
+                        textAlign: TextAlign.left,
                         style: TextStyle(
-                          fontSize: 13,
+                          fontSize: 16,
                           fontWeight: FontWeight.w500,
-                          color: Color(0xFFDCE8FF),
+                          color: AppColors.primary,
+                          height: 1.4,
                         ),
                       ),
-                      const SizedBox(height: 3),
+                      const SizedBox(height: 4),
                       Text(
                         'Nhắc Uống Thuốc • ${reminder.slotTitle}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.left,
                         style: const TextStyle(
-                          fontSize: 16.5,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.2,
-                          color: Colors.white,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.iceTextNavy,
+                          height: 1.4,
                         ),
                       ),
-                      const SizedBox(height: 3),
-                      Row(
-                        children: [
-                          const Icon(
-                            Icons.schedule_rounded,
-                            size: 14,
-                            color: Color(0xFFDCE8FF),
-                          ),
-                          const SizedBox(width: 5),
-                          Flexible(
-                            child: Text(
-                              'Khung giờ: ${reminder.timeLabel}',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 13,
-                                fontWeight: FontWeight.w500,
-                                color: Colors.white,
-                              ),
-                            ),
-                          ),
-                        ],
+                      const SizedBox(height: 4),
+                      Text(
+                        'Khung giờ: ${reminder.timeLabel}',
+                        textAlign: TextAlign.left,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.iceTextSlate,
+                          height: 1.4,
+                        ),
                       ),
                     ],
                   ),
@@ -141,35 +142,34 @@ class MedicationReminderPopup extends StatelessWidget {
               ],
             ),
           ),
-
           Flexible(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(20, 18, 20, 12),
+              padding: const EdgeInsets.all(16),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   for (int i = 0; i < reminder.medicines.length; i++) ...[
                     _MedCleanRow(medicine: reminder.medicines[i]),
                     if (i < reminder.medicines.length - 1)
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 16),
                   ],
                 ],
               ),
             ),
           ),
-
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 6, 20, 20),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 SeniorActionButton(
                   label: 'Đã uống xong cữ này',
                   icon: Icons.check_rounded,
-                  variant: SeniorButtonVariant.callNow,
-                  minHeight: 54,
+                  variant: SeniorButtonVariant.primary,
+                  minHeight: 52,
                   onPressed: onMarkTaken,
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 12),
                 SeniorActionButton(
                   label: 'Nhắc lại sau (15 phút)',
                   icon: Icons.snooze_outlined,
@@ -207,80 +207,80 @@ class _MedCleanRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(15),
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.iceBackground,
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: AppColors.iceCardBorder),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.checkboxBorder, width: 1.5),
       ),
-      child: Row(
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 58,
-            padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 4),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
             decoration: BoxDecoration(
               color: AppColors.iceAccentCream,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: AppColors.iceBorderCream, width: 1.5),
             ),
-            child: Column(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
                 SvgPicture.asset(
                   'assets/icons/ic_prescription_pill.svg',
-                  width: 22,
-                  height: 22,
+                  width: 20,
+                  height: 20,
                   colorFilter: const ColorFilter.mode(
                     AppColors.primary,
                     BlendMode.srcIn,
                   ),
                 ),
-                const SizedBox(height: 5),
+                const SizedBox(width: 8),
                 Text(
                   _formLabel(medicine.visualType),
-                  textAlign: TextAlign.center,
+                  textAlign: TextAlign.left,
                   style: const TextStyle(
-                    fontSize: 11.5,
+                    fontSize: 14,
                     fontWeight: FontWeight.w600,
                     color: AppColors.primary,
+                    height: 1.4,
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  medicine.name,
-                  style: const TextStyle(
-                    fontSize: 15.5,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.iceTextNavy,
-                    height: 1.25,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  'Liều dùng: ${medicine.dosage}',
-                  style: const TextStyle(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.reportTeal,
-                  ),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  medicine.mealInstruction,
-                  style: const TextStyle(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w400,
-                    color: AppColors.iceTextSlate,
-                    height: 1.35,
-                  ),
-                ),
-              ],
+          const SizedBox(height: 12),
+          Text(
+            medicine.name,
+            textAlign: TextAlign.left,
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
+              color: AppColors.iceTextNavy,
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'Liều dùng: ${medicine.dosage}',
+            textAlign: TextAlign.left,
+            style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              color: AppColors.reportTeal,
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            medicine.mealInstruction,
+            textAlign: TextAlign.left,
+            style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w400,
+              color: AppColors.iceTextSlate,
+              height: 1.45,
             ),
           ),
         ],

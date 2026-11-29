@@ -63,7 +63,10 @@ class _HomeScreenState extends State<HomeScreen> {
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
-            content: Text(msg, style: const TextStyle(fontSize: 15.5)),
+            content: Text(
+              msg,
+              style: const TextStyle(fontSize: 16, height: 1.4),
+            ),
             backgroundColor: AppColors.primary,
             behavior: SnackBarBehavior.floating,
           ),
@@ -112,73 +115,148 @@ class _HomeScreenState extends State<HomeScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.surfaceLight,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+        surfaceTintColor: Colors.transparent,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: AppColors.checkboxBorder, width: 1.5),
+        ),
         title: const Text(
           'Thêm Việc Cần Làm',
+          textAlign: TextAlign.left,
           style: TextStyle(
-            fontSize: 19,
-            fontWeight: FontWeight.w700,
+            fontSize: 20,
+            fontWeight: FontWeight.w600,
             color: AppColors.iceTextNavy,
+            height: 1.4,
           ),
         ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: titleCtrl,
-              autofocus: true,
-              style: const TextStyle(fontSize: 16.5),
-              decoration: InputDecoration(
-                filled: true,
-                fillColor: AppColors.iceBackground,
-                labelText: 'Tên công việc (VD: Đo đường huyết)',
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Tên công việc',
+                textAlign: TextAlign.left,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.iceTextNavy,
+                  height: 1.4,
                 ),
               ),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: timeCtrl,
-              style: const TextStyle(fontSize: 16.5),
-              decoration: InputDecoration(
-                filled: true,
-                fillColor: AppColors.iceBackground,
-                labelText: 'Giờ nhắc (VD: 09:00)',
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+              const SizedBox(height: 8),
+              TextField(
+                controller: titleCtrl,
+                autofocus: true,
+                style: const TextStyle(
+                  fontSize: 17,
+                  color: AppColors.iceTextNavy,
+                  height: 1.45,
+                ),
+                decoration: InputDecoration(
+                  filled: true,
+                  fillColor: AppColors.surfaceLight,
+                  hintText: 'VD: Đo đường huyết',
+                  hintStyle: const TextStyle(
+                    fontSize: 16,
+                    color: AppColors.iceTextSlate,
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(
+                      color: AppColors.checkboxBorder,
+                      width: 1.5,
+                    ),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(
+                      color: AppColors.primary,
+                      width: 1.5,
+                    ),
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
               ),
-            ),
-          ],
+              const SizedBox(height: 16),
+              const Text(
+                'Giờ nhắc',
+                textAlign: TextAlign.left,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.iceTextNavy,
+                  height: 1.4,
+                ),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: timeCtrl,
+                style: const TextStyle(
+                  fontSize: 17,
+                  color: AppColors.iceTextNavy,
+                  height: 1.45,
+                ),
+                decoration: InputDecoration(
+                  filled: true,
+                  fillColor: AppColors.surfaceLight,
+                  hintText: 'VD: 09:00',
+                  hintStyle: const TextStyle(
+                    fontSize: 16,
+                    color: AppColors.iceTextSlate,
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(
+                      color: AppColors.checkboxBorder,
+                      width: 1.5,
+                    ),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: const BorderSide(
+                      color: AppColors.primary,
+                      width: 1.5,
+                    ),
+                  ),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text(
-              'Hủy',
-              style: TextStyle(fontSize: 16, color: AppColors.iceTextSlate),
-            ),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              foregroundColor: Colors.white,
-              minimumSize: const Size(104, 48),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SeniorActionButton(
+                label: 'Thêm việc',
+                icon: Icons.add_task_rounded,
+                variant: SeniorButtonVariant.primary,
+                onPressed: () {
+                  final title = titleCtrl.text.trim();
+                  if (title.isEmpty) return;
+                  Navigator.pop(ctx);
+                  _viewModel.addCustomTask(
+                    title,
+                    timeLabel: timeCtrl.text.trim(),
+                  );
+                },
               ),
-            ),
-            onPressed: () {
-              final title = titleCtrl.text.trim();
-              if (title.isEmpty) return;
-              Navigator.pop(ctx);
-              _viewModel.addCustomTask(title, timeLabel: timeCtrl.text.trim());
-            },
-            child: const Text(
-              'Thêm việc',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-            ),
+              const SizedBox(height: 12),
+              SeniorActionButton(
+                label: 'Đóng lại',
+                icon: Icons.close_rounded,
+                variant: SeniorButtonVariant.secondaryOutline,
+                onPressed: () => Navigator.pop(ctx),
+              ),
+            ],
           ),
         ],
       ),
@@ -187,7 +265,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final topPad = MediaQuery.paddingOf(context).top;
     final bottomPad = MediaQuery.paddingOf(context).bottom;
 
     return ListenableBuilder(
@@ -197,7 +274,6 @@ class _HomeScreenState extends State<HomeScreen> {
 
         return Scaffold(
           backgroundColor: AppColors.iceBackground,
-          extendBodyBehindAppBar: true,
           appBar: const MedVaultGlassAppBar(
             title: 'Sổ Tay Y Tế',
           ),
@@ -207,9 +283,9 @@ class _HomeScreenState extends State<HomeScreen> {
             child: ListView(
               padding: EdgeInsets.fromLTRB(
                 AppLayoutTokens.screenPadding,
-                topPad + 66,
+                16,
                 AppLayoutTokens.screenPadding,
-                bottomPad + 124,
+                bottomPad + 144,
               ),
               children: [
                 // KHỐI 1: Header thông tin bệnh nhân & thời gian thực
@@ -267,7 +343,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 // KHỐI 4: Tổng quan sức khỏe chung
                 _buildHealthOverviewBlock(state.healthOverview),
 
-                // KHỐI 5: Lưới Tiện ích sức khỏe (Big Action Cards)
+                // KHỐI 5: Lưới Tiện ích sức khỏe (2 cột rộng rãi, tự co giãn chiều cao)
                 SeniorSectionBlock(
                   title: 'Tiện ích chăm sóc sức khỏe',
                   subtitle: 'Chạm vào từng mục để mở trang chuyên biệt',
@@ -275,6 +351,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   iconColor: AppColors.primary,
                   bottomSpacing: 0,
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       IntrinsicHeight(
                         child: Row(
@@ -285,7 +362,8 @@ class _HomeScreenState extends State<HomeScreen> {
                                 title: 'Hồ sơ bệnh án',
                                 subtitle: 'Tiền sử, lưu ý đặc biệt & đợt khám',
                                 icon: Icons.assignment_outlined,
-                                svgAsset: 'assets/icons/ic_timeline_history.svg',
+                                svgAsset:
+                                    'assets/icons/ic_timeline_history.svg',
                                 accentColor: AppColors.primary,
                                 onTap: () {
                                   if (widget.onSelectMainTab != null) {
@@ -299,7 +377,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 },
                               ),
                             ),
-                            const SizedBox(width: 12),
+                            const SizedBox(width: 16),
                             Expanded(
                               child: SeniorBigGridCard(
                                 title: 'Bác sĩ của tôi',
@@ -316,7 +394,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           ],
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 16),
                       IntrinsicHeight(
                         child: Row(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -326,20 +404,20 @@ class _HomeScreenState extends State<HomeScreen> {
                                 title: 'Video sức khỏe',
                                 subtitle: 'Bài tập dưỡng sinh, khớp gối & thở',
                                 icon: Icons.play_circle_outline_rounded,
-                                accentColor: const Color(0xFF2563EB),
+                                accentColor: AppColors.primary,
                                 onTap: () => Navigator.pushNamed(
                                   context,
                                   AppRoutes.healthVideos,
                                 ),
                               ),
                             ),
-                            const SizedBox(width: 12),
+                            const SizedBox(width: 16),
                             Expanded(
                               child: SeniorBigGridCard(
                                 title: 'Dinh dưỡng & Thuốc bổ',
                                 subtitle: 'Thực đơn nên ăn, nên kiêng & TPCN',
                                 icon: Icons.spa_outlined,
-                                accentColor: const Color(0xFF0891B2),
+                                accentColor: AppColors.reportTeal,
                                 onTap: () => Navigator.pushNamed(
                                   context,
                                   AppRoutes.nutritionSupplements,
@@ -376,80 +454,49 @@ class _HomeScreenState extends State<HomeScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: AppColors.iceBackground,
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: AppColors.iceCardBorder),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Nhóm máu',
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w500,
-                            color: AppColors.iceTextMuted,
-                          ),
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          summary.bloodType,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.iceTextNavy,
-                          ),
-                        ),
-                      ],
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: AppColors.iceBackground,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: AppColors.checkboxBorder,
+                  width: 1.5,
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Nhóm máu',
+                    textAlign: TextAlign.left,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.iceTextSlate,
+                      height: 1.4,
                     ),
                   ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: AppColors.iceBackground,
-                      borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: AppColors.iceCardBorder),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Thể trạng',
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w500,
-                            color: AppColors.iceTextMuted,
-                          ),
-                        ),
-                        const SizedBox(height: 3),
-                        Text(
-                          summary.bmiStatusText,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.iceTextNavy,
-                          ),
-                        ),
-                      ],
+                  const SizedBox(height: 4),
+                  Text(
+                    summary.bloodType,
+                    textAlign: TextAlign.left,
+                    style: const TextStyle(
+                      fontSize: 28,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.iceTextNavy,
+                      height: 1.3,
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 16),
+            KeyValueRow(
+              label: 'Thể trạng',
+              value: summary.bmiStatusText,
+            ),
             KeyValueRow(
               label: 'Chiều cao • Cân nặng',
               value: summary.heightWeightText,
@@ -472,29 +519,48 @@ class _HomeScreenState extends State<HomeScreen> {
               value: summary.latestCheckupSummary,
             ),
             if (summary.allergies.isNotEmpty) ...[
-              const SizedBox(height: 6),
-              Row(
-                children: [
-                  SvgPicture.asset(
-                    'assets/icons/ic_prof_allergy_alert.svg',
-                    width: 15,
-                    height: 15,
-                    colorFilter: const ColorFilter.mode(
-                      AppColors.iceDangerText,
-                      BlendMode.srcIn,
-                    ),
+              const SizedBox(height: 8),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: AppColors.iceDangerBg,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: AppColors.iceDangerText,
+                    width: 1.5,
                   ),
-                  const SizedBox(width: 6),
-                  const Expanded(
-                    child: Text(
-                      'Luôn thông báo tiền sử dị ứng cho bác sĩ trước khi nhận đơn.',
-                      style: TextStyle(
-                        fontSize: 13.5,
-                        color: AppColors.iceDangerText,
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: SvgPicture.asset(
+                        'assets/icons/ic_prof_allergy_alert.svg',
+                        width: 20,
+                        height: 20,
+                        colorFilter: const ColorFilter.mode(
+                          AppColors.iceDangerText,
+                          BlendMode.srcIn,
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                    const SizedBox(width: 12),
+                    const Expanded(
+                      child: Text(
+                        'Luôn thông báo tiền sử dị ứng cho bác sĩ trước khi nhận đơn.',
+                        textAlign: TextAlign.left,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.iceDangerText,
+                          height: 1.45,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ],

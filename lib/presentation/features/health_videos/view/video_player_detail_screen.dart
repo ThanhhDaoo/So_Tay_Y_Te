@@ -8,9 +8,9 @@ import '../../../../domain/entities/health_video.dart';
 import '../../../common_widgets/layout/app_layout_tokens.dart';
 import '../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 
-/// Trình phát Video sức khỏe trực quan cho người lớn tuổi (40+):
-/// Khung phát cỡ lớn, bộ nút Phát / Tạm dừng / Lùi 15s / Tiến 15s kèm chữ tiếng Việt rõ ràng,
-/// tự động đồng bộ bước tập hiện tại & hỗ trợ mở xem video gốc toàn màn hình.
+/// Trình phát Video sức khỏe trực quan cho người lớn tuổi (45-70 tuổi):
+/// Bỏ thanh trượt Slider ẩn, thay bằng các nút bấm vật lý rõ ràng (Tạm dừng / Phát tiếp, Lùi 15 giây, Tiến 15 giây),
+/// nền thẻ trắng sạch, bo góc 16px, viền 1.5px, không gradient/bóng mờ.
 class VideoPlayerDetailScreen extends StatefulWidget {
   final HealthVideo video;
   final VoidCallback? onToggleSave;
@@ -104,7 +104,6 @@ class _VideoPlayerDetailScreenState extends State<VideoPlayerDetailScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final topPad = MediaQuery.paddingOf(context).top;
     final bottomPad = MediaQuery.paddingOf(context).bottom;
     final v = widget.video;
     final ratio = (_elapsedSeconds / _totalSeconds).clamp(0.0, 1.0);
@@ -114,7 +113,6 @@ class _VideoPlayerDetailScreenState extends State<VideoPlayerDetailScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.iceBackground,
-      extendBodyBehindAppBar: true,
       appBar: MedVaultGlassAppBar(
         title: 'Trình Phát Bài Tập',
         onBack: () => Navigator.pop(context),
@@ -122,222 +120,212 @@ class _VideoPlayerDetailScreenState extends State<VideoPlayerDetailScreen> {
       body: ListView(
         padding: EdgeInsets.fromLTRB(
           AppLayoutTokens.screenPadding,
-          topPad + 76,
+          16,
           AppLayoutTokens.screenPadding,
-          bottomPad + 36,
+          bottomPad + 32,
         ),
         children: [
           // KHUNG TRÌNH PHÁT VIDEO CỠ LỚN
-          ClipRRect(
-            borderRadius: BorderRadius.circular(20),
-            child: Container(
-              color: const Color(0xFF0F172A),
-              child: Column(
-                children: [
-                  SizedBox(
-                    height: 224,
-                    width: double.infinity,
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        if (v.thumbnailUrl.startsWith('assets/'))
-                          Opacity(
-                            opacity: 0.42,
-                            child: Image.asset(
-                              v.thumbnailUrl,
-                              fit: BoxFit.cover,
-                            ),
-                          ),
-                        Container(
-                          decoration: const BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [
-                                Color(0x550F172A),
-                                Color(0xCC0F172A),
-                              ],
-                            ),
-                          ),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.all(18),
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                mainAxisAlignment:
-                                    MainAxisAlignment.spaceBetween,
-                                children: [
-                                  Flexible(
-                                    child: Container(
-                                      padding: const EdgeInsets.symmetric(
-                                        horizontal: 12,
-                                        vertical: 6,
-                                      ),
-                                      decoration: BoxDecoration(
-                                        color: _isPlaying
-                                            ? SeniorTokens.callActionGreen
-                                            : Colors.orange.shade800,
-                                        borderRadius:
-                                            BorderRadius.circular(999),
-                                      ),
-                                      child: Row(
-                                        mainAxisSize: MainAxisSize.min,
-                                        children: [
-                                          Icon(
-                                            _isPlaying
-                                                ? Icons.graphic_eq_rounded
-                                                : Icons
-                                                    .pause_circle_filled_rounded,
-                                            color: Colors.white,
-                                            size: 20,
-                                          ),
-                                          const SizedBox(width: 6),
-                                          Flexible(
-                                            child: Text(
-                                              _isPlaying
-                                                  ? 'Đang phát'
-                                                  : 'Tạm dừng',
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: const TextStyle(
-                                                color: Colors.white,
-                                                fontSize: 14.5,
-                                                fontWeight: FontWeight.w800,
-                                              ),
-                                            ),
-                                          ),
-                                        ],
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 12,
-                                      vertical: 6,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: Colors.black.withValues(alpha: 0.65),
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    child: Text(
-                                      '${_formatClock(_elapsedSeconds)} / ${_formatClock(_totalSeconds)}',
-                                      style: const TextStyle(
-                                        color: Colors.white,
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w800,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              // Phụ đề động tác to rõ ngay trên khung video
-                              Container(
-                                width: double.infinity,
-                                padding: const EdgeInsets.all(14),
-                                decoration: BoxDecoration(
-                                  color: Colors.black.withValues(alpha: 0.68),
-                                  borderRadius: BorderRadius.circular(14),
-                                  border: Border.all(
-                                    color: Colors.white.withValues(alpha: 0.25),
-                                  ),
-                                ),
-                                child: Text(
-                                  currentStepText,
-                                  maxLines: 3,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 17.5,
-                                    fontWeight: FontWeight.w700,
-                                    height: 1.35,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
+          SeniorCard(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  height: 224,
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: AppColors.backgroundDark,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: AppColors.checkboxBorder,
+                      width: 1.5,
                     ),
                   ),
-
-                  // Thanh kéo tiến trình & 3 nút điều khiển lớn có nhãn chữ tiếng Việt
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 10, 16, 16),
-                    child: Column(
-                      children: [
-                        SliderTheme(
-                          data: SliderTheme.of(context).copyWith(
-                            trackHeight: 8,
-                            thumbShape: const RoundSliderThumbShape(
-                              enabledThumbRadius: 11,
-                            ),
-                          ),
-                          child: Slider(
-                            value: ratio,
-                            activeColor: const Color(0xFF4ADE80),
-                            inactiveColor: Colors.white24,
-                            onChanged: (v) {
-                              setState(() {
-                                _elapsedSeconds = (v * _totalSeconds).round();
-                              });
-                            },
+                  clipBehavior: Clip.antiAlias,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      if (v.thumbnailUrl.startsWith('assets/'))
+                        Opacity(
+                          opacity: 0.45,
+                          child: Image.asset(
+                            v.thumbnailUrl,
+                            fit: BoxFit.cover,
                           ),
                         ),
-                        Row(
+                      Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Expanded(
-                              child: _PlayerControlBtn(
-                                icon: Icons.replay_10_rounded,
-                                label: 'Lùi 15 giây',
-                                onTap: () => setState(() {
-                                  _elapsedSeconds =
-                                      (_elapsedSeconds - 15).clamp(0, _totalSeconds);
-                                }),
-                              ),
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 6,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.surfaceLight,
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(
+                                      color: AppColors.checkboxBorder,
+                                      width: 1.5,
+                                    ),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        _isPlaying
+                                            ? Icons.graphic_eq_rounded
+                                            : Icons.pause_circle_filled_rounded,
+                                        color: _isPlaying
+                                            ? AppColors.reportTeal
+                                            : AppColors.iceCriticalBadge,
+                                        size: 20,
+                                      ),
+                                      const SizedBox(width: 6),
+                                      Text(
+                                        _isPlaying
+                                            ? 'Đang phát'
+                                            : 'Đang tạm dừng',
+                                        style: TextStyle(
+                                          color: _isPlaying
+                                              ? AppColors.reportTeal
+                                              : AppColors.iceCriticalBadge,
+                                          fontSize: 15,
+                                          fontWeight: FontWeight.w600,
+                                          height: 1.4,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 6,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.surfaceLight,
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(
+                                      color: AppColors.checkboxBorder,
+                                      width: 1.5,
+                                    ),
+                                  ),
+                                  child: Text(
+                                    '${_formatClock(_elapsedSeconds)} / ${_formatClock(_totalSeconds)}',
+                                    style: const TextStyle(
+                                      color: AppColors.iceTextNavy,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w700,
+                                      fontFeatures: [
+                                        FontFeature.tabularFigures(),
+                                      ],
+                                      height: 1.4,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: _PlayerControlBtn(
-                                icon: _isPlaying
-                                    ? Icons.pause_rounded
-                                    : Icons.play_arrow_rounded,
-                                label: _isPlaying ? 'Tạm dừng' : 'Phát tiếp',
-                                isPrimary: true,
-                                onTap: () =>
-                                    setState(() => _isPlaying = !_isPlaying),
+                            Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: AppColors.surfaceLight,
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: AppColors.checkboxBorder,
+                                  width: 1.5,
+                                ),
                               ),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: _PlayerControlBtn(
-                                icon: Icons.forward_10_rounded,
-                                label: 'Tiến 15 giây',
-                                onTap: () => setState(() {
-                                  _elapsedSeconds =
-                                      (_elapsedSeconds + 15).clamp(0, _totalSeconds);
-                                }),
+                              child: Text(
+                                currentStepText,
+                                textAlign: TextAlign.left,
+                                maxLines: 3,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  color: AppColors.iceTextNavy,
+                                  fontSize: 17,
+                                  fontWeight: FontWeight.w600,
+                                  height: 1.4,
+                                ),
                               ),
                             ),
                           ],
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                ],
-              ),
+                ),
+                const SizedBox(height: 16),
+
+                // Thanh tiến trình hiển thị trực quan (không bắt kéo trượt nhỏ)
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: LinearProgressIndicator(
+                    value: ratio,
+                    minHeight: 10,
+                    backgroundColor: AppColors.divider,
+                    color: AppColors.primary,
+                  ),
+                ),
+                const SizedBox(height: 16),
+
+                // Nút hành động chính (Primary CTA duy nhất trên màn hình)
+                SeniorActionButton(
+                  label: _isPlaying ? 'Tạm dừng' : 'Phát tiếp',
+                  icon: _isPlaying
+                      ? Icons.pause_rounded
+                      : Icons.play_arrow_rounded,
+                  variant: SeniorButtonVariant.primary,
+                  minHeight: 52,
+                  onPressed: () => setState(() => _isPlaying = !_isPlaying),
+                ),
+                const SizedBox(height: 12),
+
+                // 2 nút bấm vật lý rõ ràng thay cho thao tác kéo tua
+                Row(
+                  children: [
+                    Expanded(
+                      child: _PlayerOutlineBtn(
+                        icon: Icons.replay_10_rounded,
+                        label: 'Lùi 15 giây',
+                        onTap: () => setState(() {
+                          _elapsedSeconds =
+                              (_elapsedSeconds - 15).clamp(0, _totalSeconds);
+                        }),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _PlayerOutlineBtn(
+                        icon: Icons.forward_10_rounded,
+                        label: 'Tiến 15 giây',
+                        onTap: () => setState(() {
+                          _elapsedSeconds =
+                              (_elapsedSeconds + 15).clamp(0, _totalSeconds);
+                        }),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 16),
 
-          // Nút mở nguồn phát YouTube / Video gốc toàn màn hình & Nút Lưu yêu thích
           SeniorActionButton(
             label: 'Mở xem Video gốc toàn màn hình',
             icon: Icons.open_in_new_rounded,
-            variant: SeniorButtonVariant.amberHighlight,
+            variant: SeniorButtonVariant.secondaryOutline,
+            minHeight: 52,
             onPressed: _openExternalStream,
           ),
           const SizedBox(height: 12),
@@ -349,102 +337,123 @@ class _VideoPlayerDetailScreenState extends State<VideoPlayerDetailScreen> {
                 ? Icons.bookmark_added_rounded
                 : Icons.bookmark_add_outlined,
             variant: SeniorButtonVariant.secondaryOutline,
+            minHeight: 52,
             onPressed: () {
               setState(() => _isSaved = !_isSaved);
               widget.onToggleSave?.call();
             },
           ),
-          const SizedBox(height: SeniorTokens.sectionGap),
+          const SizedBox(height: 24),
 
-          // Thông tin chi tiết & Các bước tập chữ to
+          // Thông tin chi tiết & Các bước tập chữ to căn lề trái
           SeniorCard(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(16),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 10,
-                    vertical: 4,
+                    vertical: 6,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.primaryPeach,
+                    color: AppColors.iceAccentCream,
                     borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: AppColors.iceBorderCream,
+                      width: 1.5,
+                    ),
                   ),
                   child: Text(
                     '${v.category} • Thời lượng: ${v.durationLabel}',
+                    textAlign: TextAlign.left,
                     style: const TextStyle(
-                      fontSize: 13,
+                      fontSize: 14,
                       fontWeight: FontWeight.w600,
                       color: AppColors.primary,
+                      height: 1.4,
                     ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  v.title,
+                  textAlign: TextAlign.left,
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.iceTextNavy,
+                    height: 1.4,
                   ),
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  v.title,
-                  style: const TextStyle(
-                    fontSize: 17.5,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.iceTextNavy,
-                    height: 1.28,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                Text(
                   'Hướng dẫn: ${v.instructorName}',
+                  textAlign: TextAlign.left,
                   style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
                     color: AppColors.primary,
+                    height: 1.4,
                   ),
                 ),
                 const SizedBox(height: 8),
                 Text(
                   v.description,
+                  textAlign: TextAlign.left,
                   style: const TextStyle(
-                    fontSize: 14.5,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w400,
                     color: AppColors.iceTextSlate,
-                    height: 1.42,
+                    height: 1.45,
                   ),
                 ),
                 if (v.keySteps.isNotEmpty) ...[
-                  const SizedBox(height: 14),
-                  const Divider(height: 1),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 16),
+                  const Divider(
+                    height: 1,
+                    thickness: 1.5,
+                    color: AppColors.divider,
+                  ),
+                  const SizedBox(height: 16),
                   const Text(
                     'Hướng dẫn từng bước dễ tập theo:',
+                    textAlign: TextAlign.left,
                     style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
                       color: AppColors.iceTextNavy,
+                      height: 1.4,
                     ),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: 12),
                   for (int i = 0; i < v.keySteps.length; i++) ...[
                     Container(
                       width: double.infinity,
-                      margin: const EdgeInsets.only(bottom: 8),
-                      padding: const EdgeInsets.all(12),
+                      margin: EdgeInsets.only(
+                        bottom: i < v.keySteps.length - 1 ? 12 : 0,
+                      ),
+                      padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
                         color: i == _activeStepIndex
-                            ? SeniorTokens.callActionGreenSoft
-                            : AppColors.surfaceCream,
+                            ? AppColors.reportTealSoft
+                            : AppColors.iceBackground,
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
                           color: i == _activeStepIndex
-                              ? SeniorTokens.callActionGreen
-                              : AppColors.iceCardBorder,
-                          width: i == _activeStepIndex ? 1.5 : 1.0,
+                              ? AppColors.reportTeal
+                              : AppColors.checkboxBorder,
+                          width: 1.5,
                         ),
                       ),
                       child: Text(
                         v.keySteps[i],
+                        textAlign: TextAlign.left,
                         style: const TextStyle(
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w600,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
                           color: AppColors.iceTextNavy,
-                          height: 1.38,
+                          height: 1.45,
                         ),
                       ),
                     ),
@@ -459,47 +468,54 @@ class _VideoPlayerDetailScreenState extends State<VideoPlayerDetailScreen> {
   }
 }
 
-class _PlayerControlBtn extends StatelessWidget {
+class _PlayerOutlineBtn extends StatelessWidget {
   final IconData icon;
   final String label;
-  final bool isPrimary;
   final VoidCallback onTap;
 
-  const _PlayerControlBtn({
+  const _PlayerOutlineBtn({
     required this.icon,
     required this.label,
-    this.isPrimary = false,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: isPrimary
-          ? SeniorTokens.callActionGreen
-          : Colors.white.withValues(alpha: 0.14),
-      borderRadius: BorderRadius.circular(14),
+      color: AppColors.surfaceLight,
+      borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(14),
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 56),
-          padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 6),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, color: Colors.white, size: 28),
-              const SizedBox(height: 2),
-              Text(
-                label,
-                textAlign: TextAlign.center,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w700,
+        borderRadius: BorderRadius.circular(12),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 52),
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AppColors.primary, width: 1.5),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, color: AppColors.primary, size: 22),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      color: AppColors.primary,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      height: 1.4,
+                    ),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

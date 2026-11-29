@@ -9,8 +9,8 @@ import '../../medical_dossier/view/medical_dossier_screen.dart';
 import '../../prescriptions/view/prescriptions_screen.dart';
 import '../../profile/view/profile_screen.dart';
 
-/// Màn hình khung chính chuẩn người lớn tuổi (40+):
-/// Tối đa 4 mục trên thanh Bottom Navigation chữ to, icon lớn (Trang chủ, Bệnh án, Thuốc uống, Tài khoản).
+/// Màn hình khung chính chuẩn người lớn tuổi (45-70 tuổi):
+/// Thanh điều hướng dưới chữ to, icon lớn và nút Trợ lý Y tế bo góc 12px, viền 1.5px rõ nét.
 class MainShellScreen extends StatefulWidget {
   final int initialIndex;
 
@@ -49,9 +49,10 @@ class _MainShellScreenState extends State<MainShellScreen> {
   Widget build(BuildContext context) {
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
     final assistantBottomOffset =
-        _selectedIndex == 1 ? bottomPadding + 150 : bottomPadding + 90;
+        _selectedIndex == 1 ? bottomPadding + 152 : bottomPadding + 88;
 
     return Scaffold(
+      backgroundColor: AppColors.iceBackground,
       extendBody: true,
       body: Stack(
         children: [
@@ -88,50 +89,49 @@ class _FloatingAssistantButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(999),
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 46),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
-          decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                AppColors.iceBannerStart,
-                AppColors.iceBannerEnd,
-              ],
-            ),
-            borderRadius: BorderRadius.circular(999),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x331E56A0),
-                blurRadius: 14,
-                offset: Offset(0, 4),
-              ),
-            ],
-          ),
-          child: const Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.support_agent_rounded,
-                color: Colors.white,
-                size: 20,
-              ),
-              SizedBox(width: 7),
-              Text(
-                'Trợ lý Y tế',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 14.5,
-                  fontWeight: FontWeight.w600,
+    return Semantics(
+      button: true,
+      label: 'Trợ lý Y tế',
+      child: Material(
+        color: AppColors.surfaceLight,
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(12),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 52),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceLight,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: AppColors.primary,
+                  width: 1.5,
                 ),
               ),
-            ],
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.support_agent_rounded,
+                    color: AppColors.primary,
+                    size: 24,
+                  ),
+                  SizedBox(width: 8),
+                  Text(
+                    'Trợ lý Y tế',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: AppColors.primary,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      height: 1.4,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
