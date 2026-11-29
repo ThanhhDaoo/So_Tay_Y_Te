@@ -53,8 +53,11 @@ class _PaywallScreenState extends State<PaywallScreen> {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text(message),
-          backgroundColor: AppColors.iceOlive,
+          content: Text(
+            message,
+            style: const TextStyle(fontSize: 16, height: 1.4),
+          ),
+          backgroundColor: AppColors.primary,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -76,7 +79,8 @@ class _PaywallScreenState extends State<PaywallScreen> {
   }
 
   void _onChangePlanWhenActive() {
-    final current = _viewModel.state.activePlan ?? _viewModel.state.selectedPlan;
+    final current =
+        _viewModel.state.activePlan ?? _viewModel.state.selectedPlan;
     final nextPlan = switch (current) {
       PlanType.monthly => PlanType.yearly,
       PlanType.yearly => PlanType.lifetime,
@@ -90,22 +94,95 @@ class _PaywallScreenState extends State<PaywallScreen> {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Reset về Gói Free?'),
+        backgroundColor: AppColors.surfaceLight,
+        surfaceTintColor: Colors.transparent,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: AppColors.checkboxBorder, width: 1.5),
+        ),
+        title: const Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(
+              Icons.warning_amber_rounded,
+              size: 28,
+              color: AppColors.error,
+            ),
+            SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                'Đặt lại về Gói Free?',
+                textAlign: TextAlign.left,
+                style: TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.iceTextNavy,
+                  height: 1.4,
+                ),
+              ),
+            ),
+          ],
+        ),
         content: const Text(
           'Thao tác này sẽ hủy trạng thái Vault Pro giả lập trên máy để bạn kiểm thử lại quy trình thanh toán từ đầu.',
+          textAlign: TextAlign.left,
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w400,
+            color: AppColors.iceTextNavy,
+            height: 1.45,
+          ),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Giữ Pro'),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFFB91C1C),
-              foregroundColor: Colors.white,
-            ),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Reset về Free'),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              OutlinedButton(
+                onPressed: () => Navigator.pop(ctx, false),
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: AppColors.surfaceLight,
+                  foregroundColor: AppColors.iceTextNavy,
+                  minimumSize: const Size(double.infinity, 52),
+                  side: const BorderSide(
+                    color: AppColors.checkboxBorder,
+                    width: 1.5,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: const Text(
+                  'Không, giữ lại',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.error,
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  minimumSize: const Size(double.infinity, 52),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                onPressed: () => Navigator.pop(ctx, true),
+                child: const Text(
+                  'Reset về Free',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -114,7 +191,9 @@ class _PaywallScreenState extends State<PaywallScreen> {
       await _viewModel.resetProForTesting();
       if (mounted) {
         _scrollToTop();
-        _showSnack('Đã quay về giao diện Gói Free. Bạn có thể test thanh toán lại!');
+        _showSnack(
+          'Đã quay về giao diện Gói Free. Bạn có thể test thanh toán lại!',
+        );
       }
     }
   }
@@ -133,175 +212,147 @@ class _PaywallScreenState extends State<PaywallScreen> {
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFF8FAFC),
+      backgroundColor: AppColors.iceBackground,
       body: ListenableBuilder(
         listenable: _viewModel,
         builder: (context, _) {
           final state = _viewModel.state;
 
-          return Stack(
-            children: [
-              // Subtle background atmospheric glows
-              Positioned(
-                top: -48,
-                right: -32,
-                child: Container(
-                  width: 224,
-                  height: 224,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: RadialGradient(
-                      colors: [
-                        AppColors.iceAccentCream.withValues(alpha: 0.45),
-                        AppColors.iceAccentCream.withValues(alpha: 0),
-                      ],
-                    ),
-                  ),
+          return CustomScrollView(
+            controller: _scrollController,
+            slivers: [
+              SliverToBoxAdapter(
+                child: PaywallHeader(
+                  onBack: () => Navigator.of(context).maybePop(),
+                  onProfileTap: () {
+                    final activeName =
+                        AppSessionNotifier.instance.fullName?.trim();
+                    final displayName =
+                        (activeName != null && activeName.isNotEmpty)
+                            ? activeName
+                            : 'Hồ sơ hiện tại';
+                    final tierLabel =
+                        state.isPro ? 'Gói Vault Pro' : 'Gói Free';
+                    _showSnack('Tài khoản: $displayName ($tierLabel)');
+                  },
                 ),
               ),
-              Positioned(
-                top: 480,
-                left: -48,
-                child: Container(
-                  width: 192,
-                  height: 192,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: RadialGradient(
-                      colors: [
-                        AppColors.iceAccentCream.withValues(alpha: 0.35),
-                        AppColors.iceAccentCream.withValues(alpha: 0),
-                      ],
-                    ),
-                  ),
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(
+                  AppLayoutTokens.screenPadding,
+                  16,
+                  AppLayoutTokens.screenPadding,
+                  32 + bottomPadding,
                 ),
-              ),
-              CustomScrollView(
-                controller: _scrollController,
-                slivers: [
-                  SliverToBoxAdapter(
-                    child: PaywallHeader(
-                      onBack: () => Navigator.of(context).maybePop(),
-                      onProfileTap: () {
-                        final activeName =
-                            AppSessionNotifier.instance.fullName?.trim();
-                        final displayName =
-                            (activeName != null && activeName.isNotEmpty)
-                                ? activeName
-                                : 'Hồ sơ hiện tại';
-                        final tierLabel =
-                            state.isPro ? 'Gói Vault Pro' : 'Gói Free';
-                        _showSnack('Tài khoản: $displayName ($tierLabel)');
-                      },
-                    ),
-                  ),
-                  SliverPadding(
-                    padding: EdgeInsets.fromLTRB(
-                      AppLayoutTokens.screenPadding,
-                      20,
-                      AppLayoutTokens.screenPadding,
-                      32 + bottomPadding,
-                    ),
-                    sliver: state.isPro
-                        ? SliverList.list(
-                            children: [
-                              VaultProActiveDashboard(
-                                key: const ValueKey('pro_active_view'),
-                                state: state,
-                                onChangePlanTap: _onChangePlanWhenActive,
-                                onResetForTesting: _confirmResetProForTesting,
-                              ),
-                            ],
-                          )
-                        : SliverList.list(
-                            children: [
-                              const VaultBrandHero(),
-                              const SizedBox(height: AppLayoutTokens.sectionGap),
-                              const VaultFeaturesChecklist(),
-                              const SizedBox(height: AppLayoutTokens.sectionGap),
-                              SectionContainer(
-                                title: 'Chọn gói đăng ký',
-                                subtitle: 'Linh hoạt theo nhu cầu cá nhân & gia đình',
-                                bottomSpacing: 20,
-                                child: VaultPricingSelector(
-                                  selectedPlan: state.selectedPlan,
-                                  onSelectPlan: _viewModel.selectPlan,
-                                ),
-                              ),
-                              VaultCtaButton(
-                                onStartTrial: () => _onStartTrial(),
-                                isProcessing: state.isProcessing,
-                              ),
-                              const SizedBox(height: AppLayoutTokens.sectionGap),
-                              AccountLinkingCard(
-                                linkedProvider: state.linkedProvider,
-                                onLinkGoogle: () async {
-                                  final ok =
-                                      await _viewModel.linkAccount('Google');
-                                  if (mounted &&
-                                      _viewModel.state.feedbackMessage !=
-                                          null) {
-                                    _showSnack(
-                                      ok
-                                          ? 'Đã liên kết Google Account thành công!'
-                                          : _viewModel.state.feedbackMessage!,
-                                    );
-                                  }
-                                },
-                                onLinkApple: () async {
-                                  final ok =
-                                      await _viewModel.linkAccount('Apple');
-                                  if (mounted &&
-                                      _viewModel.state.feedbackMessage !=
-                                          null) {
-                                    _showSnack(
-                                      ok
-                                          ? 'Đã liên kết Apple ID thành công!'
-                                          : _viewModel.state.feedbackMessage!,
-                                    );
-                                  }
-                                },
-                                onLinkPhone: () async {
-                                  final ok =
-                                      await _viewModel.linkAccount('Phone');
-                                  if (mounted &&
-                                      _viewModel.state.feedbackMessage !=
-                                          null) {
-                                    _showSnack(
-                                      ok
-                                          ? 'Đã xác thực OTP Số điện thoại thành công!'
-                                          : _viewModel.state.feedbackMessage!,
-                                    );
-                                  }
-                                },
-                              ),
-                              const SizedBox(height: 20),
-                              const TrustAssurancesRow(),
-                              const SizedBox(height: 8),
-                              Center(
-                                child: TextButton.icon(
-                                  onPressed: state.isProcessing
-                                      ? null
-                                      : _onRestorePurchases,
-                                  icon: const Icon(
-                                    Icons.restore_rounded,
-                                    size: 16,
-                                    color: Color(0xFF1E56A0),
-                                  ),
-                                  label: const Text(
-                                    'Khôi phục giao dịch mua trước đây',
-                                    style: TextStyle(
-                                      color: Color(0xFF1E56A0),
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.w600,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ],
+                sliver: state.isPro
+                    ? SliverList.list(
+                        children: [
+                          VaultProActiveDashboard(
+                            key: const ValueKey('pro_active_view'),
+                            state: state,
+                            onChangePlanTap: _onChangePlanWhenActive,
+                            onResetForTesting: _confirmResetProForTesting,
                           ),
-                  ),
-                ],
+                        ],
+                      )
+                    : SliverList.list(
+                        children: [
+                          const VaultBrandHero(),
+                          const SizedBox(height: AppLayoutTokens.sectionGap),
+                          const VaultFeaturesChecklist(),
+                          const SizedBox(height: AppLayoutTokens.sectionGap),
+                          SectionContainer(
+                            title: 'Chọn gói đăng ký',
+                            subtitle:
+                                'Linh hoạt theo nhu cầu cá nhân & gia đình',
+                            bottomSpacing: 24,
+                            child: VaultPricingSelector(
+                              selectedPlan: state.selectedPlan,
+                              onSelectPlan: _viewModel.selectPlan,
+                            ),
+                          ),
+                          VaultCtaButton(
+                            onStartTrial: () => _onStartTrial(),
+                            isProcessing: state.isProcessing,
+                          ),
+                          const SizedBox(height: AppLayoutTokens.sectionGap),
+                          AccountLinkingCard(
+                            linkedProvider: state.linkedProvider,
+                            onLinkGoogle: () async {
+                              final ok =
+                                  await _viewModel.linkAccount('Google');
+                              if (mounted &&
+                                  _viewModel.state.feedbackMessage != null) {
+                                _showSnack(
+                                  ok
+                                      ? 'Đã liên kết Google Account thành công!'
+                                      : _viewModel.state.feedbackMessage!,
+                                );
+                              }
+                            },
+                            onLinkApple: () async {
+                              final ok = await _viewModel.linkAccount('Apple');
+                              if (mounted &&
+                                  _viewModel.state.feedbackMessage != null) {
+                                _showSnack(
+                                  ok
+                                      ? 'Đã liên kết Apple ID thành công!'
+                                      : _viewModel.state.feedbackMessage!,
+                                );
+                              }
+                            },
+                            onLinkPhone: () async {
+                              final ok = await _viewModel.linkAccount('Phone');
+                              if (mounted &&
+                                  _viewModel.state.feedbackMessage != null) {
+                                _showSnack(
+                                  ok
+                                      ? 'Đã xác thực OTP Số điện thoại thành công!'
+                                      : _viewModel.state.feedbackMessage!,
+                                );
+                              }
+                            },
+                          ),
+                          const SizedBox(height: 16),
+                          const TrustAssurancesRow(),
+                          const SizedBox(height: 16),
+                          SizedBox(
+                            width: double.infinity,
+                            height: 52,
+                            child: OutlinedButton.icon(
+                              onPressed: state.isProcessing
+                                  ? null
+                                  : _onRestorePurchases,
+                              icon: const Icon(
+                                Icons.restore_rounded,
+                                size: 22,
+                                color: AppColors.primary,
+                              ),
+                              label: const Text(
+                                'Khôi phục giao dịch mua trước đây',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  color: AppColors.primary,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                  height: 1.4,
+                                ),
+                              ),
+                              style: OutlinedButton.styleFrom(
+                                backgroundColor: AppColors.surfaceLight,
+                                foregroundColor: AppColors.primary,
+                                side: const BorderSide(
+                                  color: AppColors.primary,
+                                  width: 1.5,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
               ),
             ],
           );

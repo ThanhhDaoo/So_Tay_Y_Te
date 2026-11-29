@@ -26,43 +26,50 @@ class BackupRestoreCard extends StatelessWidget {
     return SectionContainer(
       title: 'Sao Lưu & Khôi Phục Dữ Liệu',
       iconAsset: 'assets/icons/ic_sec_backup_cat.svg',
-      titleColor: AppColors.textPrimaryLight,
+      titleColor: AppColors.iceTextNavy,
       bottomSpacing: 0,
       trailing: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         decoration: BoxDecoration(
-          color: const Color(0x8099EFE5),
-          borderRadius: BorderRadius.circular(999),
+          color: AppColors.reportTealSoft,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: AppColors.reportTeal, width: 1.5),
         ),
         child: const Text(
           'FREE & PRO',
           style: TextStyle(
-            fontSize: 10,
-            fontWeight: FontWeight.w700,
-            color: AppColors.secOlive,
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
+            color: AppColors.reportTeal,
+            height: 1.35,
           ),
         ),
       ),
       child: CleanCard(
-        borderColor: AppColors.secCardBorder,
-        padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
+        borderColor: AppColors.checkboxBorder,
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
-                  width: 40,
-                  height: 40,
+                  width: 44,
+                  height: 44,
                   decoration: BoxDecoration(
-                    color: AppColors.reportTeal.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(10),
+                    color: AppColors.reportTealSoft,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: AppColors.reportTeal,
+                      width: 1.5,
+                    ),
                   ),
                   alignment: Alignment.center,
                   child: SvgPicture.asset(
                     'assets/icons/ic_sec_backup_package.svg',
-                    width: 20,
-                    height: 16,
+                    width: 22,
+                    height: 18,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -72,22 +79,23 @@ class BackupRestoreCard extends StatelessWidget {
                     children: [
                       const Text(
                         'Tệp gói tin mã hóa độc lập',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.left,
                         style: TextStyle(
-                          fontSize: 14,
+                          fontSize: 17,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.textPrimaryLight,
+                          color: AppColors.iceTextNavy,
+                          height: 1.4,
                         ),
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: 4),
                       Text(
                         'Sao lưu gần nhất: ${state.lastBackupTime} (${state.lastBackupSize})',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.left,
                         style: const TextStyle(
-                          fontSize: 12,
-                          color: AppColors.secOliveMuted,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w400,
+                          color: AppColors.iceTextSlate,
+                          height: 1.4,
                         ),
                       ),
                     ],
@@ -98,69 +106,90 @@ class BackupRestoreCard extends StatelessWidget {
             const SizedBox(height: 16),
             SizedBox(
               width: double.infinity,
-              height: 44,
-              child: ElevatedButton(
+              height: 52,
+              child: OutlinedButton.icon(
                 onPressed:
                     (isExporting || isRestoring) ? null : onExportBackup,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.secOlive,
-                  foregroundColor: Colors.white,
-                  elevation: 0,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
-                child: isExporting
-                    ? const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          valueColor:
-                              AlwaysStoppedAnimation<Color>(Colors.white),
-                        ),
-                      )
-                    : const Text(
-                        'Xuất Tệp Dự Phòng (.sotayyte)',
-                        style: TextStyle(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-              ),
-            ),
-            const SizedBox(height: 10),
-            SizedBox(
-              width: double.infinity,
-              height: 44,
-              child: OutlinedButton(
-                onPressed:
-                    (isExporting || isRestoring) ? null : onRestoreBackup,
                 style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.secOlive,
-                  side: const BorderSide(color: AppColors.secCardBorder),
+                  backgroundColor: AppColors.surfaceLight,
+                  foregroundColor: AppColors.primary,
+                  side: const BorderSide(color: AppColors.primary, width: 1.5),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(12),
                   ),
                 ),
-                child: isRestoring
+                icon: isExporting
                     ? const SizedBox(
-                        width: 18,
-                        height: 18,
+                        width: 20,
+                        height: 20,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
                           valueColor: AlwaysStoppedAnimation<Color>(
-                            AppColors.secOlive,
+                            AppColors.primary,
                           ),
                         ),
                       )
-                    : const Text(
-                        'Khôi phục từ tệp có sẵn',
-                        style: TextStyle(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w600,
-                        ),
+                    : const Icon(
+                        Icons.download_outlined,
+                        size: 22,
+                        color: AppColors.primary,
                       ),
+                label: const Text(
+                  'Xuất Tệp Dự Phòng (.sotayyte)',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.primary,
+                    height: 1.4,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              height: 52,
+              child: OutlinedButton.icon(
+                onPressed:
+                    (isExporting || isRestoring) ? null : onRestoreBackup,
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: AppColors.surfaceLight,
+                  foregroundColor: AppColors.iceTextNavy,
+                  side: const BorderSide(
+                    color: AppColors.checkboxBorder,
+                    width: 1.5,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                icon: isRestoring
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          valueColor: AlwaysStoppedAnimation<Color>(
+                            AppColors.primary,
+                          ),
+                        ),
+                      )
+                    : const Icon(
+                        Icons.restore_page_outlined,
+                        size: 22,
+                        color: AppColors.iceTextNavy,
+                      ),
+                label: const Text(
+                  'Khôi phục từ tệp có sẵn',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.iceTextNavy,
+                    height: 1.4,
+                  ),
+                ),
               ),
             ),
           ],

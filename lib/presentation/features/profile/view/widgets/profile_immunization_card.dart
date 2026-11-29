@@ -4,8 +4,6 @@ import '../../../../../core/theme/app_colors.dart';
 import '../../../../common_widgets/layout/app_layout.dart';
 import '../../viewmodel/profile_state.dart';
 
-/// Thẻ Tiêm chủng tinh gọn: hiển thị tối đa 2 mũi gần nhất ở mặt ngoài,
-/// nếu nhiều hơn có thể mở BottomSheet xem toàn bộ lịch sử vắc xin.
 class ProfileImmunizationCard extends StatelessWidget {
   const ProfileImmunizationCard({
     super.key,
@@ -23,76 +21,102 @@ class ProfileImmunizationCard extends StatelessWidget {
       onTap: immunizations.length > 2
           ? () => _showAllImmunizationsSheet(context)
           : null,
-      padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 4,
             children: [
-              Expanded(
-                child: Row(
-                  children: [
-                    SvgPicture.asset(
-                      'assets/icons/ic_prof_vaccine_syringe.svg',
-                      width: 17,
-                      height: 17,
-                      colorFilter: const ColorFilter.mode(
-                        AppColors.iceOlive,
-                        BlendMode.srcIn,
-                      ),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SvgPicture.asset(
+                    'assets/icons/ic_prof_vaccine_syringe.svg',
+                    width: 20,
+                    height: 20,
+                    colorFilter: const ColorFilter.mode(
+                      AppColors.primary,
+                      BlendMode.srcIn,
                     ),
-                    const SizedBox(width: 8),
-                    const Flexible(
-                      child: Text(
-                        'Tiêm chủng gần nhất',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 15.5,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.iceTextNavy,
-                        ),
-                      ),
+                  ),
+                  const SizedBox(width: 8),
+                  const Text(
+                    'Tiêm chủng gần nhất',
+                    textAlign: TextAlign.left,
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.iceTextNavy,
+                      height: 1.4,
                     ),
-                  ],
+                  ),
+                ],
+              ),
+              Text(
+                '${immunizations.length} loại vắc xin',
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.iceTextSlate,
+                  height: 1.4,
                 ),
               ),
-              const SizedBox(width: 8),
-              if (immunizations.length > 2)
-                InkWell(
-                  onTap: () => _showAllImmunizationsSheet(context),
-                  child: Text(
-                    'Xem cả ${immunizations.length} mũi ›',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.iceOlive,
-                    ),
-                  ),
-                )
-              else
-                Text(
-                  '${immunizations.length} loại vắc xin',
-                  style: const TextStyle(
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.iceTextMuted,
-                  ),
-                ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
           if (immunizations.isEmpty)
             const Text(
               'Chưa có lịch sử tiêm chủng.',
-              style: TextStyle(fontSize: 13, color: AppColors.iceTextMuted),
+              textAlign: TextAlign.left,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w400,
+                color: AppColors.iceTextSlate,
+                height: 1.45,
+              ),
             )
           else
             for (int i = 0; i < previewItems.length; i++) ...[
               _ImmunizationTile(item: previewItems[i]),
-              if (i < previewItems.length - 1) const SizedBox(height: 10),
+              if (i < previewItems.length - 1) const SizedBox(height: 12),
             ],
+          if (immunizations.length > 2) ...[
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              height: 48,
+              child: OutlinedButton.icon(
+                onPressed: () => _showAllImmunizationsSheet(context),
+                icon: const Icon(
+                  Icons.vaccines_outlined,
+                  size: 20,
+                  color: AppColors.primary,
+                ),
+                label: Text(
+                  'Xem cả ${immunizations.length} mũi tiêm',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.primary,
+                    height: 1.4,
+                  ),
+                ),
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: AppColors.surfaceLight,
+                  foregroundColor: AppColors.primary,
+                  side: const BorderSide(color: AppColors.primary, width: 1.5),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -102,48 +126,75 @@ class ProfileImmunizationCard extends StatelessWidget {
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
     showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) => Container(
         padding: EdgeInsets.fromLTRB(
           AppLayoutTokens.screenPadding,
-          12,
+          16,
           AppLayoutTokens.screenPadding,
           bottomPadding + 24,
         ),
         decoration: const BoxDecoration(
-          color: AppColors.backgroundLight,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          color: AppColors.iceBackground,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+          border: Border(
+            top: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
+          ),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: AppColors.iceCardBorder,
-                borderRadius: BorderRadius.circular(999),
-              ),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Text(
+                    'Lịch sử tiêm chủng (${immunizations.length})',
+                    textAlign: TextAlign.left,
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.iceTextNavy,
+                      height: 1.4,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                OutlinedButton.icon(
+                  onPressed: () => Navigator.pop(ctx),
+                  icon: const Icon(Icons.close_rounded, size: 20),
+                  label: const Text(
+                    'Đóng',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: AppColors.surfaceLight,
+                    foregroundColor: AppColors.iceTextNavy,
+                    minimumSize: const Size(92, 48),
+                    side: const BorderSide(
+                      color: AppColors.checkboxBorder,
+                      width: 1.5,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 16),
-            SectionHeader(
-              title: 'Lịch sử tiêm chủng (${immunizations.length})',
-              icon: Icons.vaccines_outlined,
-              trailing: IconButton(
-                onPressed: () => Navigator.pop(ctx),
-                icon: const Icon(
-                  Icons.close_rounded,
-                  color: AppColors.iceTextMuted,
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
             Flexible(
               child: ListView.separated(
                 shrinkWrap: true,
                 itemCount: immunizations.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 10),
-                itemBuilder: (_, i) => _ImmunizationTile(item: immunizations[i]),
+                separatorBuilder: (_, _) => const SizedBox(height: 12),
+                itemBuilder: (_, i) =>
+                    _ImmunizationTile(item: immunizations[i]),
               ),
             ),
           ],
@@ -161,67 +212,83 @@ class _ImmunizationTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.surfaceCream,
-        borderRadius: BorderRadius.circular(10),
+        color: AppColors.iceBackground,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.checkboxBorder, width: 1.5),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SvgPicture.asset(
-            item.iconAsset,
-            width: 16,
-            height: 16,
-            colorFilter: ColorFilter.mode(
-              item.isCompleted ? AppColors.iceTextBrownDark : AppColors.iceOlive,
-              BlendMode.srcIn,
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  item.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.iceTextNavy,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: SvgPicture.asset(
+                  item.iconAsset,
+                  width: 18,
+                  height: 18,
+                  colorFilter: const ColorFilter.mode(
+                    AppColors.primary,
+                    BlendMode.srcIn,
                   ),
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  item.subtitle,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 11.5,
-                    color: AppColors.iceTextMuted,
-                  ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.title,
+                      textAlign: TextAlign.left,
+                      style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.iceTextNavy,
+                        height: 1.4,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      item.subtitle,
+                      textAlign: TextAlign.left,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w400,
+                        color: AppColors.iceTextSlate,
+                        height: 1.4,
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-          const SizedBox(width: 8),
+          const SizedBox(height: 8),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
-              color: item.isCompleted
-                  ? AppColors.iceAccentCream
-                  : const Color(0xFFEAECF0),
+              color: AppColors.surfaceLight,
               borderRadius: BorderRadius.circular(8),
+              border: Border.all(
+                color: item.isCompleted
+                    ? AppColors.primary
+                    : AppColors.checkboxBorder,
+                width: 1.5,
+              ),
             ),
             child: Text(
               item.badgeLabel,
               style: TextStyle(
-                fontSize: 10.5,
-                fontWeight: FontWeight.w700,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
                 color: item.isCompleted
-                    ? AppColors.iceTextBrownDark
+                    ? AppColors.primary
                     : AppColors.iceTextSlate,
+                height: 1.35,
               ),
             ),
           ),

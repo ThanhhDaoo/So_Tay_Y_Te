@@ -2,16 +2,16 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/safe_avatar_image.dart';
 import '../../../common_widgets/layout/app_layout.dart';
+import '../../../common_widgets/senior_40plus/senior_ui_kit.dart';
+import '../../../routes/app_routes.dart';
 import '../../emergency_card/view/widgets/ice_bottom_nav_bar.dart';
 import '../../main_shell/view/main_shell_screen.dart';
-import '../../../routes/app_routes.dart';
 import '../viewmodel/profile_viewmodel.dart';
 import 'widgets/add_family_member_sheet.dart';
 import 'widgets/edit_personal_profile_sheet.dart';
 import 'widgets/medical_history_sheet.dart';
 import 'widgets/profile_allergy_warning_card.dart';
 import 'widgets/profile_chronic_conditions_card.dart';
-import 'widgets/profile_documents_card.dart';
 import 'widgets/profile_family_switcher.dart';
 import 'widgets/profile_header.dart';
 import 'widgets/profile_immunization_card.dart';
@@ -52,8 +52,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text(message),
-          backgroundColor: AppColors.iceOlive,
+          content: Text(
+            message,
+            style: const TextStyle(fontSize: 16, height: 1.4),
+          ),
+          backgroundColor: AppColors.primary,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -73,7 +76,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
 
     return Scaffold(
-      backgroundColor: AppColors.backgroundLight,
+      backgroundColor: AppColors.iceBackground,
       extendBody: true,
       bottomNavigationBar: widget.showBottomNav
           ? IceBottomNavBar(
@@ -135,7 +138,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           dob: dob,
                         );
                         _showSnack(
-                          'Đã thêm hồ sơ: $name ($rel). Chạm "Hồ sơ gốc" để quay lại tài khoản của bạn.',
+                          'Đã thêm hồ sơ: $name ($rel). Chạm "Về hồ sơ gốc" để quay lại tài khoản của bạn.',
                         );
                       },
                     ),
@@ -153,7 +156,76 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 sliver: SliverList.list(
                   children: [
-                    // Cụm 1: Thẻ định danh bệnh nhân gọn ngang
+                    // Khu vực 1: Danh Mục Sổ Y Tế & Cài Đặt (mục "Thêm" trên Bottom Bar)
+                    SectionContainer(
+                      title: 'Danh Mục Sổ Y Tế & Cài Đặt',
+                      subtitle:
+                          'Mở nhanh bệnh án, kho tài liệu, báo cáo sinh hiệu và bảo mật',
+                      icon: Icons.dashboard_customize_outlined,
+                      bottomSpacing: AppLayoutTokens.sectionGap,
+                      child: Column(
+                        children: [
+                          _MedicalHubDirectoryCard(
+                            title: 'Sổ Bệnh Án & Lịch Sử Khám',
+                            subtitle:
+                                'Xem lại toàn bộ đợt khám bệnh, chẩn đoán và đơn thuốc',
+                            icon: Icons.menu_book_rounded,
+                            onTap: () => Navigator.pushNamed(
+                              context,
+                              AppRoutes.timeline,
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          _MedicalHubDirectoryCard(
+                            title: 'Kho Tài Liệu Y Tế',
+                            subtitle:
+                                'Lưu trữ xét nghiệm, X-Quang & quét đơn thuốc OCR',
+                            icon: Icons.folder_shared_rounded,
+                            onTap: () => Navigator.pushNamed(
+                              context,
+                              AppRoutes.documents,
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          _MedicalHubDirectoryCard(
+                            title: 'Báo Cáo Sinh Hiệu',
+                            subtitle:
+                                'Theo dõi biểu đồ huyết áp & xuất PDF trình bác sĩ',
+                            icon: Icons.monitor_heart_outlined,
+                            onTap: () => Navigator.pushNamed(
+                              context,
+                              AppRoutes.vitalReports,
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          _MedicalHubDirectoryCard(
+                            title: 'Thẻ Cấp Cứu Khẩn Cấp (ICE)',
+                            subtitle:
+                                'Nhóm máu, dị ứng thuốc & số điện thoại cấp cứu nhanh',
+                            icon: Icons.medical_information_outlined,
+                            accentColor: AppColors.iceDangerText,
+                            accentBg: AppColors.iceDangerBg,
+                            onTap: () => Navigator.pushNamed(
+                              context,
+                              AppRoutes.emergencyCard,
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          _MedicalHubDirectoryCard(
+                            title: 'Cài Đặt Bảo Mật',
+                            subtitle:
+                                'Khóa mã PIN, Face ID, sao lưu & đồng bộ đám mây',
+                            icon: Icons.security_rounded,
+                            onTap: () => Navigator.pushNamed(
+                              context,
+                              AppRoutes.securitySettings,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    // Khu vực 2: Thẻ định danh bệnh nhân
                     ProfilePatientHeroCard(
                       profile: activeProfile,
                       isPrimary: isPrimary,
@@ -281,11 +353,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                     const SizedBox(height: AppLayoutTokens.sectionGap),
 
-                    // Cụm 2: Thể chất nền (Bento 2x2)
+                    // Khu vực 3: Chỉ số cơ thể
                     ProfileVitalsBentoGrid(profile: activeProfile),
                     const SizedBox(height: AppLayoutTokens.sectionGap),
 
-                    // Cụm 3: Tiền sử & Cảnh báo lâm sàng
+                    // Khu vực 4: Tiền sử & Cảnh báo lâm sàng
                     SectionContainer(
                       title: 'Tiền sử & Cảnh báo lâm sàng',
                       icon: Icons.assignment_ind_outlined,
@@ -314,18 +386,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                     ),
 
-                    // Cụm 4: Lưu trữ, Nâng cấp & Bảo mật hồ sơ
+                    // Khu vực 5: Gói nâng cấp & Bảo vệ hồ sơ
                     SectionContainer(
-                      title: 'Tài liệu & Tiện ích bảo mật',
-                      icon: Icons.folder_special_outlined,
+                      title: 'Gói dịch vụ & Tiện ích hồ sơ',
+                      icon: Icons.verified_user_outlined,
                       bottomSpacing: 0,
                       child: Column(
                         children: [
-                          ProfileDocumentsCard(
-                            onTap: () => Navigator.of(context)
-                                .pushNamed(AppRoutes.documents),
-                          ),
-                          const SizedBox(height: AppLayoutTokens.cardGap),
                           ProfileVaultProBanner(
                             onTap: () => Navigator.of(context)
                                 .pushNamed(AppRoutes.paywall),
@@ -338,41 +405,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 .pushNamed(AppRoutes.vitalReports),
                             onShareEmergency: () => Navigator.of(context)
                                 .pushNamed(AppRoutes.emergencyCard),
-                          ),
-                          const SizedBox(height: AppLayoutTokens.cardGap),
-                          SizedBox(
-                            width: double.infinity,
-                            height: 50,
-                            child: OutlinedButton.icon(
-                              style: OutlinedButton.styleFrom(
-                                backgroundColor: AppColors.surfaceLight,
-                                foregroundColor: AppColors.iceTextNavy,
-                                side: const BorderSide(
-                                  color: AppColors.iceBorderCream,
-                                  width: 1.2,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                ),
-                              ),
-                              onPressed: () => Navigator.of(context)
-                                  .pushNamed(AppRoutes.securitySettings),
-                              icon: const Icon(
-                                Icons.security_rounded,
-                                size: 20,
-                                color: AppColors.primary,
-                              ),
-                              label: const Text(
-                                'Cài đặt Bảo mật, Khóa PIN & Sao lưu',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: TextStyle(
-                                  fontSize: 14.5,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.primary,
-                                ),
-                              ),
-                            ),
                           ),
                         ],
                       ),
@@ -387,35 +419,122 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  void _confirmDeleteFamilyMember(
+  Future<void> _confirmDeleteFamilyMember(
     BuildContext context,
     String memberId,
     String memberName,
-  ) {
-    showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Xác nhận xóa hồ sơ'),
-        content: Text(
-          'Bạn có chắc chắn muốn xóa hồ sơ thành viên "$memberName" không? '
-          'Hồ sơ này sẽ bị xóa khỏi danh sách gia đình và không ảnh hưởng đến tài khoản gốc của bạn.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Hủy'),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.red,
-              foregroundColor: Colors.white,
+  ) async {
+    final confirmed = await SeniorConfirmDialog.show(
+      context,
+      title: 'Xóa hồ sơ thành viên?',
+      message:
+          'Bạn có chắc chắn muốn xóa hồ sơ của "$memberName" không? Hồ sơ gốc của bạn vẫn được giữ nguyên an toàn.',
+      cancelLabel: 'Không, giữ lại',
+      confirmLabel: 'Có, xóa hồ sơ này',
+    );
+    if (confirmed && mounted) {
+      await _viewModel.deleteFamilyMember(memberId);
+      if (mounted) {
+        _showSnack('Đã xóa hồ sơ thành viên "$memberName" thành công!');
+      }
+    }
+  }
+}
+
+class _MedicalHubDirectoryCard extends StatelessWidget {
+  const _MedicalHubDirectoryCard({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.onTap,
+    this.accentColor = AppColors.primary,
+    this.accentBg = AppColors.iceAccentCream,
+  });
+
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final VoidCallback onTap;
+  final Color accentColor;
+  final Color accentBg;
+
+  @override
+  Widget build(BuildContext context) {
+    return CleanCard(
+      onTap: onTap,
+      padding: const EdgeInsets.all(16),
+      borderColor: accentColor == AppColors.iceDangerText
+          ? AppColors.iceDangerText
+          : AppColors.checkboxBorder,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Container(
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(
+              color: accentBg,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: accentColor == AppColors.iceDangerText
+                    ? AppColors.iceDangerText
+                    : AppColors.iceBorderCream,
+                width: 1.5,
+              ),
             ),
-            onPressed: () async {
-              Navigator.pop(ctx);
-              await _viewModel.deleteFamilyMember(memberId);
-              _showSnack('Đã xóa hồ sơ thành viên "$memberName" thành công!');
-            },
-            child: const Text('Xóa'),
+            alignment: Alignment.center,
+            child: Icon(icon, size: 26, color: accentColor),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  textAlign: TextAlign.left,
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                    color: accentColor == AppColors.iceDangerText
+                        ? AppColors.iceDangerText
+                        : AppColors.iceTextNavy,
+                    height: 1.4,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  subtitle,
+                  textAlign: TextAlign.left,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w400,
+                    color: AppColors.iceTextSlate,
+                    height: 1.45,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.arrow_forward_rounded,
+                size: 22,
+                color: accentColor,
+              ),
+              Text(
+                'Mở',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: accentColor,
+                  height: 1.3,
+                ),
+              ),
+            ],
           ),
         ],
       ),

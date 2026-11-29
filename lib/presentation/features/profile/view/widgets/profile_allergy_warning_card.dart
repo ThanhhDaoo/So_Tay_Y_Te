@@ -4,9 +4,6 @@ import '../../../../../core/theme/app_colors.dart';
 import '../../../../common_widgets/layout/app_layout.dart';
 import '../../viewmodel/profile_state.dart';
 
-/// Thẻ cảnh báo dị ứng tuân thủ 3-Point Rule:
-/// Mặt ngoài hiển thị gọn Tên dị nguyên + Mức độ + tóm tắt 1 dòng;
-/// Chạm vào mở BottomSheet xem chi tiết nhóm thuốc bao gồm và phản ứng lâm sàng.
 class ProfileAllergyWarningCard extends StatelessWidget {
   const ProfileAllergyWarningCard({
     super.key,
@@ -18,95 +15,84 @@ class ProfileAllergyWarningCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.surfaceLight,
-        borderRadius: BorderRadius.circular(AppLayoutTokens.cardRadius),
-        border: Border.all(color: AppColors.iceCardBorder),
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.iceTextNavy.withValues(alpha: 0.04),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: allergies.isNotEmpty
+              ? AppColors.iceDangerText
+              : AppColors.checkboxBorder,
+          width: 1.5,
+        ),
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(AppLayoutTokens.cardRadius - 1),
-        child: Container(
-          decoration: const BoxDecoration(
-            border: Border(
-              left: BorderSide(
-                color: AppColors.iceDangerText,
-                width: 4,
-              ),
-            ),
-          ),
-          padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 4,
             children: [
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  Expanded(
-                    child: Row(
-                      children: [
-                        SvgPicture.asset(
-                          'assets/icons/ic_prof_allergy_alert.svg',
-                          width: 17,
-                          height: 17,
-                          colorFilter: const ColorFilter.mode(
-                            AppColors.iceDangerText,
-                            BlendMode.srcIn,
-                          ),
-                        ),
-                        const SizedBox(width: 8),
-                        const Flexible(
-                          child: Text(
-                            'Tiền sử Dị ứng',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 15.5,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.iceTextNavy,
-                            ),
-                          ),
-                        ),
-                      ],
+                  SvgPicture.asset(
+                    'assets/icons/ic_prof_allergy_alert.svg',
+                    width: 20,
+                    height: 20,
+                    colorFilter: const ColorFilter.mode(
+                      AppColors.iceDangerText,
+                      BlendMode.srcIn,
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Text(
-                    '${allergies.length} dị nguyên',
-                    style: const TextStyle(
-                      fontSize: 11.5,
+                  const Text(
+                    'Tiền sử Dị ứng',
+                    textAlign: TextAlign.left,
+                    style: TextStyle(
+                      fontSize: 20,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.iceDangerText,
+                      color: AppColors.iceTextNavy,
+                      height: 1.4,
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
-              if (allergies.isEmpty)
-                const Text(
-                  'Chưa ghi nhận dị ứng thuốc hoặc thức ăn.',
-                  style: TextStyle(
-                    fontSize: 13,
-                    color: AppColors.iceTextMuted,
-                  ),
-                )
-              else
-                for (int i = 0; i < allergies.length; i++) ...[
-                  _AllergyCompactRow(
-                    item: allergies[i],
-                    onTap: () => _showAllergyDetailSheet(context, allergies[i]),
-                  ),
-                  if (i < allergies.length - 1) const SizedBox(height: 10),
-                ],
+              Text(
+                '${allergies.length} dị nguyên',
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.iceDangerText,
+                  height: 1.4,
+                ),
+              ),
             ],
           ),
-        ),
+          const SizedBox(height: 16),
+          if (allergies.isEmpty)
+            const Text(
+              'Chưa ghi nhận dị ứng thuốc hoặc thức ăn.',
+              textAlign: TextAlign.left,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w400,
+                color: AppColors.iceTextSlate,
+                height: 1.45,
+              ),
+            )
+          else
+            for (int i = 0; i < allergies.length; i++) ...[
+              _AllergyCompactRow(
+                item: allergies[i],
+                onTap: () => _showAllergyDetailSheet(context, allergies[i]),
+              ),
+              if (i < allergies.length - 1) const SizedBox(height: 12),
+            ],
+        ],
       ),
     );
   }
@@ -115,109 +101,168 @@ class ProfileAllergyWarningCard extends StatelessWidget {
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
     showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) => Container(
         padding: EdgeInsets.fromLTRB(
           AppLayoutTokens.screenPadding,
-          12,
+          16,
           AppLayoutTokens.screenPadding,
           bottomPadding + 24,
         ),
         decoration: const BoxDecoration(
-          color: AppColors.backgroundLight,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          color: AppColors.iceBackground,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+          border: Border(
+            top: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
+          ),
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: AppColors.iceCardBorder,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            SectionHeader(
-              title: item.title,
-              subtitle: 'Cảnh báo dị ứng trước điều trị',
-              icon: Icons.warning_amber_rounded,
-              iconColor: AppColors.iceDangerText,
-              trailing: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                decoration: BoxDecoration(
-                  color: item.isHighRisk
-                      ? AppColors.iceDangerText
-                      : AppColors.iceAccentCream,
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  item.severityLabel,
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: item.isHighRisk
-                        ? Colors.white
-                        : AppColors.iceTextBrownDark,
-                  ),
-                ),
-              ),
-            ),
-            const SizedBox(height: 14),
-            CleanCard(
-              child: Column(
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (item.includes != null && item.includes!.isNotEmpty) ...[
-                    const Text(
-                      'NHÓM DỊ NGUYÊN BAO GỒM',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.4,
-                        color: AppColors.iceTextMuted,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      item.includes!,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        color: AppColors.iceTextNavy,
-                        height: 1.4,
-                      ),
-                    ),
-                    const SizedBox(height: 14),
-                  ],
-                  const Text(
-                    'PHẢN ỨNG GHI NHẬN',
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.4,
-                      color: AppColors.iceTextMuted,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          item.title,
+                          textAlign: TextAlign.left,
+                          style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.iceTextNavy,
+                            height: 1.4,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        const Text(
+                          'Cảnh báo dị ứng trước điều trị',
+                          textAlign: TextAlign.left,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w400,
+                            color: AppColors.iceTextSlate,
+                            height: 1.4,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(height: 6),
-                  Text(
-                    item.reaction,
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w600,
-                      color: item.isHighRisk
-                          ? AppColors.iceDangerText
-                          : AppColors.iceTextSlate,
-                      height: 1.4,
+                  const SizedBox(width: 12),
+                  OutlinedButton.icon(
+                    onPressed: () => Navigator.pop(ctx),
+                    icon: const Icon(Icons.close_rounded, size: 20),
+                    label: const Text(
+                      'Đóng',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor: AppColors.surfaceLight,
+                      foregroundColor: AppColors.iceTextNavy,
+                      minimumSize: const Size(92, 48),
+                      side: const BorderSide(
+                        color: AppColors.checkboxBorder,
+                        width: 1.5,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
                   ),
                 ],
               ),
-            ),
-          ],
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(
+                  color: item.isHighRisk
+                      ? AppColors.iceDangerBg
+                      : AppColors.iceAccentCream,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: item.isHighRisk
+                        ? AppColors.iceDangerText
+                        : AppColors.iceBorderCream,
+                    width: 1.5,
+                  ),
+                ),
+                child: Text(
+                  item.severityLabel,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: item.isHighRisk
+                        ? AppColors.iceDangerText
+                        : AppColors.primary,
+                    height: 1.4,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              CleanCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (item.includes != null && item.includes!.isNotEmpty) ...[
+                      const Text(
+                        'Nhóm dị nguyên bao gồm',
+                        textAlign: TextAlign.left,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.iceTextSlate,
+                          height: 1.4,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        item.includes!,
+                        textAlign: TextAlign.left,
+                        style: const TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w400,
+                          color: AppColors.iceTextNavy,
+                          height: 1.45,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                    ],
+                    const Text(
+                      'Phản ứng ghi nhận',
+                      textAlign: TextAlign.left,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.iceTextSlate,
+                        height: 1.4,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      item.reaction,
+                      textAlign: TextAlign.left,
+                      style: TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w600,
+                        color: item.isHighRisk
+                            ? AppColors.iceDangerText
+                            : AppColors.iceTextNavy,
+                        height: 1.45,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -235,80 +280,123 @@ class _AllergyCompactRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bgColor = item.isHighRisk
-        ? AppColors.iceDangerBg.withValues(alpha: 0.35)
-        : AppColors.surfaceCream;
+    final bgColor =
+        item.isHighRisk ? AppColors.iceDangerBg : AppColors.iceBackground;
+    final borderColor =
+        item.isHighRisk ? AppColors.iceDangerText : AppColors.checkboxBorder;
 
     return Material(
       color: bgColor,
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(10),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          child: Row(
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: borderColor, width: 1.5),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SvgPicture.asset(
-                item.iconAsset,
-                width: 16,
-                height: 16,
-                colorFilter: ColorFilter.mode(
-                  item.isHighRisk
-                      ? AppColors.iceDangerText
-                      : AppColors.iceTextBrownDark,
-                  BlendMode.srcIn,
-                ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SvgPicture.asset(
+                    item.iconAsset,
+                    width: 20,
+                    height: 20,
+                    colorFilter: ColorFilter.mode(
+                      item.isHighRisk
+                          ? AppColors.iceDangerText
+                          : AppColors.primary,
+                      BlendMode.srcIn,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          item.title,
+                          textAlign: TextAlign.left,
+                          style: TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w600,
+                            color: item.isHighRisk
+                                ? AppColors.iceDangerText
+                                : AppColors.iceTextNavy,
+                            height: 1.4,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          item.reaction,
+                          textAlign: TextAlign.left,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w400,
+                            color: AppColors.iceTextSlate,
+                            height: 1.45,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      item.title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+              const SizedBox(height: 12),
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 6,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceLight,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(color: borderColor, width: 1.5),
+                    ),
+                    child: Text(
+                      item.severityLabel,
                       style: TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w700,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
                         color: item.isHighRisk
                             ? AppColors.iceDangerText
-                            : AppColors.iceTextNavy,
+                            : AppColors.primary,
+                        height: 1.35,
                       ),
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      item.reaction,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: AppColors.iceTextSlate,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: item.isHighRisk
-                      ? AppColors.iceDangerText
-                      : AppColors.iceAccentCream,
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Text(
-                  item.severityLabel,
-                  style: TextStyle(
-                    fontSize: 10,
-                    fontWeight: FontWeight.w700,
-                    color: item.isHighRisk
-                        ? AppColors.surfaceLight
-                        : AppColors.iceTextBrownDark,
                   ),
-                ),
+                  const Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'Xem chi tiết',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.primary,
+                          height: 1.4,
+                        ),
+                      ),
+                      SizedBox(width: 4),
+                      Icon(
+                        Icons.chevron_right_rounded,
+                        size: 20,
+                        color: AppColors.primary,
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ],
           ),

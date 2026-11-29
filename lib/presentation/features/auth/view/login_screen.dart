@@ -5,7 +5,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/config/supabase_config.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/input_validators.dart';
 import '../../../common_widgets/layout/app_layout.dart';
 import '../../../routes/app_routes.dart';
@@ -168,196 +167,206 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final topPadding = MediaQuery.of(context).padding.top;
+    final bottomPadding = MediaQuery.paddingOf(context).bottom;
 
     return Scaffold(
-      backgroundColor: AppColors.backgroundLight,
+      backgroundColor: AppColors.iceBackground,
       body: Stack(
         children: [
           const Positioned.fill(
             child: AuthAmbientBackground(),
           ),
-          ListenableBuilder(
-            listenable: _viewModel,
-            builder: (context, _) {
-              final state = _viewModel.state;
-              return SingleChildScrollView(
-                padding: EdgeInsets.fromLTRB(
-                  AppLayoutTokens.screenPadding,
-                  topPadding + 60 + 20,
-                  AppLayoutTokens.screenPadding,
-                  32,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    AuthAnimatedEntrance(
-                      delay: const Duration(milliseconds: 60),
-                      child: _buildWelcomeHeading(),
-                    ),
-                    const SizedBox(height: AppLayoutTokens.sectionGap),
-                    Form(
-                      key: _viewModel.formKey,
-                      child: AuthAnimatedEntrance(
-                        delay: const Duration(milliseconds: 140),
-                        child: CleanCard(
-                          padding:
-                              const EdgeInsets.all(AppLayoutTokens.cardPadding),
-                          child: Column(
-                            children: [
-                              AuthTextField(
-                                label: 'Số điện thoại, Email hoặc Mã hồ sơ',
-                                trailingLabel: 'VD: 0912... hoặc STYT',
-                                trailingLabelColor: AppColors.textMuted,
-                                hintText: '0912345678 hoặc ten@gmail.com',
-                                prefixIconAsset: 'assets/icons/ic_badge_id.svg',
-                                controller: _viewModel.identifierController,
-                                validator:
-                                    InputValidators.validateLoginIdentifier,
-                              ),
-                              const SizedBox(
-                                height: AppLayoutTokens.formFieldGap,
-                              ),
-                              AuthTextField(
-                                label: 'Mật khẩu hồ sơ',
-                                hintText: 'Nhập mật khẩu bảo mật',
-                                prefixIconAsset: 'assets/icons/ic_lock.svg',
-                                prefixIconWidth: 13.33,
-                                prefixIconHeight: 17.5,
-                                controller: _viewModel.passwordController,
-                                obscureText: state.obscurePassword,
-                                onToggleObscure:
-                                    _viewModel.togglePasswordVisibility,
-                                suffixIconAsset: 'assets/icons/ic_eye.svg',
-                                suffixIconWidth: 18.33,
-                                suffixIconHeight: 12.5,
-                                validator: InputValidators.validatePassword,
-                              ),
-                              const SizedBox(height: 14),
-                              _buildRememberAndForgot(state.rememberMe),
-                              if (state.isAwaitingOAuth) ...[
-                                const SizedBox(height: 12),
-                                Container(
-                                  width: double.infinity,
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 10,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.secondary
-                                        .withValues(alpha: 0.5),
-                                    borderRadius: BorderRadius.circular(
-                                      AppLayoutTokens.innerRadius,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const AuthHeader(),
+              Expanded(
+                child: ListenableBuilder(
+                  listenable: _viewModel,
+                  builder: (context, _) {
+                    final state = _viewModel.state;
+                    return SingleChildScrollView(
+                      padding: EdgeInsets.fromLTRB(
+                        AppLayoutTokens.screenPadding,
+                        24,
+                        AppLayoutTokens.screenPadding,
+                        32 + bottomPadding,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          AuthAnimatedEntrance(
+                            delay: const Duration(milliseconds: 60),
+                            child: _buildWelcomeHeading(),
+                          ),
+                          const SizedBox(height: AppLayoutTokens.sectionGap),
+                          Form(
+                            key: _viewModel.formKey,
+                            child: AuthAnimatedEntrance(
+                              delay: const Duration(milliseconds: 140),
+                              child: CleanCard(
+                                padding: const EdgeInsets.all(16),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    AuthTextField(
+                                      label:
+                                          'Số điện thoại, Email hoặc Mã hồ sơ',
+                                      trailingLabel: 'VD: 0912... hoặc STYT',
+                                      trailingLabelColor:
+                                          AppColors.iceTextSlate,
+                                      hintText: '0912345678 hoặc ten@gmail.com',
+                                      prefixIconAsset:
+                                          'assets/icons/ic_badge_id.svg',
+                                      controller:
+                                          _viewModel.identifierController,
+                                      validator: InputValidators
+                                          .validateLoginIdentifier,
                                     ),
-                                    border:
-                                        Border.all(color: AppColors.iceOlive),
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      const SizedBox(
-                                        width: 16,
-                                        height: 16,
-                                        child: CircularProgressIndicator(
-                                          strokeWidth: 2,
-                                          color: AppColors.primary,
+                                    const SizedBox(height: 16),
+                                    AuthTextField(
+                                      label: 'Mật khẩu hồ sơ',
+                                      hintText: 'Nhập mật khẩu bảo mật',
+                                      prefixIconAsset:
+                                          'assets/icons/ic_lock.svg',
+                                      prefixIconWidth: 16,
+                                      prefixIconHeight: 20,
+                                      controller: _viewModel.passwordController,
+                                      obscureText: state.obscurePassword,
+                                      onToggleObscure:
+                                          _viewModel.togglePasswordVisibility,
+                                      suffixIconAsset:
+                                          'assets/icons/ic_eye.svg',
+                                      validator:
+                                          InputValidators.validatePassword,
+                                    ),
+                                    const SizedBox(height: 16),
+                                    _buildRememberAndForgot(state.rememberMe),
+                                    if (state.isAwaitingOAuth) ...[
+                                      const SizedBox(height: 16),
+                                      Container(
+                                        width: double.infinity,
+                                        padding: const EdgeInsets.all(12),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.iceAccentCream,
+                                          borderRadius:
+                                              BorderRadius.circular(12),
+                                          border: Border.all(
+                                            color: AppColors.primary,
+                                            width: 1.5,
+                                          ),
+                                        ),
+                                        child: Row(
+                                          children: [
+                                            const SizedBox(
+                                              width: 20,
+                                              height: 20,
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2,
+                                                color: AppColors.primary,
+                                              ),
+                                            ),
+                                            const SizedBox(width: 12),
+                                            const Expanded(
+                                              child: Text(
+                                                'Đang chờ xác thực tài khoản trên trình duyệt...',
+                                                textAlign: TextAlign.left,
+                                                style: TextStyle(
+                                                  fontSize: 15,
+                                                  fontWeight: FontWeight.w600,
+                                                  color: AppColors.iceTextNavy,
+                                                  height: 1.4,
+                                                ),
+                                              ),
+                                            ),
+                                            TextButton(
+                                              onPressed: _viewModel
+                                                  .cancelPendingOAuth,
+                                              child: const Text(
+                                                'Hủy',
+                                                style: TextStyle(
+                                                  fontSize: 15,
+                                                  fontWeight: FontWeight.w600,
+                                                ),
+                                              ),
+                                            ),
+                                          ],
                                         ),
                                       ),
-                                      const SizedBox(width: 10),
-                                      Expanded(
+                                    ],
+                                    if (state.errorMessage != null) ...[
+                                      const SizedBox(height: 16),
+                                      Container(
+                                        width: double.infinity,
+                                        padding: const EdgeInsets.all(12),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.iceDangerBg,
+                                          borderRadius:
+                                              BorderRadius.circular(12),
+                                          border: Border.all(
+                                            color: AppColors.error,
+                                            width: 1.5,
+                                          ),
+                                        ),
                                         child: Text(
-                                          'Đang chờ xác thực tài khoản trên trình duyệt...',
-                                          style: AppTypography.caption.copyWith(
+                                          state.errorMessage!,
+                                          textAlign: TextAlign.left,
+                                          style: const TextStyle(
+                                            fontSize: 15,
+                                            color: AppColors.error,
                                             fontWeight: FontWeight.w600,
-                                            color: AppColors.textPrimaryLight,
+                                            height: 1.4,
                                           ),
                                         ),
                                       ),
-                                      TextButton(
-                                        onPressed:
-                                            _viewModel.cancelPendingOAuth,
-                                        child: const Text('Hủy'),
-                                      ),
                                     ],
-                                  ),
+                                    const SizedBox(height: 20),
+                                    _buildPrimaryActionColumn(state.isLoading),
+                                  ],
                                 ),
-                              ],
-                              if (state.errorMessage != null) ...[
-                                const SizedBox(height: 12),
-                                Container(
-                                  width: double.infinity,
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 10,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.iceDangerBg,
-                                    borderRadius: BorderRadius.circular(
-                                      AppLayoutTokens.innerRadius,
-                                    ),
-                                    border: Border.all(
-                                      color: AppColors.error
-                                          .withValues(alpha: 0.35),
-                                    ),
-                                  ),
-                                  child: Text(
-                                    state.errorMessage!,
-                                    style: const TextStyle(
-                                      fontSize: 12,
-                                      color: AppColors.error,
-                                      fontWeight: FontWeight.w500,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                              const SizedBox(height: 20),
-                              _buildPrimaryActionRow(state.isLoading),
-                            ],
+                              ),
+                            ),
                           ),
-                        ),
+                          const SizedBox(height: AppLayoutTokens.sectionGap),
+                          const AuthAnimatedEntrance(
+                            delay: Duration(milliseconds: 300),
+                            child: AuthDivider(
+                              text: 'Hoặc tiếp tục nhanh với',
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          AuthAnimatedEntrance(
+                            delay: const Duration(milliseconds: 360),
+                            child: _buildSocialOptions(state.isLoading),
+                          ),
+                          const SizedBox(height: AppLayoutTokens.sectionGap),
+                          AuthAnimatedEntrance(
+                            delay: const Duration(milliseconds: 420),
+                            child: GuestModeCard(
+                              onContinueAsGuest: () async {
+                                final ok =
+                                    await _viewModel.continueAsGuestOffline();
+                                if (ok) await _handleLoginSuccess();
+                              },
+                            ),
+                          ),
+                          const SizedBox(height: 24),
+                          AuthAnimatedEntrance(
+                            delay: const Duration(milliseconds: 480),
+                            child: _buildSignUpRedirect(),
+                          ),
+                          const SizedBox(height: 16),
+                          AuthAnimatedEntrance(
+                            delay: const Duration(milliseconds: 540),
+                            child: _buildSecurityFootnote(),
+                          ),
+                        ],
                       ),
-                    ),
-                    const SizedBox(height: AppLayoutTokens.sectionGap),
-                    const AuthAnimatedEntrance(
-                      delay: Duration(milliseconds: 300),
-                      child: AuthDivider(
-                        text: 'Hoặc tiếp tục nhanh với',
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    AuthAnimatedEntrance(
-                      delay: const Duration(milliseconds: 360),
-                      child: _buildSocialOptions(state.isLoading),
-                    ),
-                    const SizedBox(height: AppLayoutTokens.sectionGap),
-                    AuthAnimatedEntrance(
-                      delay: const Duration(milliseconds: 420),
-                      child: GuestModeCard(
-                        onContinueAsGuest: () async {
-                          final ok = await _viewModel.continueAsGuestOffline();
-                          if (ok) await _handleLoginSuccess();
-                        },
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    AuthAnimatedEntrance(
-                      delay: const Duration(milliseconds: 480),
-                      child: _buildSignUpRedirect(),
-                    ),
-                    const SizedBox(height: 14),
-                    AuthAnimatedEntrance(
-                      delay: const Duration(milliseconds: 540),
-                      child: _buildSecurityFootnote(),
-                    ),
-                  ],
+                    );
+                  },
                 ),
-              );
-            },
-          ),
-          const Positioned(
-            top: 0,
-            left: 0,
-            right: 0,
-            child: AuthHeader(),
+              ),
+            ],
           ),
         ],
       ),
@@ -365,104 +374,46 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Widget _buildWelcomeHeading() {
-    return SizedBox(
-      width: double.infinity,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          const CloudBackendStatusBadge(),
-          const SizedBox(height: 12),
-          Text(
-            'Chào mừng trở lại',
-            textAlign: TextAlign.center,
-            style: AppTypography.heading1,
+    return const Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        CloudBackendStatusBadge(),
+        SizedBox(height: 16),
+        Text(
+          'Chào mừng trở lại',
+          textAlign: TextAlign.left,
+          style: TextStyle(
+            fontSize: 24,
+            fontWeight: FontWeight.w600,
+            color: AppColors.iceTextNavy,
+            height: 1.4,
           ),
-          const SizedBox(height: 6),
-          Text(
-            'Đăng nhập để đồng bộ hồ sơ sức khỏe với Cloud và chia sẻ an toàn cùng bác sĩ.',
-            textAlign: TextAlign.center,
-            style: AppTypography.bodyLarge.copyWith(height: 24 / 16),
+        ),
+        SizedBox(height: 8),
+        Text(
+          'Đăng nhập để đồng bộ hồ sơ sức khỏe với Cloud và chia sẻ an toàn cùng bác sĩ.',
+          textAlign: TextAlign.left,
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w400,
+            color: AppColors.iceTextSlate,
+            height: 1.45,
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
   Widget _buildSocialOptions(bool isLoading) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: SocialAuthButton(
-                text: 'Apple',
-                iconAsset: 'assets/icons/ic_apple_dark.svg',
-                iconWidth: 18,
-                iconHeight: 18,
-                height: 44,
-                backgroundColor: AppColors.surfaceLight,
-                textColor: AppColors.textPrimaryLight,
-                onPressed: isLoading
-                    ? () {}
-                    : () async {
-                        final ok = await _viewModel.signInWithSocial('apple');
-                        if (ok) {
-                          if (!_viewModel.state.isAwaitingOAuth &&
-                              _viewModel.state.loggedInUser != null) {
-                            await _handleLoginSuccess();
-                          }
-                        } else if (mounted &&
-                            _viewModel.state.errorMessage != null) {
-                          _showSocialAuthNotice(
-                            context,
-                            title: 'Đăng nhập Apple ID',
-                            message: _viewModel.state.errorMessage!,
-                          );
-                        }
-                      },
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: SocialAuthButton(
-                text: 'Google',
-                iconAsset: 'assets/icons/ic_google.svg',
-                iconWidth: 18,
-                iconHeight: 18,
-                height: 44,
-                backgroundColor: AppColors.surfaceLight,
-                textColor: AppColors.textPrimaryLight,
-                onPressed: isLoading
-                    ? () {}
-                    : () async {
-                        final ok = await _viewModel.signInWithSocial('google');
-                        if (ok) {
-                          if (!_viewModel.state.isAwaitingOAuth &&
-                              _viewModel.state.loggedInUser != null) {
-                            await _handleLoginSuccess();
-                          }
-                        } else if (mounted &&
-                            _viewModel.state.errorMessage != null) {
-                          _showSocialAuthNotice(
-                            context,
-                            title: 'Đăng nhập Google Account',
-                            message: _viewModel.state.errorMessage!,
-                          );
-                        }
-                      },
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 10),
         SocialAuthButton(
           text: 'Đăng nhập với Số Điện Thoại / OTP',
           iconAsset: 'assets/icons/ic_phone.svg',
-          iconWidth: 12.5,
-          iconHeight: 18.33,
-          height: 44,
-          backgroundColor: AppColors.secondary,
-          textColor: AppColors.textOtpButton,
+          iconWidth: 16,
+          iconHeight: 20,
+          height: 52,
           onPressed: isLoading
               ? () {}
               : () {
@@ -475,6 +426,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         SnackBar(
                           content: Text(
                             'Xin chào ${account.fullName}! Mã hồ sơ: ${account.patientCode}',
+                            style: const TextStyle(fontSize: 16),
                           ),
                           backgroundColor: AppColors.success,
                         ),
@@ -484,51 +436,128 @@ class _LoginScreenState extends State<LoginScreen> {
                   );
                 },
         ),
+        const SizedBox(height: 12),
+        SocialAuthButton(
+          text: 'Đăng nhập với Google',
+          iconAsset: 'assets/icons/ic_google.svg',
+          iconWidth: 20,
+          iconHeight: 20,
+          height: 52,
+          onPressed: isLoading
+              ? () {}
+              : () async {
+                  final ok = await _viewModel.signInWithSocial('google');
+                  if (ok) {
+                    if (!_viewModel.state.isAwaitingOAuth &&
+                        _viewModel.state.loggedInUser != null) {
+                      await _handleLoginSuccess();
+                    }
+                  } else if (mounted && _viewModel.state.errorMessage != null) {
+                    _showSocialAuthNotice(
+                      context,
+                      title: 'Đăng nhập Google Account',
+                      message: _viewModel.state.errorMessage!,
+                    );
+                  }
+                },
+        ),
+        const SizedBox(height: 12),
+        SocialAuthButton(
+          text: 'Đăng nhập với Apple',
+          iconAsset: 'assets/icons/ic_apple_dark.svg',
+          iconWidth: 20,
+          iconHeight: 20,
+          height: 52,
+          onPressed: isLoading
+              ? () {}
+              : () async {
+                  final ok = await _viewModel.signInWithSocial('apple');
+                  if (ok) {
+                    if (!_viewModel.state.isAwaitingOAuth &&
+                        _viewModel.state.loggedInUser != null) {
+                      await _handleLoginSuccess();
+                    }
+                  } else if (mounted && _viewModel.state.errorMessage != null) {
+                    _showSocialAuthNotice(
+                      context,
+                      title: 'Đăng nhập Apple ID',
+                      message: _viewModel.state.errorMessage!,
+                    );
+                  }
+                },
+        ),
       ],
     );
   }
 
   Widget _buildRememberAndForgot(bool rememberMe) {
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return Wrap(
+      alignment: WrapAlignment.spaceBetween,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: 12,
+      runSpacing: 8,
       children: [
         InkWell(
           onTap: () => _viewModel.toggleRememberMe(!rememberMe),
-          borderRadius: BorderRadius.circular(4),
-          child: Row(
-            children: [
-              Container(
-                width: 16,
-                height: 16,
-                decoration: BoxDecoration(
-                  color:
-                      rememberMe ? AppColors.primary : AppColors.surfaceLight,
-                  borderRadius: BorderRadius.circular(2.5),
-                  border: Border.all(
+          borderRadius: BorderRadius.circular(8),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 24,
+                  height: 24,
+                  decoration: BoxDecoration(
                     color: rememberMe
-                        ? AppColors.primary
-                        : AppColors.checkboxBorder,
-                    width: 1,
+                        ? AppColors.iceAccentCream
+                        : AppColors.surfaceLight,
+                    borderRadius: BorderRadius.circular(6),
+                    border: Border.all(
+                      color: rememberMe
+                          ? AppColors.primary
+                          : AppColors.checkboxBorder,
+                      width: 1.5,
+                    ),
+                  ),
+                  child: rememberMe
+                      ? const Icon(
+                          Icons.check_rounded,
+                          size: 18,
+                          color: AppColors.primary,
+                        )
+                      : null,
+                ),
+                const SizedBox(width: 8),
+                const Flexible(
+                  child: Text(
+                    'Ghi nhớ đăng nhập',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.iceTextNavy,
+                      height: 1.4,
+                    ),
                   ),
                 ),
-                child: rememberMe
-                    ? const Icon(Icons.check, size: 12, color: Colors.white)
-                    : null,
-              ),
-              const SizedBox(width: 8),
-              Text(
-                'Ghi nhớ đăng nhập',
-                style: AppTypography.body,
-              ),
-            ],
+              ],
+            ),
           ),
         ),
-        GestureDetector(
-          onTap: _openForgotPasswordFlow,
-          child: Text(
+        TextButton(
+          onPressed: _openForgotPasswordFlow,
+          style: TextButton.styleFrom(
+            foregroundColor: AppColors.primary,
+            minimumSize: const Size(88, 48),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+          ),
+          child: const Text(
             'Quên mật khẩu?',
-            style: AppTypography.labelSmallSemiBold.copyWith(
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
               color: AppColors.primary,
+              height: 1.4,
             ),
           ),
         ),
@@ -536,76 +565,65 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  Widget _buildPrimaryActionRow(bool isLoading) {
-    return Row(
+  Widget _buildPrimaryActionColumn(bool isLoading) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(
-          child: Container(
-            height: 48,
-            decoration: BoxDecoration(
-              color: AppColors.primary,
-              borderRadius: BorderRadius.circular(8),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0x1A000000),
-                  blurRadius: 6,
-                  offset: Offset(0, 4),
-                ),
-                BoxShadow(
-                  color: Color(0x1A000000),
-                  blurRadius: 4,
-                  offset: Offset(0, 2),
-                ),
-              ],
+        SizedBox(
+          width: double.infinity,
+          height: 52,
+          child: ElevatedButton(
+            onPressed: isLoading
+                ? null
+                : () async {
+                    final ok = await _viewModel.signInWithEmailOrId();
+                    if (ok) await _handleLoginSuccess();
+                  },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
+              elevation: 0,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
             ),
-            child: Material(
-              color: Colors.transparent,
-              borderRadius: BorderRadius.circular(8),
-              child: InkWell(
-                onTap: isLoading
-                    ? null
-                    : () async {
-                        final ok = await _viewModel.signInWithEmailOrId();
-                        if (ok) await _handleLoginSuccess();
-                      },
-                borderRadius: BorderRadius.circular(8),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    if (isLoading)
-                      const SizedBox(
-                        width: 18,
-                        height: 18,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: AppColors.primaryPeach,
-                        ),
-                      )
-                    else ...[
-                      Text(
+            child: isLoading
+                ? const SizedBox(
+                    width: 22,
+                    height: 22,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2.5,
+                      color: Colors.white,
+                    ),
+                  )
+                : Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Text(
                         'Đăng Nhập Ngay',
-                        style: AppTypography.labelSemiBold.copyWith(
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w600,
                           color: Colors.white,
+                          height: 1.4,
                         ),
                       ),
                       const SizedBox(width: 8),
                       SvgPicture.asset(
                         'assets/icons/ic_arrow_right.svg',
-                        width: 12,
-                        height: 12,
+                        width: 14,
+                        height: 14,
                         colorFilter: const ColorFilter.mode(
                           Colors.white,
                           BlendMode.srcIn,
                         ),
                       ),
                     ],
-                  ],
-                ),
-              ),
-            ),
+                  ),
           ),
         ),
-        const SizedBox(width: 10),
+        const SizedBox(height: 12),
         PulsingBiometricButton(
           isLoading: isLoading,
           onTap: () async {
@@ -618,22 +636,47 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Widget _buildSignUpRedirect() {
-    return Wrap(
-      alignment: WrapAlignment.center,
-      crossAxisAlignment: WrapCrossAlignment.center,
-      spacing: 6,
-      runSpacing: 4,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        const Text(
           'Chưa có tài khoản Sổ Tay Y Tế?',
-          style: AppTypography.body,
+          textAlign: TextAlign.left,
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w500,
+            color: AppColors.iceTextNavy,
+            height: 1.4,
+          ),
         ),
-        GestureDetector(
-          onTap: () => Navigator.pushNamed(context, AppRoutes.register),
-          child: Text(
-            'Đăng ký ngay',
-            style: AppTypography.labelSemiBold.copyWith(
+        const SizedBox(height: 12),
+        SizedBox(
+          width: double.infinity,
+          height: 52,
+          child: OutlinedButton.icon(
+            onPressed: () => Navigator.pushNamed(context, AppRoutes.register),
+            icon: const Icon(
+              Icons.person_add_alt_1_outlined,
+              size: 22,
               color: AppColors.primary,
+            ),
+            label: const Text(
+              'Đăng ký ngay',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: AppColors.primary,
+                height: 1.4,
+              ),
+            ),
+            style: OutlinedButton.styleFrom(
+              backgroundColor: AppColors.surfaceLight,
+              foregroundColor: AppColors.primary,
+              side: const BorderSide(color: AppColors.primary, width: 1.5),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
             ),
           ),
         ),
@@ -643,21 +686,26 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Widget _buildSecurityFootnote() {
     return Row(
-      mainAxisAlignment: MainAxisAlignment.center,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SvgPicture.asset(
-          'assets/icons/ic_shield_check.svg',
-          width: 10.67,
-          height: 13.33,
+        Padding(
+          padding: const EdgeInsets.only(top: 3),
+          child: SvgPicture.asset(
+            'assets/icons/ic_shield_check.svg',
+            width: 16,
+            height: 18,
+          ),
         ),
-        const SizedBox(width: 6),
-        Flexible(
+        const SizedBox(width: 8),
+        const Expanded(
           child: Text(
             'Mã hóa AES-256 đầu cuối • Chuẩn bảo mật HIPAA / GDPR',
-            textAlign: TextAlign.center,
-            style: AppTypography.badge.copyWith(
-              color: AppColors.textMuted,
-              letterSpacing: 0.25,
+            textAlign: TextAlign.left,
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+              color: AppColors.iceTextSlate,
+              height: 1.4,
             ),
           ),
         ),
@@ -678,6 +726,7 @@ class _LoginScreenState extends State<LoginScreen> {
           const SnackBar(
             content: Text(
               'Đã xác minh danh tính và cập nhật mật khẩu mới thành công! Vui lòng đăng nhập.',
+              style: TextStyle(fontSize: 16),
             ),
             backgroundColor: AppColors.success,
           ),
@@ -691,63 +740,125 @@ class _LoginScreenState extends State<LoginScreen> {
     required String title,
     required String message,
   }) {
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        backgroundColor: AppColors.backgroundLight,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        backgroundColor: AppColors.surfaceLight,
+        surfaceTintColor: Colors.transparent,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: AppColors.checkboxBorder, width: 1.5),
+        ),
         title: Row(
           children: [
-            const Icon(Icons.info_outline_rounded, color: AppColors.accent),
-            const SizedBox(width: 10),
+            const Icon(
+              Icons.info_outline_rounded,
+              color: AppColors.primary,
+              size: 26,
+            ),
+            const SizedBox(width: 12),
             Expanded(
               child: Text(
                 title,
-                style: AppTypography.heading2.copyWith(fontSize: 18),
+                textAlign: TextAlign.left,
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.iceTextNavy,
+                  height: 1.4,
+                ),
               ),
             ),
           ],
         ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(message, style: AppTypography.body),
-            const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppColors.secondary.withAlpha(80),
-                borderRadius: BorderRadius.circular(10),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                message,
+                textAlign: TextAlign.left,
+                style: const TextStyle(
+                  fontSize: 16,
+                  color: AppColors.iceTextNavy,
+                  height: 1.45,
+                ),
               ),
-              child: Text(
-                '💡 Gợi ý: Bạn có thể sử dụng "Đăng nhập với Số Điện Thoại / OTP" hoặc tạo tài khoản Email để đồng bộ dữ liệu ngay lập tức.',
-                style: AppTypography.caption
-                    .copyWith(fontWeight: FontWeight.w600),
+              const SizedBox(height: 16),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: AppColors.iceAccentCream,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: AppColors.iceBorderCream,
+                    width: 1.5,
+                  ),
+                ),
+                child: const Text(
+                  'Gợi ý: Bạn có thể sử dụng "Đăng nhập với Số Điện Thoại / OTP" hoặc tạo tài khoản Email để đồng bộ dữ liệu ngay lập tức.',
+                  textAlign: TextAlign.left,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.iceTextNavy,
+                    height: 1.45,
+                  ),
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Đóng'),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  minimumSize: const Size(double.infinity, 52),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                onPressed: () {
+                  Navigator.pop(ctx);
+                  Navigator.pushNamed(context, AppRoutes.register);
+                },
+                child: const Text(
+                  'Đăng Ký Tài Khoản',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
-            ),
-            onPressed: () {
-              Navigator.pop(ctx);
-              Navigator.pushNamed(context, AppRoutes.register);
-            },
-            child: const Text(
-              'Đăng Ký Tài Khoản',
-              style: TextStyle(color: Colors.white),
-            ),
+              const SizedBox(height: 12),
+              OutlinedButton(
+                onPressed: () => Navigator.pop(ctx),
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: AppColors.surfaceLight,
+                  foregroundColor: AppColors.iceTextNavy,
+                  minimumSize: const Size(double.infinity, 48),
+                  side: const BorderSide(
+                    color: AppColors.checkboxBorder,
+                    width: 1.5,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                child: const Text(
+                  'Đóng lại',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                ),
+              ),
+            ],
           ),
         ],
       ),

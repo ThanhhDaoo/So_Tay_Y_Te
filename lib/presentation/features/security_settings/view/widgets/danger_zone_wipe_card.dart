@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../../core/theme/app_colors.dart';
-import '../../../../../core/theme/app_typography.dart';
+import '../../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 import '../../viewmodel/security_settings_state.dart';
 
 class DangerZoneWipeCard extends StatelessWidget {
@@ -14,70 +14,19 @@ class DangerZoneWipeCard extends StatelessWidget {
     required this.onWipeData,
   });
 
-  void _showConfirmDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: Colors.white,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(6),
-              decoration: const BoxDecoration(
-                color: AppColors.secDangerIconBg,
-                shape: BoxShape.circle,
-              ),
-              child: SvgPicture.asset(
-                'assets/icons/ic_sec_danger_warning.svg',
-                width: 20,
-                height: 20,
-              ),
-            ),
-            const SizedBox(width: 8),
-            Text(
-              'Xác nhận xóa dữ liệu?',
-              style: AppTypography.heading3.copyWith(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                color: AppColors.secDangerText,
-              ),
-            ),
-          ],
-        ),
-        content: Text(
-          'Toàn bộ hồ sơ bệnh án, đơn thuốc, khóa mã hóa SQLCipher và sinh hiệu lưu trữ cục bộ sẽ bị hủy vĩnh viễn không thể khôi phục.',
-          style: AppTypography.body.copyWith(
-            fontSize: 13,
-            color: AppColors.secOliveMuted,
-            height: 1.4,
-          ),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(ctx).pop(),
-            child: Text(
-              'Hủy bỏ',
-              style: AppTypography.labelSemiBold.copyWith(
-                color: AppColors.secOliveMuted,
-              ),
-            ),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              Navigator.of(ctx).pop();
-              onWipeData();
-            },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.secDangerText,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
-            ),
-            child: const Text('Xóa toàn bộ'),
-          ),
-        ],
-      ),
+  Future<void> _showConfirmDialog(BuildContext context) async {
+    final confirmed = await SeniorConfirmDialog.show(
+      context,
+      title: 'Xóa sạch toàn bộ dữ liệu?',
+      message:
+          'Toàn bộ hồ sơ bệnh án, đơn thuốc, mã PIN và chỉ số sức khỏe lưu trên máy này sẽ bị xóa vĩnh viễn và không thể lấy lại.',
+      cancelLabel: 'Không, giữ lại',
+      confirmLabel: 'Có, xóa toàn bộ',
+      confirmColor: AppColors.error,
     );
+    if (confirmed) {
+      onWipeData();
+    }
   }
 
   @override
@@ -89,14 +38,11 @@ class DangerZoneWipeCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.secDangerBg,
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0D000000),
-            blurRadius: 2,
-            offset: Offset(0, 1),
-          ),
-        ],
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: AppColors.secDangerText,
+          width: 1.5,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -105,39 +51,47 @@ class DangerZoneWipeCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                width: 40,
-                height: 40,
+                width: 44,
+                height: 44,
                 decoration: BoxDecoration(
                   color: AppColors.secDangerIconBg,
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: AppColors.secDangerText,
+                    width: 1.5,
+                  ),
                 ),
                 alignment: Alignment.center,
                 child: SvgPicture.asset(
                   'assets/icons/ic_sec_danger_warning.svg',
-                  width: 16,
-                  height: 18,
+                  width: 20,
+                  height: 20,
                 ),
               ),
               const SizedBox(width: 12),
-              Expanded(
+              const Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       'Vùng Thao Tác Nguy Hiểm',
-                      style: AppTypography.body.copyWith(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimaryLight,
+                      textAlign: TextAlign.left,
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.iceTextNavy,
+                        height: 1.4,
                       ),
                     ),
-                    const SizedBox(height: 2),
+                    SizedBox(height: 4),
                     Text(
                       'Xóa sạch toàn bộ khóa mã hóa và cơ sở dữ liệu trên máy này. Hành động này không thể hoàn tác.',
-                      style: AppTypography.caption.copyWith(
-                        fontSize: 11.5,
-                        color: AppColors.secOliveMuted,
-                        height: 1.4,
+                      textAlign: TextAlign.left,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w400,
+                        color: AppColors.iceTextSlate,
+                        height: 1.45,
                       ),
                     ),
                   ],
@@ -145,31 +99,33 @@ class DangerZoneWipeCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 14),
-
-          // Danger Button
+          const SizedBox(height: 16),
           SizedBox(
             width: double.infinity,
-            height: 44,
-            child: ElevatedButton(
+            height: 52,
+            child: OutlinedButton(
               onPressed: isWiping ? null : () => _showConfirmDialog(context),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.white,
+              style: OutlinedButton.styleFrom(
+                backgroundColor: AppColors.surfaceLight,
                 foregroundColor: AppColors.secDangerText,
-                elevation: 1,
-                side: const BorderSide(color: AppColors.secCardBorder),
+                side: const BorderSide(
+                  color: AppColors.secDangerText,
+                  width: 1.5,
+                ),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(12),
                 ),
                 padding: const EdgeInsets.symmetric(horizontal: 16),
               ),
               child: isWiping
                   ? const SizedBox(
-                      width: 18,
-                      height: 18,
+                      width: 20,
+                      height: 20,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
-                        valueColor: AlwaysStoppedAnimation<Color>(AppColors.secDangerText),
+                        valueColor: AlwaysStoppedAnimation<Color>(
+                          AppColors.secDangerText,
+                        ),
                       ),
                     )
                   : Row(
@@ -177,24 +133,26 @@ class DangerZoneWipeCard extends StatelessWidget {
                       children: [
                         SvgPicture.asset(
                           'assets/icons/ic_sec_trash_wipe.svg',
-                          width: 18,
-                          height: 18,
+                          width: 20,
+                          height: 20,
                           colorFilter: const ColorFilter.mode(
                             AppColors.secDangerText,
                             BlendMode.srcIn,
                           ),
                         ),
                         const SizedBox(width: 8),
-                        Flexible(
+                        const Flexible(
                           child: Text(
                             'Xóa Toàn Bộ Dữ Liệu Trên Thiết Bị',
-                            style: AppTypography.labelSemiBold.copyWith(
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.secDangerText,
-                            ),
-                            maxLines: 1,
+                            textAlign: TextAlign.center,
+                            maxLines: 2,
                             overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.secDangerText,
+                              height: 1.35,
+                            ),
                           ),
                         ),
                       ],
@@ -206,4 +164,3 @@ class DangerZoneWipeCard extends StatelessWidget {
     );
   }
 }
-

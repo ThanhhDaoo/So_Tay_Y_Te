@@ -3,6 +3,7 @@ import '../../../../core/di/injection_container.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../domain/repositories/auth_repository.dart';
 import '../../../common_widgets/layout/app_layout.dart';
+import '../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 import '../../../routes/app_routes.dart';
 import '../../emergency_card/view/widgets/ice_bottom_nav_bar.dart';
 import '../../main_shell/view/main_shell_screen.dart';
@@ -53,12 +54,15 @@ class _SecuritySettingsScreenState extends State<SecuritySettingsScreen> {
         ScaffoldMessenger.of(context).clearSnackBars();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(msg),
+            content: Text(
+              msg,
+              style: const TextStyle(fontSize: 16, height: 1.4),
+            ),
             duration: const Duration(seconds: 3),
-            backgroundColor: AppColors.secOlive,
+            backgroundColor: AppColors.primary,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(12),
             ),
           ),
         );
@@ -89,7 +93,7 @@ class _SecuritySettingsScreenState extends State<SecuritySettingsScreen> {
         _listenForFeedback(context, state);
 
         return Scaffold(
-          backgroundColor: AppColors.secBackground,
+          backgroundColor: AppColors.iceBackground,
           appBar: SecuritySettingsHeader(
             onProfileTap: () {},
           ),
@@ -135,8 +139,9 @@ class _SecuritySettingsScreenState extends State<SecuritySettingsScreen> {
                           const SnackBar(
                             content: Text(
                               'Mã PIN 6 chữ số đã được cập nhật và mã hóa thành công!',
+                              style: TextStyle(fontSize: 16),
                             ),
-                            backgroundColor: AppColors.secOlive,
+                            backgroundColor: AppColors.primary,
                             behavior: SnackBarBehavior.floating,
                           ),
                         );
@@ -171,56 +176,67 @@ class _SecuritySettingsScreenState extends State<SecuritySettingsScreen> {
                 ),
                 const SizedBox(height: 32),
 
-                // 6. Phiên đăng nhập & Vùng Thao Tác Nguy Hiểm (tách nhịp nghỉ rộng 32px)
+                // 6. Phiên đăng nhập & Vùng Thao Tác Nguy Hiểm
                 CleanCard(
-                  borderColor: AppColors.divider,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 12,
-                  ),
-                  onTap: () => _showLogoutConfirmDialog(context),
-                  child: Row(
+                  borderColor: AppColors.checkboxBorder,
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Container(
-                        width: 38,
-                        height: 38,
-                        decoration: BoxDecoration(
-                          color: AppColors.error.withAlpha(22),
-                          shape: BoxShape.circle,
-                        ),
-                        child: const Icon(
-                          Icons.logout_rounded,
-                          size: 19,
-                          color: AppColors.error,
+                      const Text(
+                        'Phiên đăng nhập hiện tại',
+                        textAlign: TextAlign.left,
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.iceTextNavy,
+                          height: 1.4,
                         ),
                       ),
-                      const SizedBox(width: 12),
-                      const Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Đăng xuất khỏi thiết bị',
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.error,
-                              ),
-                            ),
-                            SizedBox(height: 2),
-                            Text(
-                              'Dữ liệu bệnh án trên máy vẫn được giữ an toàn',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: AppColors.secOliveMuted,
-                              ),
-                            ),
-                          ],
+                      const SizedBox(height: 4),
+                      const Text(
+                        'Khi đăng xuất, dữ liệu bệnh án trên máy vẫn được giữ an toàn.',
+                        textAlign: TextAlign.left,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w400,
+                          color: AppColors.iceTextSlate,
+                          height: 1.45,
                         ),
                       ),
-                      const Icon(
-                        Icons.chevron_right_rounded,
-                        color: AppColors.secOliveMuted,
+                      const SizedBox(height: 16),
+                      SizedBox(
+                        width: double.infinity,
+                        height: 52,
+                        child: OutlinedButton.icon(
+                          onPressed: () => _showLogoutConfirmDialog(context),
+                          icon: const Icon(
+                            Icons.logout_rounded,
+                            size: 22,
+                            color: AppColors.error,
+                          ),
+                          label: const Text(
+                            'Đăng xuất khỏi thiết bị',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.error,
+                              height: 1.4,
+                            ),
+                          ),
+                          style: OutlinedButton.styleFrom(
+                            backgroundColor: AppColors.surfaceLight,
+                            foregroundColor: AppColors.error,
+                            side: const BorderSide(
+                              color: AppColors.error,
+                              width: 1.5,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -252,46 +268,27 @@ class _SecuritySettingsScreenState extends State<SecuritySettingsScreen> {
     );
   }
 
-  void _showLogoutConfirmDialog(BuildContext context) {
-    showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('Đăng Xuất Tài Khoản'),
-        content: const Text(
-          'Bạn có chắc chắn muốn đăng xuất? Bạn sẽ cần nhập lại mật khẩu hoặc Face ID để truy cập hồ sơ.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text('Hủy'),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.error,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
-            ),
-            onPressed: () async {
-              Navigator.pop(ctx);
-              if (sl.isRegistered<AuthRepository>()) {
-                await sl<AuthRepository>().logout();
-              }
-              if (context.mounted) {
-                Navigator.of(context).pushNamedAndRemoveUntil(
-                  AppRoutes.login,
-                  (route) => false,
-                );
-              }
-            },
-            child: const Text(
-              'Đăng Xuất',
-              style: TextStyle(color: Colors.white),
-            ),
-          ),
-        ],
-      ),
+  Future<void> _showLogoutConfirmDialog(BuildContext context) async {
+    final confirmed = await SeniorConfirmDialog.show(
+      context,
+      title: 'Đăng xuất tài khoản?',
+      message:
+          'Bạn có chắc chắn muốn đăng xuất không? Lần sau mở ứng dụng bạn sẽ cần nhập lại mật khẩu hoặc Face ID.',
+      cancelLabel: 'Không, ở lại',
+      confirmLabel: 'Có, đăng xuất',
+      confirmColor: AppColors.error,
+      icon: Icons.logout_rounded,
     );
+    if (confirmed && context.mounted) {
+      if (sl.isRegistered<AuthRepository>()) {
+        await sl<AuthRepository>().logout();
+      }
+      if (context.mounted) {
+        Navigator.of(context).pushNamedAndRemoveUntil(
+          AppRoutes.login,
+          (route) => false,
+        );
+      }
+    }
   }
 }

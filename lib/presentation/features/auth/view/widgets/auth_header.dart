@@ -1,9 +1,7 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../../core/theme/app_colors.dart';
-import '../../../../../core/theme/app_typography.dart';
-import '../../../../common_widgets/layout/app_layout.dart';
+import '../../../../common_widgets/layout/app_layout_tokens.dart';
+import '../../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 
 class AuthHeader extends StatelessWidget {
   final VoidCallback? onBack;
@@ -17,97 +15,58 @@ class AuthHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final topPadding = MediaQuery.of(context).padding.top;
+    final topPadding = MediaQuery.paddingOf(context).top;
     final canPop = Navigator.canPop(context);
 
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-        child: Container(
-          padding: EdgeInsets.only(top: topPadding),
-          decoration: const BoxDecoration(
-            color: AppColors.headerOverlay,
-            boxShadow: [
-              BoxShadow(
-                color: Color(0x0A000000),
-                blurRadius: 8,
-                offset: Offset(0, 1),
-              ),
-            ],
+    return Container(
+      padding: EdgeInsets.fromLTRB(
+        AppLayoutTokens.screenPadding,
+        topPadding + 8,
+        AppLayoutTokens.screenPadding,
+        12,
+      ),
+      decoration: const BoxDecoration(
+        color: AppColors.surfaceLight,
+        border: Border(
+          bottom: BorderSide(
+            color: AppColors.checkboxBorder,
+            width: 1.5,
           ),
-          child: SizedBox(
-            height: 60,
-            child: Padding(
-              padding: AppLayoutTokens.horizontalScreenPadding,
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    children: [
-                      if (canPop) ...[
-                        InkWell(
-                          onTap: onBack ?? () => Navigator.maybePop(context),
-                          borderRadius: BorderRadius.circular(9999),
-                          child: SizedBox(
-                            width: 40,
-                            height: 40,
-                            child: Center(
-                              child: SvgPicture.asset(
-                                'assets/icons/ic_arrow_back.svg',
-                                width: 16,
-                                height: 16,
-                              ),
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 4),
-                      ],
-                      Container(
-                        width: 28,
-                        height: 28,
-                        decoration: BoxDecoration(
-                          color: AppColors.primaryLight,
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Center(
-                          child: SvgPicture.asset(
-                            'assets/icons/ic_logo_book.svg',
-                            width: 14.92,
-                            height: 14.93,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Text(
-                        'Sổ Tay Y Tế',
-                        style: AppTypography.headerTitle,
-                      ),
-                    ],
-                  ),
-                  InkWell(
-                    onTap: onProfileTap,
-                    borderRadius: BorderRadius.circular(9999),
-                    child: Container(
-                      width: 32,
-                      height: 32,
-                      decoration: const BoxDecoration(
-                        color: AppColors.primary,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Center(
-                        child: SvgPicture.asset(
-                          'assets/icons/ic_user_circle.svg',
-                          width: 12,
-                          height: 12,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          if (canPop) ...[
+            SeniorBackButton(
+              onTap: onBack ?? () => Navigator.maybePop(context),
+              label: 'Quay lại',
+            ),
+            const SizedBox(width: 12),
+          ] else ...[
+            Image.asset(
+              'assets/images/img_sotayyte_logo.png',
+              width: 32,
+              height: 32,
+              fit: BoxFit.contain,
+            ),
+            const SizedBox(width: 12),
+          ],
+          const Expanded(
+            child: Text(
+              'Sổ Tay Y Tế',
+              textAlign: TextAlign.left,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 22,
+                fontWeight: FontWeight.w600,
+                color: AppColors.iceTextNavy,
+                height: 1.4,
               ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }

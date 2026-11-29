@@ -2,9 +2,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../../core/theme/app_colors.dart';
-import '../../../../../core/theme/app_typography.dart';
 import '../../../../../core/utils/input_validators.dart';
 import '../../../../../domain/entities/user_account.dart';
+import '../../../../common_widgets/layout/app_layout_tokens.dart';
 import '../../../../routes/app_routes.dart';
 import '../../viewmodel/register_viewmodel.dart';
 
@@ -211,7 +211,8 @@ class _RegistrationOtpBottomSheetState
 
   @override
   Widget build(BuildContext context) {
-    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final bottomInset = MediaQuery.viewInsetsOf(context).bottom +
+        MediaQuery.paddingOf(context).bottom;
     final rawContact = widget.viewModel.contactController.text.trim();
     final isEmail =
         widget.viewModel.isPendingEmailOtp || rawContact.contains('@');
@@ -220,45 +221,27 @@ class _RegistrationOtpBottomSheetState
         : InputValidators.normalizePhoneLocal(rawContact);
 
     return Container(
-      padding: EdgeInsets.fromLTRB(24, 20, 24, bottomInset + 24),
+      padding: EdgeInsets.fromLTRB(
+        AppLayoutTokens.screenPadding,
+        16,
+        AppLayoutTokens.screenPadding,
+        bottomInset + 24,
+      ),
       decoration: const BoxDecoration(
-        color: AppColors.backgroundLight,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        color: AppColors.iceBackground,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        border: Border(
+          top: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
+        ),
       ),
       child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Center(
-              child: Container(
-                width: 44,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: AppColors.divider,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            const SizedBox(height: 18),
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: AppColors.primary.withValues(alpha: 0.1),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Icon(
-                    isEmail
-                        ? Icons.mark_email_read_outlined
-                        : Icons.sms_outlined,
-                    color: AppColors.primary,
-                    size: 24,
-                  ),
-                ),
-                const SizedBox(width: 14),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -267,60 +250,84 @@ class _RegistrationOtpBottomSheetState
                         isEmail
                             ? 'Xác Nhận Hộp Thư Email'
                             : 'Xác Thực Số Điện Thoại',
-                        style: AppTypography.heading2.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimaryLight,
+                        textAlign: TextAlign.left,
+                        style: const TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.iceTextNavy,
+                          height: 1.4,
                         ),
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: 4),
                       Text(
                         isEmail
-                            ? 'Đã gửi liên kết kích hoạt tới:'
+                            ? 'Đã gửi liên kết kích hoạt tới: $displayContact'
                             : 'Nhập mã 6 số gửi tới: $displayContact',
-                        style: AppTypography.caption.copyWith(
-                          color: AppColors.textMuted,
-                          fontWeight: FontWeight.w600,
+                        textAlign: TextAlign.left,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.iceTextSlate,
+                          height: 1.4,
                         ),
                       ),
-                      if (isEmail)
-                        Text(
-                          displayContact,
-                          style: AppTypography.caption.copyWith(
-                            color: AppColors.primary,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
                     ],
+                  ),
+                ),
+                const SizedBox(width: 12),
+                OutlinedButton.icon(
+                  onPressed: () => Navigator.pop(context),
+                  icon: const Icon(Icons.close_rounded, size: 20),
+                  label: const Text(
+                    'Đóng',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: AppColors.surfaceLight,
+                    foregroundColor: AppColors.iceTextNavy,
+                    minimumSize: const Size(92, 48),
+                    side: const BorderSide(
+                      color: AppColors.checkboxBorder,
+                      width: 1.5,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                 ),
               ],
             ),
-            const Divider(height: 28),
+            const SizedBox(height: 16),
+            const Divider(height: 1, color: AppColors.divider),
+            const SizedBox(height: 16),
             if (isEmail && !_showManualOtpInput) ...[
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(14),
+                padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.08),
-                  borderRadius: BorderRadius.circular(12),
+                  color: AppColors.surfaceLight,
+                  borderRadius: BorderRadius.circular(16),
                   border: Border.all(
-                    color: AppColors.primary.withValues(alpha: 0.2),
+                    color: AppColors.primary,
+                    width: 1.5,
                   ),
                 ),
-                child: Row(
+                child: const Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.mail_outline_rounded,
                       color: AppColors.primary,
-                      size: 20,
+                      size: 22,
                     ),
-                    const SizedBox(width: 10),
+                    SizedBox(width: 12),
                     Expanded(
                       child: Text(
                         'Vui lòng mở ứng dụng Gmail (kiểm tra cả mục Thư rác/Spam), bấm vào liên kết "Confirm email address", sau đó bấm nút xác nhận dưới đây để hoàn tất tạo hồ sơ.',
-                        style: AppTypography.caption.copyWith(
-                          color: AppColors.textPrimaryLight,
+                        textAlign: TextAlign.left,
+                        style: TextStyle(
+                          fontSize: 16,
+                          color: AppColors.iceTextNavy,
                           height: 1.45,
                         ),
                       ),
@@ -328,56 +335,73 @@ class _RegistrationOtpBottomSheetState
                   ],
                 ),
               ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 16),
             ] else ...[
-              const SizedBox(height: 6),
               Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: List.generate(6, (index) {
-                  return SizedBox(
-                    width: 44,
-                    height: 52,
-                    child: TextField(
-                      controller: _otpControllers[index],
-                      focusNode: _otpFocusNodes[index],
-                      keyboardType: TextInputType.number,
-                      autofillHints: const [AutofillHints.oneTimeCode],
-                      textAlign: TextAlign.center,
-                      inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                      ),
-                      decoration: InputDecoration(
-                        counterText: '',
-                        filled: true,
-                        fillColor: AppColors.surfaceLight,
-                        contentPadding: EdgeInsets.zero,
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          borderSide:
-                              const BorderSide(color: AppColors.secCardBorder),
+                  return Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.only(right: index < 5 ? 8 : 0),
+                      child: SizedBox(
+                        height: 56,
+                        child: TextField(
+                          controller: _otpControllers[index],
+                          focusNode: _otpFocusNodes[index],
+                          keyboardType: TextInputType.number,
+                          autofillHints: const [AutofillHints.oneTimeCode],
+                          textAlign: TextAlign.center,
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly,
+                          ],
+                          style: const TextStyle(
+                            fontSize: 24,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.iceTextNavy,
+                            fontFeatures: [FontFeature.tabularFigures()],
+                          ),
+                          decoration: InputDecoration(
+                            counterText: '',
+                            filled: true,
+                            fillColor: AppColors.surfaceLight,
+                            contentPadding: EdgeInsets.zero,
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: const BorderSide(
+                                color: AppColors.checkboxBorder,
+                                width: 1.5,
+                              ),
+                            ),
+                            enabledBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: const BorderSide(
+                                color: AppColors.checkboxBorder,
+                                width: 1.5,
+                              ),
+                            ),
+                            focusedBorder: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(12),
+                              borderSide: const BorderSide(
+                                color: AppColors.primary,
+                                width: 2,
+                              ),
+                            ),
+                          ),
+                          onChanged: (value) {
+                            if (value.length > 1) {
+                              _fillOtpDigits(value);
+                              return;
+                            }
+                            if (value.isNotEmpty && index < 5) {
+                              _otpFocusNodes[index + 1].requestFocus();
+                            } else if (value.isEmpty && index > 0) {
+                              _otpFocusNodes[index - 1].requestFocus();
+                            }
+                            if (index == 5 && value.isNotEmpty) {
+                              _handleVerifyOtp();
+                            }
+                          },
                         ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(8),
-                          borderSide: const BorderSide(
-                              color: AppColors.primary, width: 2),
-                        ),
                       ),
-                      onChanged: (value) {
-                        if (value.length > 1) {
-                          _fillOtpDigits(value);
-                          return;
-                        }
-                        if (value.isNotEmpty && index < 5) {
-                          _otpFocusNodes[index + 1].requestFocus();
-                        } else if (value.isEmpty && index > 0) {
-                          _otpFocusNodes[index - 1].requestFocus();
-                        }
-                        if (index == 5 && value.isNotEmpty) {
-                          _handleVerifyOtp();
-                        }
-                      },
                     ),
                   );
                 }),
@@ -386,11 +410,11 @@ class _RegistrationOtpBottomSheetState
             if (_errorMessage != null) ...[
               const SizedBox(height: 12),
               Container(
-                padding: const EdgeInsets.all(10),
+                padding: const EdgeInsets.all(12),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFEF2F2),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: const Color(0xFFFCA5A5)),
+                  color: AppColors.iceDangerBg,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppColors.error, width: 1.5),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -400,38 +424,49 @@ class _RegistrationOtpBottomSheetState
                       children: [
                         const Icon(
                           Icons.info_outline,
-                          size: 16,
+                          size: 20,
                           color: AppColors.error,
                         ),
-                        const SizedBox(width: 6),
+                        const SizedBox(width: 8),
                         Expanded(
                           child: Text(
                             _errorMessage!,
+                            textAlign: TextAlign.left,
                             style: const TextStyle(
                               color: AppColors.error,
-                              fontSize: 12,
-                              fontWeight: FontWeight.w500,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                              height: 1.4,
                             ),
                           ),
                         ),
                       ],
                     ),
                     if (_errorMessage!.contains('đã được đăng ký')) ...[
-                      const SizedBox(height: 8),
+                      const SizedBox(height: 12),
                       SizedBox(
                         width: double.infinity,
-                        child: ElevatedButton.icon(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.primary,
-                            foregroundColor: Colors.white,
-                            elevation: 0,
-                            padding: const EdgeInsets.symmetric(vertical: 8),
+                        height: 48,
+                        child: OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            backgroundColor: AppColors.surfaceLight,
+                            foregroundColor: AppColors.primary,
+                            side: const BorderSide(
+                              color: AppColors.primary,
+                              width: 1.5,
+                            ),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(8),
+                              borderRadius: BorderRadius.circular(12),
                             ),
                           ),
-                          icon: const Icon(Icons.login, size: 16),
-                          label: const Text('Chuyển sang Đăng Nhập ngay'),
+                          icon: const Icon(Icons.login, size: 20),
+                          label: const Text(
+                            'Chuyển sang Đăng Nhập ngay',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
                           onPressed: () {
                             Navigator.pop(context);
                             Navigator.pushReplacementNamed(
@@ -448,72 +483,93 @@ class _RegistrationOtpBottomSheetState
               ),
             ],
             const SizedBox(height: 16),
-            Center(
-              child: _secondsRemaining > 0
-                  ? Text(
-                      'Gửi lại sau (${_secondsRemaining}s)',
-                      style: AppTypography.caption.copyWith(
-                        color: AppColors.textMuted,
-                      ),
-                    )
-                  : GestureDetector(
-                      onTap: _isLoading ? null : _handleResend,
-                      child: Text(
-                        isEmail
-                            ? 'Gửi lại email xác nhận'
-                            : 'Gửi lại mã OTP',
-                        style: AppTypography.caption.copyWith(
-                          color: AppColors.primary,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
+            if (_secondsRemaining > 0)
+              Text(
+                'Gửi lại sau (${_secondsRemaining}s)',
+                textAlign: TextAlign.left,
+                style: const TextStyle(
+                  fontSize: 15,
+                  color: AppColors.iceTextSlate,
+                  height: 1.4,
+                ),
+              )
+            else
+              SizedBox(
+                width: double.infinity,
+                height: 48,
+                child: OutlinedButton.icon(
+                  onPressed: _isLoading ? null : _handleResend,
+                  icon: const Icon(Icons.refresh_rounded, size: 20),
+                  label: Text(
+                    isEmail ? 'Gửi lại email xác nhận' : 'Gửi lại mã OTP',
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
                     ),
-            ),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: AppColors.surfaceLight,
+                    foregroundColor: AppColors.primary,
+                    side: const BorderSide(
+                      color: AppColors.primary,
+                      width: 1.5,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
+              ),
             const SizedBox(height: 20),
             if (isEmail && !_showManualOtpInput) ...[
               Container(
                 width: double.infinity,
-                padding:
-                    const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
+                padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: AppColors.primary.withValues(alpha: 0.06),
-                  borderRadius: BorderRadius.circular(10),
+                  color: AppColors.surfaceLight,
+                  borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: AppColors.primary.withValues(alpha: 0.15),
+                    color: AppColors.checkboxBorder,
+                    width: 1.5,
                   ),
                 ),
-                child: Row(
+                child: const Row(
                   children: [
-                    const SizedBox(
-                      width: 16,
-                      height: 16,
+                    SizedBox(
+                      width: 18,
+                      height: 18,
                       child: CircularProgressIndicator(
                         strokeWidth: 2,
                         color: AppColors.primary,
                       ),
                     ),
-                    const SizedBox(width: 12),
+                    SizedBox(width: 12),
                     Expanded(
                       child: Text(
                         'Đang tự động lắng nghe xác nhận từ Gmail...',
-                        style: AppTypography.caption.copyWith(
+                        textAlign: TextAlign.left,
+                        style: TextStyle(
+                          fontSize: 15,
                           color: AppColors.primary,
                           fontWeight: FontWeight.w600,
+                          height: 1.4,
                         ),
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 16),
               SizedBox(
                 width: double.infinity,
-                height: 48,
+                height: 52,
                 child: ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
+                    foregroundColor: Colors.white,
+                    elevation: 0,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(12),
                     ),
                   ),
                   icon: _isLoading
@@ -521,40 +577,55 @@ class _RegistrationOtpBottomSheetState
                       : const Icon(
                           Icons.check_circle_outline_rounded,
                           color: Colors.white,
-                          size: 20,
+                          size: 22,
                         ),
                   label: _isLoading
                       ? const SizedBox(
-                          width: 20,
-                          height: 20,
+                          width: 22,
+                          height: 22,
                           child: CircularProgressIndicator(
-                            strokeWidth: 2,
+                            strokeWidth: 2.5,
                             color: Colors.white,
                           ),
                         )
-                      : Text(
+                      : const Text(
                           'Tôi Đã Bấm Xác Nhận Trong Email',
-                          style: AppTypography.labelSemiBold.copyWith(
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
                             color: Colors.white,
-                            fontWeight: FontWeight.bold,
+                            fontSize: 17,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                   onPressed: _isLoading ? null : _handleConfirmEmailLink,
                 ),
               ),
               const SizedBox(height: 12),
-              Center(
-                child: TextButton(
+              SizedBox(
+                width: double.infinity,
+                height: 48,
+                child: OutlinedButton(
                   onPressed: () {
                     setState(() {
                       _showManualOtpInput = true;
                     });
                   },
-                  child: Text(
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: AppColors.surfaceLight,
+                    foregroundColor: AppColors.iceTextNavy,
+                    side: const BorderSide(
+                      color: AppColors.checkboxBorder,
+                      width: 1.5,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  child: const Text(
                     'Hoặc nhập mã OTP 6 số (nếu có)',
-                    style: AppTypography.caption.copyWith(
-                      color: AppColors.textMuted,
-                      decoration: TextDecoration.underline,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
@@ -562,46 +633,63 @@ class _RegistrationOtpBottomSheetState
             ] else ...[
               SizedBox(
                 width: double.infinity,
-                height: 48,
+                height: 52,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.primary,
+                    foregroundColor: Colors.white,
+                    elevation: 0,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(10),
+                      borderRadius: BorderRadius.circular(12),
                     ),
                   ),
                   onPressed: _isLoading ? null : _handleVerifyOtp,
                   child: _isLoading
                       ? const SizedBox(
-                          width: 20,
-                          height: 20,
+                          width: 22,
+                          height: 22,
                           child: CircularProgressIndicator(
-                            strokeWidth: 2,
+                            strokeWidth: 2.5,
                             color: Colors.white,
                           ),
                         )
-                      : Text(
+                      : const Text(
                           'Xác Thực & Tạo Hồ Sơ Y Tế',
-                          style: AppTypography.labelSemiBold.copyWith(
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
                             color: Colors.white,
-                            fontWeight: FontWeight.bold,
+                            fontSize: 17,
+                            fontWeight: FontWeight.w600,
                           ),
                         ),
                 ),
               ),
               if (isEmail) ...[
-                const SizedBox(height: 10),
-                Center(
-                  child: TextButton(
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: OutlinedButton(
                     onPressed: () {
                       setState(() {
                         _showManualOtpInput = false;
                       });
                     },
-                    child: Text(
-                      'Quay lại xác nhận bằng Liên kết Email',
-                      style: AppTypography.caption.copyWith(
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor: AppColors.surfaceLight,
+                      foregroundColor: AppColors.primary,
+                      side: const BorderSide(
                         color: AppColors.primary,
+                        width: 1.5,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    child: const Text(
+                      'Quay lại xác nhận bằng Liên kết Email',
+                      style: TextStyle(
+                        fontSize: 16,
                         fontWeight: FontWeight.w600,
                       ),
                     ),

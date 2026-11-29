@@ -2,15 +2,26 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/utils/input_validators.dart';
+import '../../../../common_widgets/layout/app_layout_tokens.dart';
 
 class AddFamilyMemberSheet extends StatefulWidget {
-  final void Function(String name, String relation, String bloodType, [String? dob]) onAdd;
+  final void Function(
+    String name,
+    String relation,
+    String bloodType, [
+    String? dob,
+  ]) onAdd;
 
   const AddFamilyMemberSheet({super.key, required this.onAdd});
 
   static void show(
     BuildContext context, {
-    required void Function(String name, String relation, String bloodType, [String? dob]) onAdd,
+    required void Function(
+      String name,
+      String relation,
+      String bloodType, [
+      String? dob,
+    ]) onAdd,
   }) {
     showModalBottomSheet<void>(
       context: context,
@@ -31,7 +42,17 @@ class _AddFamilyMemberSheetState extends State<AddFamilyMemberSheet> {
   String _selectedBlood = 'O+';
 
   final _relations = ['Bản thân', 'Vợ / Chồng', 'Con cái', 'Bố mẹ', 'Ông bà'];
-  final _bloodTypes = ['Chưa rõ', 'O+', 'A+', 'B+', 'AB+', 'O-', 'A-', 'B-', 'AB-'];
+  final _bloodTypes = [
+    'Chưa rõ',
+    'O+',
+    'A+',
+    'B+',
+    'AB+',
+    'O-',
+    'A-',
+    'B-',
+    'AB-',
+  ];
 
   @override
   void dispose() {
@@ -72,96 +93,201 @@ class _AddFamilyMemberSheetState extends State<AddFamilyMemberSheet> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text('Đã thêm thành viên "$name" vào hồ sơ gia đình!'),
-        backgroundColor: AppColors.iceOlive,
+        backgroundColor: AppColors.primary,
         behavior: SnackBarBehavior.floating,
+      ),
+    );
+  }
+
+  InputDecoration _fieldDecoration({String? hintText}) {
+    return InputDecoration(
+      hintText: hintText,
+      hintStyle: const TextStyle(
+        fontSize: 16,
+        color: AppColors.iceTextSlate,
+      ),
+      filled: true,
+      fillColor: AppColors.surfaceLight,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(
+          color: AppColors.checkboxBorder,
+          width: 1.5,
+        ),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(
+          color: AppColors.checkboxBorder,
+          width: 1.5,
+        ),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(
+          color: AppColors.primary,
+          width: 1.5,
+        ),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final bottomPadding = MediaQuery.viewInsetsOf(context).bottom + MediaQuery.paddingOf(context).bottom;
+    final bottomPadding =
+        MediaQuery.viewInsetsOf(context).bottom + MediaQuery.paddingOf(context).bottom;
 
     return Container(
       decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        color: AppColors.iceBackground,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        border: Border(
+          top: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
+        ),
       ),
-      padding: EdgeInsets.fromLTRB(20, 12, 20, 24 + bottomPadding),
+      padding: EdgeInsets.fromLTRB(
+        AppLayoutTokens.screenPadding,
+        16,
+        AppLayoutTokens.screenPadding,
+        24 + bottomPadding,
+      ),
       child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(color: Colors.grey[300], borderRadius: BorderRadius.circular(2)),
-              ),
-            ),
-            const SizedBox(height: 16),
-            const Row(
-              children: [
-                Icon(Icons.group_add_outlined, color: AppColors.iceOlive, size: 24),
-                SizedBox(width: 8),
-                Text(
-                  'Thêm Thành Viên Gia Đình',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.iceTextNavy),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: _nameCtrl,
-              decoration: InputDecoration(
-                labelText: 'Họ và tên thành viên',
-                hintText: 'VD: Nguyễn Minh Khang',
-                filled: true,
-                fillColor: AppColors.surfaceWarm,
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: AppColors.iceCardBorder)),
-                enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: AppColors.iceCardBorder)),
-              ),
-            ),
-            const SizedBox(height: 16),
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: TextField(
-                    controller: _ageCtrl,
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                    decoration: InputDecoration(
-                      labelText: 'Tuổi',
-                      hintText: 'VD: 8',
-                      filled: true,
-                      fillColor: AppColors.surfaceWarm,
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: AppColors.iceCardBorder)),
-                      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: AppColors.iceCardBorder)),
+                const Expanded(
+                  child: Text(
+                    'Thêm Thành Viên Gia Đình',
+                    textAlign: TextAlign.left,
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.iceTextNavy,
+                      height: 1.4,
                     ),
                   ),
                 ),
                 const SizedBox(width: 12),
-                Expanded(
-                  child: DropdownButtonFormField<String>(
-                    initialValue: _selectedBlood,
-                    decoration: InputDecoration(
-                      labelText: 'Nhóm máu',
-                      filled: true,
-                      fillColor: AppColors.surfaceWarm,
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: AppColors.iceCardBorder)),
-                      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(10), borderSide: const BorderSide(color: AppColors.iceCardBorder)),
+                OutlinedButton.icon(
+                  onPressed: () => Navigator.pop(context),
+                  icon: const Icon(Icons.close_rounded, size: 20),
+                  label: const Text(
+                    'Đóng',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: AppColors.surfaceLight,
+                    foregroundColor: AppColors.iceTextNavy,
+                    minimumSize: const Size(92, 48),
+                    side: const BorderSide(
+                      color: AppColors.checkboxBorder,
+                      width: 1.5,
                     ),
-                    items: _bloodTypes.map((b) => DropdownMenuItem(value: b, child: Text(b))).toList(),
-                    onChanged: (v) {
-                      if (v != null) setState(() => _selectedBlood = v);
-                    },
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 16),
-            const Text('Mối quan hệ:', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.iceTextSlate)),
+            const Text(
+              'Họ và tên thành viên *',
+              textAlign: TextAlign.left,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: AppColors.iceTextNavy,
+                height: 1.4,
+              ),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _nameCtrl,
+              style: const TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w500,
+                color: AppColors.iceTextNavy,
+              ),
+              decoration: _fieldDecoration(hintText: 'VD: Nguyễn Minh Khang'),
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'Tuổi (tùy chọn)',
+              textAlign: TextAlign.left,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: AppColors.iceTextNavy,
+                height: 1.4,
+              ),
+            ),
+            const SizedBox(height: 8),
+            TextField(
+              controller: _ageCtrl,
+              keyboardType: TextInputType.number,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              style: const TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w500,
+                color: AppColors.iceTextNavy,
+              ),
+              decoration: _fieldDecoration(hintText: 'VD: 65'),
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'Nhóm máu',
+              textAlign: TextAlign.left,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: AppColors.iceTextNavy,
+                height: 1.4,
+              ),
+            ),
+            const SizedBox(height: 8),
+            DropdownButtonFormField<String>(
+              initialValue: _selectedBlood,
+              style: const TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w500,
+                color: AppColors.iceTextNavy,
+              ),
+              decoration: _fieldDecoration(),
+              items: _bloodTypes
+                  .map(
+                    (b) => DropdownMenuItem(
+                      value: b,
+                      child: Text(
+                        b,
+                        style: const TextStyle(
+                          fontSize: 17,
+                          color: AppColors.iceTextNavy,
+                        ),
+                      ),
+                    ),
+                  )
+                  .toList(),
+              onChanged: (v) {
+                if (v != null) setState(() => _selectedBlood = v);
+              },
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'Mối quan hệ trong gia đình',
+              textAlign: TextAlign.left,
+              style: TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w600,
+                color: AppColors.iceTextNavy,
+                height: 1.4,
+              ),
+            ),
             const SizedBox(height: 8),
             Wrap(
               spacing: 8,
@@ -169,30 +295,59 @@ class _AddFamilyMemberSheetState extends State<AddFamilyMemberSheet> {
               children: _relations.map((r) {
                 final isSelected = r == _selectedRelation;
                 return ChoiceChip(
-                  label: Text(r),
+                  label: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 4,
+                      vertical: 4,
+                    ),
+                    child: Text(r),
+                  ),
                   selected: isSelected,
-                  selectedColor: AppColors.iceOlive,
-                  backgroundColor: AppColors.surfaceWarm,
+                  selectedColor: AppColors.iceAccentCream,
+                  backgroundColor: AppColors.surfaceLight,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    side: BorderSide(
+                      color: isSelected
+                          ? AppColors.primary
+                          : AppColors.checkboxBorder,
+                      width: 1.5,
+                    ),
+                  ),
                   labelStyle: TextStyle(
-                    fontSize: 12,
-                    fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                    color: isSelected ? Colors.white : AppColors.iceTextNavy,
+                    fontSize: 16,
+                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
+                    color: isSelected
+                        ? AppColors.primary
+                        : AppColors.iceTextNavy,
                   ),
                   onSelected: (_) => setState(() => _selectedRelation = r),
                 );
               }).toList(),
             ),
             const SizedBox(height: 24),
-            ElevatedButton.icon(
-              onPressed: _submit,
-              icon: const Icon(Icons.check),
-              label: const Text('Thêm Thành Viên Vào Sổ Gia Đình'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.iceOlive,
-                foregroundColor: Colors.white,
-                minimumSize: const Size.fromHeight(50),
-                elevation: 0,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            SizedBox(
+              width: double.infinity,
+              height: 52,
+              child: ElevatedButton.icon(
+                onPressed: _submit,
+                icon: const Icon(Icons.check_rounded, size: 22),
+                label: const Text(
+                  'Thêm Thành Viên Vào Sổ Gia Đình',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
               ),
             ),
           ],

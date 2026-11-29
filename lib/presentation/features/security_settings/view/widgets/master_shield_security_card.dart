@@ -15,90 +15,58 @@ class MasterShieldSecurityCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CleanCard(
-      gradient: const LinearGradient(
-        begin: Alignment(-0.7, -0.7),
-        end: Alignment(0.7, 0.7),
-        colors: [
-          AppColors.secCardGradientStart,
-          AppColors.secCardGradientEnd,
-        ],
-      ),
-      borderColor: AppColors.secCardBorder,
-      padding: const EdgeInsets.all(AppLayoutTokens.heroCardPadding),
+      backgroundColor: AppColors.surfaceLight,
+      borderColor: AppColors.primary,
+      padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
                 width: 48,
                 height: 48,
                 decoration: BoxDecoration(
-                  color: AppColors.secItemBg,
+                  color: AppColors.iceAccentCream,
                   borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: AppColors.iceBorderCream,
+                    width: 1.5,
+                  ),
                 ),
                 alignment: Alignment.center,
                 child: SvgPicture.asset(
                   'assets/icons/ic_sec_master_shield.svg',
-                  width: 22,
+                  width: 24,
                   height: 28,
                   fit: BoxFit.contain,
                 ),
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: 16),
               const Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       'TRUNG TÂM AN TOÀN DỮ LIỆU',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.left,
                       style: TextStyle(
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.5,
-                        color: AppColors.secOlive,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.primary,
+                        height: 1.4,
                       ),
                     ),
-                    SizedBox(height: 3),
+                    SizedBox(height: 4),
                     Text(
                       'Bảo vệ Tối đa',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.left,
                       style: TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textPrimaryLight,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                decoration: BoxDecoration(
-                  color: AppColors.secItemBg,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    SvgPicture.asset(
-                      'assets/icons/ic_sec_verified_check.svg',
-                      width: 13,
-                      height: 13,
-                    ),
-                    const SizedBox(width: 4),
-                    const Text(
-                      'ĐÃ XÁC THỰC',
-                      style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.3,
-                        color: AppColors.secOlive,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.iceTextNavy,
+                        height: 1.4,
                       ),
                     ),
                   ],
@@ -106,40 +74,81 @@ class MasterShieldSecurityCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 14),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          const SizedBox(height: 16),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
-              const Flexible(
-                child: Text(
-                  'Khóa máy phần cứng (Enclave)',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.secOliveMuted,
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.iceAccentCream,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: AppColors.iceBorderCream,
+                    width: 1.5,
                   ),
                 ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    SvgPicture.asset(
+                      'assets/icons/ic_sec_verified_check.svg',
+                      width: 16,
+                      height: 16,
+                    ),
+                    const SizedBox(width: 6),
+                    const Text(
+                      'ĐÃ XÁC THỰC',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.primary,
+                        height: 1.4,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              const SizedBox(width: 8),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
-                  color: AppColors.secPillActive,
-                  borderRadius: BorderRadius.circular(6),
+                  color: AppColors.reportTealSoft,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: AppColors.reportTeal,
+                    width: 1.5,
+                  ),
                 ),
                 child: const Text(
                   'ACTIVE',
                   style: TextStyle(
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 0.3,
-                    color: AppColors.secPillActiveText,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.reportTeal,
+                    height: 1.4,
                   ),
                 ),
               ),
             ],
+          ),
+          const SizedBox(height: 12),
+          const Text(
+            'Khóa máy phần cứng (Enclave)',
+            textAlign: TextAlign.left,
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w500,
+              color: AppColors.iceTextSlate,
+              height: 1.45,
+            ),
           ),
         ],
       ),

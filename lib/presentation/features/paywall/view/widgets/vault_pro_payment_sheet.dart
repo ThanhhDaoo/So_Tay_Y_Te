@@ -6,6 +6,7 @@ import '../../../../../core/services/user_session_manager.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/widgets/clinical_qr_code_widget.dart';
 import '../../../../../data/datasources/local/app_preferences_datasource.dart';
+import '../../../../common_widgets/layout/app_layout_tokens.dart';
 import '../../viewmodel/paywall_state.dart';
 import '../../viewmodel/paywall_viewmodel.dart';
 
@@ -46,7 +47,7 @@ class VaultProPaymentSheet extends StatefulWidget {
 class _VaultProPaymentSheetState extends State<VaultProPaymentSheet> {
   int _selectedMethod = 0; // 0: Apple Pay, 1: Visa/Master, 2: Momo, 3: VietQR
   bool _isProcessing = false;
-  int _processingStage = 0; // 0: idle, 1: connecting, 2: verifying, 3: success
+  int _processingStage = 0;
   String? _errorMessage;
 
   bool get _isFlutterTest =>
@@ -145,85 +146,97 @@ class _VaultProPaymentSheetState extends State<VaultProPaymentSheet> {
   @override
   Widget build(BuildContext context) {
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
-    final maxSheetHeight = MediaQuery.sizeOf(context).height * 0.86;
+    final maxSheetHeight = MediaQuery.sizeOf(context).height * 0.90;
 
     return ConstrainedBox(
       constraints: BoxConstraints(maxHeight: maxSheetHeight),
       child: Container(
         decoration: const BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          color: AppColors.iceBackground,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+          border: Border(
+            top: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
+          ),
         ),
-        padding: EdgeInsets.fromLTRB(20, 12, 20, 16 + bottomPadding),
+        padding: EdgeInsets.fromLTRB(
+          AppLayoutTokens.screenPadding,
+          16,
+          AppLayoutTokens.screenPadding,
+          16 + bottomPadding,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: Colors.grey[300],
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
-                  child: Row(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(
-                        Icons.workspace_premium,
-                        color: Color(0xFFC59B27),
-                        size: 24,
-                      ),
-                      const SizedBox(width: 8),
-                      const Flexible(
-                        child: Text(
-                          'Xác Nhận Đăng Ký Vault Pro',
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.iceTextNavy,
-                          ),
+                      const Text(
+                        'Xác Nhận Đăng Ký Vault Pro',
+                        textAlign: TextAlign.left,
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.iceTextNavy,
+                          height: 1.4,
                         ),
                       ),
-                      const SizedBox(width: 6),
+                      const SizedBox(height: 6),
                       Container(
                         padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2,
+                          horizontal: 10,
+                          vertical: 4,
                         ),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFEDF7ED),
-                          borderRadius: BorderRadius.circular(6),
-                          border: Border.all(color: const Color(0xFFA5D6A7)),
+                          color: AppColors.reportTealSoft,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: AppColors.reportTeal,
+                            width: 1.5,
+                          ),
                         ),
                         child: const Text(
-                          'TEST MODE',
+                          'TEST MODE (0Đ THẬT)',
                           style: TextStyle(
-                            fontSize: 9,
-                            fontWeight: FontWeight.w800,
-                            color: Color(0xFF2E7D32),
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.reportTeal,
+                            height: 1.35,
                           ),
                         ),
                       ),
                     ],
                   ),
                 ),
-                IconButton(
-                  icon: const Icon(Icons.close, color: AppColors.iceTextMuted),
-                  onPressed: _isProcessing ? null : () => Navigator.pop(context),
+                const SizedBox(width: 12),
+                OutlinedButton.icon(
+                  onPressed:
+                      _isProcessing ? null : () => Navigator.pop(context),
+                  icon: const Icon(Icons.close_rounded, size: 20),
+                  label: const Text(
+                    'Đóng',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: AppColors.surfaceLight,
+                    foregroundColor: AppColors.iceTextNavy,
+                    minimumSize: const Size(92, 48),
+                    side: const BorderSide(
+                      color: AppColors.checkboxBorder,
+                      width: 1.5,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
                 ),
               ],
             ),
-            const Divider(height: 1, color: AppColors.iceCardBorder),
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
 
             Flexible(
               child: SingleChildScrollView(
@@ -233,65 +246,70 @@ class _VaultProPaymentSheetState extends State<VaultProPaymentSheet> {
                   children: [
                     // Plan details summary
                     Container(
-                      padding: const EdgeInsets.all(12),
+                      width: double.infinity,
+                      padding: const EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFFFBEB),
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(color: const Color(0xFFFDE68A)),
+                        color: AppColors.surfaceLight,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(
+                          color: AppColors.primary,
+                          width: 1.5,
+                        ),
                       ),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  widget.selectedPlan.title,
-                                  style: const TextStyle(
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w700,
-                                    color: Color(0xFF92400E),
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  widget.selectedPlan == PlanType.lifetime
-                                      ? 'Mở khóa vĩnh viễn • Không gia hạn lại'
-                                      : 'Dùng thử miễn phí 7 ngày đầu • ${widget.selectedPlan.subtext}',
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(
-                                    fontSize: 12,
-                                    color: Color(0xFFB45309),
-                                  ),
-                                ),
-                              ],
+                          Text(
+                            widget.selectedPlan.title,
+                            textAlign: TextAlign.left,
+                            style: const TextStyle(
+                              fontSize: 20,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.iceTextNavy,
+                              height: 1.4,
                             ),
                           ),
-                          const SizedBox(width: 8),
+                          const SizedBox(height: 4),
                           Text(
                             widget.selectedPlan.price,
+                            textAlign: TextAlign.left,
+                            style: const TextStyle(
+                              fontSize: 28,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.primary,
+                              fontFeatures: [FontFeature.tabularFigures()],
+                              height: 1.25,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            widget.selectedPlan == PlanType.lifetime
+                                ? 'Mở khóa vĩnh viễn • Không gia hạn lại'
+                                : 'Dùng thử miễn phí 7 ngày đầu • ${widget.selectedPlan.subtext}',
+                            textAlign: TextAlign.left,
                             style: const TextStyle(
                               fontSize: 16,
-                              fontWeight: FontWeight.w800,
-                              color: Color(0xFF92400E),
+                              fontWeight: FontWeight.w400,
+                              color: AppColors.iceTextSlate,
+                              height: 1.45,
                             ),
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 16),
 
-                    // Payment Methods
                     const Text(
                       'Chọn Phương Thức Thanh Toán (Giả lập)',
+                      textAlign: TextAlign.left,
                       style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
                         color: AppColors.iceTextNavy,
+                        height: 1.4,
                       ),
                     ),
-                    const SizedBox(height: 8),
+                    const SizedBox(height: 12),
                     _buildMethodItem(
                       0,
                       'Apple Pay',
@@ -317,32 +335,40 @@ class _VaultProPaymentSheetState extends State<VaultProPaymentSheet> {
                       'Hiển thị mã QR ngân hàng tự động kích hoạt',
                     ),
 
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 8),
                     _buildMethodSimulationPreview(),
 
                     if (_errorMessage != null) ...[
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 12),
                       Container(
-                        padding: const EdgeInsets.all(10),
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFEF2F2),
-                          borderRadius: BorderRadius.circular(10),
-                          border: Border.all(color: const Color(0xFFFECACA)),
+                          color: AppColors.iceDangerBg,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: AppColors.error,
+                            width: 1.5,
+                          ),
                         ),
                         child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             const Icon(
                               Icons.error_outline,
-                              size: 18,
-                              color: Color(0xFFDC2626),
+                              size: 20,
+                              color: AppColors.error,
                             ),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
                                 _errorMessage!,
+                                textAlign: TextAlign.left,
                                 style: const TextStyle(
-                                  fontSize: 12,
-                                  color: Color(0xFFB91C1C),
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w500,
+                                  color: AppColors.error,
+                                  height: 1.4,
                                 ),
                               ),
                             ),
@@ -355,79 +381,93 @@ class _VaultProPaymentSheetState extends State<VaultProPaymentSheet> {
               ),
             ),
 
-            const SizedBox(height: 14),
+            const SizedBox(height: 16),
 
-            // Pinned Submit CTA (always visible without scrolling)
-            ElevatedButton(
-              onPressed: _isProcessing ? null : _confirmPayment,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: _processingStage == 3
-                    ? const Color(0xFF2E7D32)
-                    : const Color(0xFF0F172A),
-                disabledBackgroundColor: _processingStage == 3
-                    ? const Color(0xFF2E7D32)
-                    : const Color(0xFF1E293B),
-                foregroundColor: Colors.white,
-                disabledForegroundColor: Colors.white,
-                minimumSize: const Size.fromHeight(50),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
+            // Pinned Submit CTA (Only Primary CTA on this sheet)
+            SizedBox(
+              width: double.infinity,
+              height: 52,
+              child: ElevatedButton(
+                onPressed: _isProcessing ? null : _confirmPayment,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: _processingStage == 3
+                      ? AppColors.success
+                      : AppColors.primary,
+                  disabledBackgroundColor: _processingStage == 3
+                      ? AppColors.success
+                      : AppColors.primary,
+                  foregroundColor: Colors.white,
+                  disabledForegroundColor: Colors.white,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
-              ),
-              child: _isProcessing
-                  ? Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        if (_processingStage == 3)
-                          const Icon(Icons.check_circle, color: Colors.white, size: 20)
-                        else
-                          const SizedBox(
-                            width: 18,
-                            height: 18,
-                            child: CircularProgressIndicator(
+                child: _isProcessing
+                    ? Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          if (_processingStage == 3)
+                            const Icon(
+                              Icons.check_circle,
                               color: Colors.white,
-                              strokeWidth: 2,
+                              size: 22,
+                            )
+                          else
+                            const SizedBox(
+                              width: 20,
+                              height: 20,
+                              child: CircularProgressIndicator(
+                                color: Colors.white,
+                                strokeWidth: 2,
+                              ),
+                            ),
+                          const SizedBox(width: 10),
+                          Flexible(
+                            child: Text(
+                              _processingLabel,
+                              textAlign: TextAlign.center,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
-                        const SizedBox(width: 10),
-                        Flexible(
-                          child: Text(
-                            _processingLabel,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w700,
+                        ],
+                      )
+                    : Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(Icons.lock_rounded, size: 20),
+                          const SizedBox(width: 8),
+                          Flexible(
+                            child: Text(
+                              widget.selectedPlan == PlanType.lifetime
+                                  ? 'Thanh Toán & Mở Khóa Ngay (${widget.selectedPlan.price})'
+                                  : 'Kích Hoạt Dùng Thử 7 Ngày (0đ)',
+                              textAlign: TextAlign.center,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                              ),
                             ),
                           ),
-                        ),
-                      ],
-                    )
-                  : Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(Icons.lock, size: 18),
-                        const SizedBox(width: 8),
-                        Flexible(
-                          child: Text(
-                            widget.selectedPlan == PlanType.lifetime
-                                ? 'Thanh Toán & Mở Khóa Ngay (${widget.selectedPlan.price})'
-                                : 'Kích Hoạt Dùng Thử 7 Ngày (0đ)',
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+                        ],
+                      ),
+              ),
             ),
-            const SizedBox(height: 6),
-            const Center(
-              child: Text(
-                'Chế độ kiểm thử giả lập (0đ thật) • Có thể hủy & reset bất cứ lúc nào.',
-                textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 11, color: AppColors.iceTextMuted),
+            const SizedBox(height: 8),
+            const Text(
+              'Chế độ kiểm thử giả lập (0đ thật) • Có thể hủy & reset bất cứ lúc nào.',
+              textAlign: TextAlign.left,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w400,
+                color: AppColors.iceTextSlate,
+                height: 1.4,
               ),
             ),
           ],
@@ -442,53 +482,54 @@ class _VaultProPaymentSheetState extends State<VaultProPaymentSheet> {
       final qrData =
           'SOTAYYTE|PLAN:${widget.selectedPlan.id}|PRICE:${widget.selectedPlan.price}|METHOD:${isMomo ? "MOMO" : "VIETQR"}';
       return Container(
-        padding: const EdgeInsets.all(12),
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: const Color(0xFFF8FAFC),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFE2E8F0)),
+          color: AppColors.surfaceLight,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.checkboxBorder, width: 1.5),
         ),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            ClipRRect(
-              borderRadius: BorderRadius.circular(8),
-              child: ClinicalQrCodeWidget(
-                data: qrData,
-                size: 82,
+            Text(
+              isMomo ? 'Mã QR MoMo Giả Lập' : 'Mã VietQR Giả Lập',
+              textAlign: TextAlign.left,
+              style: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
+                color: AppColors.iceTextNavy,
+                height: 1.4,
               ),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    isMomo ? 'Mã QR MoMo Giả Lập' : 'Mã VietQR Giả Lập',
-                    style: const TextStyle(
-                      fontSize: 12.5,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.iceTextNavy,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Nội dung: SOTAY ${widget.selectedPlan.id.toUpperCase()}\nSố tiền: ${widget.selectedPlan.price}',
-                    style: const TextStyle(
-                      fontSize: 11.5,
-                      height: 1.35,
-                      color: AppColors.iceTextSlate,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  const Text(
-                    'Bấm nút bên dưới để giả lập đã chuyển khoản thành công.',
-                    style: TextStyle(
-                      fontSize: 10.5,
-                      fontStyle: FontStyle.italic,
-                      color: Color(0xFF2E7D32),
-                    ),
-                  ),
-                ],
+            const SizedBox(height: 12),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(12),
+              child: ClinicalQrCodeWidget(
+                data: qrData,
+                size: 112,
+              ),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              'Nội dung: SOTAY ${widget.selectedPlan.id.toUpperCase()}\nSố tiền: ${widget.selectedPlan.price}',
+              textAlign: TextAlign.left,
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+                height: 1.45,
+                color: AppColors.iceTextNavy,
+              ),
+            ),
+            const SizedBox(height: 6),
+            const Text(
+              'Bấm nút bên dưới để giả lập đã chuyển khoản thành công.',
+              textAlign: TextAlign.left,
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w500,
+                color: AppColors.reportTeal,
+                height: 1.4,
               ),
             ),
           ],
@@ -498,20 +539,32 @@ class _VaultProPaymentSheetState extends State<VaultProPaymentSheet> {
 
     if (_selectedMethod == 1) {
       return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        width: double.infinity,
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: const Color(0xFFF8FAFC),
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: const Color(0xFFE2E8F0)),
+          color: AppColors.surfaceLight,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: AppColors.checkboxBorder, width: 1.5),
         ),
         child: const Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(Icons.verified_user_outlined, size: 18, color: Color(0xFF1E56A0)),
-            SizedBox(width: 8),
+            Icon(
+              Icons.verified_user_outlined,
+              size: 22,
+              color: AppColors.primary,
+            ),
+            SizedBox(width: 12),
             Expanded(
               child: Text(
-                'Thẻ Sandbox: 4242 •••• •••• 4242  |  HSD: 12/29  |  Không trừ tiền thật',
-                style: TextStyle(fontSize: 11.5, color: AppColors.iceTextSlate),
+                'Thẻ Sandbox: 4242 •••• •••• 4242 | HSD: 12/29 | Không trừ tiền thật',
+                textAlign: TextAlign.left,
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w400,
+                  color: AppColors.iceTextSlate,
+                  height: 1.45,
+                ),
               ),
             ),
           ],
@@ -520,20 +573,32 @@ class _VaultProPaymentSheetState extends State<VaultProPaymentSheet> {
     }
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFC),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFE2E8F0)),
+        color: AppColors.surfaceLight,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.checkboxBorder, width: 1.5),
       ),
       child: const Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.face_retouching_natural, size: 18, color: Color(0xFF1E56A0)),
-          SizedBox(width: 8),
+          Icon(
+            Icons.face_retouching_natural,
+            size: 22,
+            color: AppColors.primary,
+          ),
+          SizedBox(width: 12),
           Expanded(
             child: Text(
               'Apple Pay Sandbox: Mô phỏng xác thực nhanh, không phát sinh phí trên Apple ID.',
-              style: TextStyle(fontSize: 11.5, color: AppColors.iceTextSlate),
+              textAlign: TextAlign.left,
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w400,
+                color: AppColors.iceTextSlate,
+                height: 1.45,
+              ),
             ),
           ),
         ],
@@ -549,70 +614,76 @@ class _VaultProPaymentSheetState extends State<VaultProPaymentSheet> {
   ) {
     final isSelected = _selectedMethod == index;
 
-    return InkWell(
-      onTap: _isProcessing ? null : () => setState(() => _selectedMethod = index),
-      borderRadius: BorderRadius.circular(12),
-      child: Container(
-        margin: const EdgeInsets.only(bottom: 8),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(
-          color: isSelected
-              ? AppColors.iceOlive.withValues(alpha: 0.08)
-              : AppColors.surfaceWarm,
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Material(
+        color: isSelected ? AppColors.iceAccentCream : AppColors.surfaceLight,
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          onTap: _isProcessing
+              ? null
+              : () => setState(() => _selectedMethod = index),
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: isSelected ? AppColors.iceOlive : AppColors.iceCardBorder,
-            width: isSelected ? 1.5 : 1,
-          ),
-        ),
-        child: Row(
-          children: [
-            Icon(
-              icon,
-              color: isSelected ? AppColors.iceOlive : AppColors.iceTextSlate,
-              size: 22,
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    title,
-                    style: TextStyle(
-                      fontSize: 13,
-                      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
-                      color: AppColors.iceTextNavy,
-                    ),
-                  ),
-                  Text(
-                    subtitle,
-                    style: const TextStyle(
-                      fontSize: 11,
-                      color: AppColors.iceTextSlate,
-                    ),
-                  ),
-                ],
+          child: Container(
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color:
+                    isSelected ? AppColors.primary : AppColors.checkboxBorder,
+                width: 1.5,
               ),
             ),
-            Container(
-              width: 20,
-              height: 20,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: isSelected ? AppColors.iceOlive : Colors.transparent,
-                border: Border.all(
-                  color: isSelected ? AppColors.iceOlive : AppColors.iceTextMuted,
-                  width: 2,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Icon(
+                  icon,
+                  color:
+                      isSelected ? AppColors.primary : AppColors.iceTextSlate,
+                  size: 24,
                 ),
-              ),
-              child: isSelected
-                  ? const Center(
-                      child: Icon(Icons.check, size: 12, color: Colors.white),
-                    )
-                  : null,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        textAlign: TextAlign.left,
+                        style: const TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.iceTextNavy,
+                          height: 1.4,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        subtitle,
+                        textAlign: TextAlign.left,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w400,
+                          color: AppColors.iceTextSlate,
+                          height: 1.4,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Icon(
+                  isSelected
+                      ? Icons.radio_button_checked_rounded
+                      : Icons.radio_button_off_rounded,
+                  size: 24,
+                  color:
+                      isSelected ? AppColors.primary : AppColors.iceTextSlate,
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );

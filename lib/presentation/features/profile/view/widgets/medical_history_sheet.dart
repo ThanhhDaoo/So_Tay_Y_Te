@@ -3,6 +3,7 @@ import '../../../../../core/di/injection_container.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../domain/entities/medical_event.dart';
 import '../../../../../domain/repositories/medical_record_repository.dart';
+import '../../../../common_widgets/layout/app_layout_tokens.dart';
 
 class MedicalHistorySheet extends StatefulWidget {
   final String patientName;
@@ -47,7 +48,8 @@ class _MedicalHistorySheetState extends State<MedicalHistorySheet> {
   Future<void> _loadHistory() async {
     try {
       if (sl.isRegistered<MedicalRecordRepository>()) {
-        final loaded = await sl<MedicalRecordRepository>().getMedicalTimeline();
+        final loaded =
+            await sl<MedicalRecordRepository>().getMedicalTimeline();
         if (mounted) {
           setState(() {
             _events = loaded;
@@ -65,90 +67,140 @@ class _MedicalHistorySheetState extends State<MedicalHistorySheet> {
   @override
   Widget build(BuildContext context) {
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
-    final hasHistory = _events.isNotEmpty || widget.chronicConditions.isNotEmpty;
+    final hasHistory =
+        _events.isNotEmpty || widget.chronicConditions.isNotEmpty;
 
     return Container(
       height: MediaQuery.of(context).size.height * 0.85,
       decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        color: AppColors.iceBackground,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        border: Border(
+          top: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
+        ),
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            margin: const EdgeInsets.only(top: 12, bottom: 8),
-            width: 40,
-            height: 4,
-            decoration: BoxDecoration(color: Colors.grey[300], borderRadius: BorderRadius.circular(2)),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            padding: const EdgeInsets.all(16),
+            decoration: const BoxDecoration(
+              color: AppColors.surfaceLight,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+              border: Border(
+                bottom: BorderSide(
+                  color: AppColors.checkboxBorder,
+                  width: 1.5,
+                ),
+              ),
+            ),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
-                  child: Row(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(Icons.history_edu, color: AppColors.iceOlive, size: 22),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          'Bệnh Sử Chi Tiết: ${widget.patientName}',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.iceTextNavy),
+                      const Text(
+                        'Bệnh Sử Chi Tiết',
+                        textAlign: TextAlign.left,
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.iceTextNavy,
+                          height: 1.4,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        widget.patientName,
+                        textAlign: TextAlign.left,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.iceTextSlate,
+                          height: 1.4,
                         ),
                       ),
                     ],
                   ),
                 ),
-                IconButton(
-                  icon: const Icon(Icons.close, color: AppColors.iceTextMuted),
+                const SizedBox(width: 12),
+                OutlinedButton.icon(
                   onPressed: () => Navigator.pop(context),
+                  icon: const Icon(Icons.close_rounded, size: 20),
+                  label: const Text(
+                    'Đóng',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: AppColors.surfaceLight,
+                    foregroundColor: AppColors.iceTextNavy,
+                    minimumSize: const Size(92, 48),
+                    side: const BorderSide(
+                      color: AppColors.checkboxBorder,
+                      width: 1.5,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
                 ),
               ],
             ),
           ),
-          const Divider(height: 1, color: AppColors.iceCardBorder),
           Expanded(
             child: _isLoading
-                ? const Center(child: CircularProgressIndicator(color: AppColors.iceOlive))
+                ? const Center(
+                    child: CircularProgressIndicator(color: AppColors.primary),
+                  )
                 : !hasHistory
                     ? ListView(
-                        padding: EdgeInsets.fromLTRB(20, 32, 20, 24 + bottomPadding),
+                        padding: EdgeInsets.fromLTRB(
+                          AppLayoutTokens.screenPadding,
+                          24,
+                          AppLayoutTokens.screenPadding,
+                          24 + bottomPadding,
+                        ),
                         children: [
-                          Center(
-                            child: Column(
+                          Container(
+                            padding: const EdgeInsets.all(20),
+                            decoration: BoxDecoration(
+                              color: AppColors.surfaceLight,
+                              borderRadius: BorderRadius.circular(16),
+                              border: Border.all(
+                                color: AppColors.checkboxBorder,
+                                width: 1.5,
+                              ),
+                            ),
+                            child: const Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Container(
-                                  padding: const EdgeInsets.all(16),
-                                  decoration: BoxDecoration(
-                                    color: AppColors.iceOlive.withValues(alpha: 0.1),
-                                    shape: BoxShape.circle,
-                                  ),
-                                  child: const Icon(
-                                    Icons.history_edu_outlined,
-                                    size: 36,
-                                    color: AppColors.iceOlive,
+                                Icon(
+                                  Icons.history_edu_outlined,
+                                  size: 32,
+                                  color: AppColors.primary,
+                                ),
+                                SizedBox(height: 12),
+                                Text(
+                                  'Chưa Có Tiền Sử Bệnh Án',
+                                  textAlign: TextAlign.left,
+                                  style: TextStyle(
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.iceTextNavy,
+                                    height: 1.4,
                                   ),
                                 ),
-                                const SizedBox(height: 16),
-                                const Text(
-                                  'Chưa Có Tiền Sử Bệnh Án',
+                                SizedBox(height: 8),
+                                Text(
+                                  'Hồ sơ của bạn chưa có lịch sử bệnh án hoặc phẫu thuật nào được ghi nhận trước đây.',
+                                  textAlign: TextAlign.left,
                                   style: TextStyle(
                                     fontSize: 16,
-                                    fontWeight: FontWeight.w700,
-                                    color: AppColors.iceTextNavy,
-                                  ),
-                                ),
-                                const SizedBox(height: 8),
-                                const Text(
-                                  'Hồ sơ của bạn chưa có lịch sử bệnh án hoặc phẫu thuật nào được ghi nhận trước đây.',
-                                  textAlign: TextAlign.center,
-                                  style: TextStyle(
-                                    fontSize: 13,
+                                    fontWeight: FontWeight.w400,
                                     color: AppColors.iceTextSlate,
-                                    height: 1.4,
+                                    height: 1.45,
                                   ),
                                 ),
                               ],
@@ -157,100 +209,137 @@ class _MedicalHistorySheetState extends State<MedicalHistorySheet> {
                         ],
                       )
                     : ListView(
-                        padding: EdgeInsets.fromLTRB(20, 16, 20, 24 + bottomPadding),
+                        padding: EdgeInsets.fromLTRB(
+                          AppLayoutTokens.screenPadding,
+                          16,
+                          AppLayoutTokens.screenPadding,
+                          24 + bottomPadding,
+                        ),
                         children: [
                           if (widget.chronicConditions.isNotEmpty) ...[
                             const Text(
-                              'BỆNH NỀN MÃN TÍNH ĐANG THEO DÕI',
+                              'Bệnh nền mãn tính đang theo dõi',
+                              textAlign: TextAlign.left,
                               style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 0.5,
-                                color: AppColors.iceOlive,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.iceTextNavy,
+                                height: 1.4,
                               ),
                             ),
-                            const SizedBox(height: 8),
+                            const SizedBox(height: 12),
                             Wrap(
                               spacing: 8,
                               runSpacing: 8,
                               children: widget.chronicConditions
                                   .map(
                                     (c) => Container(
-                                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 12,
+                                        vertical: 8,
+                                      ),
                                       decoration: BoxDecoration(
-                                        color: AppColors.surfaceWarm,
-                                        borderRadius: BorderRadius.circular(20),
-                                        border: Border.all(color: AppColors.iceCardBorder),
+                                        color: AppColors.surfaceLight,
+                                        borderRadius: BorderRadius.circular(12),
+                                        border: Border.all(
+                                          color: AppColors.checkboxBorder,
+                                          width: 1.5,
+                                        ),
                                       ),
                                       child: Text(
                                         c,
                                         style: const TextStyle(
-                                          fontSize: 12.5,
-                                          fontWeight: FontWeight.w600,
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w500,
                                           color: AppColors.iceTextNavy,
+                                          height: 1.4,
                                         ),
                                       ),
                                     ),
                                   )
                                   .toList(),
                             ),
-                            const SizedBox(height: 20),
+                            const SizedBox(height: 24),
                           ],
                           if (_events.isNotEmpty) ...[
                             Text(
-                              'LỊCH SỬ KHÁM & ĐIỀU TRỊ (${_events.length} ĐỢT)',
+                              'Lịch sử khám & điều trị (${_events.length} đợt)',
+                              textAlign: TextAlign.left,
                               style: const TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 0.5,
-                                color: AppColors.iceOlive,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.iceTextNavy,
+                                height: 1.4,
                               ),
                             ),
-                            const SizedBox(height: 10),
+                            const SizedBox(height: 12),
                             for (final e in _events)
                               Container(
-                                margin: const EdgeInsets.only(bottom: 12),
-                                padding: const EdgeInsets.all(14),
+                                margin: const EdgeInsets.only(bottom: 16),
+                                padding: const EdgeInsets.all(16),
                                 decoration: BoxDecoration(
-                                  color: Colors.white,
-                                  borderRadius: BorderRadius.circular(14),
-                                  border: Border.all(color: AppColors.iceCardBorder),
+                                  color: AppColors.surfaceLight,
+                                  borderRadius: BorderRadius.circular(16),
+                                  border: Border.all(
+                                    color: AppColors.checkboxBorder,
+                                    width: 1.5,
+                                  ),
                                 ),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Row(
-                                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                    Wrap(
+                                      alignment: WrapAlignment.spaceBetween,
+                                      spacing: 8,
+                                      runSpacing: 4,
                                       children: [
                                         Text(
                                           '${e.date.day.toString().padLeft(2, "0")}/${e.date.month.toString().padLeft(2, "0")}/${e.date.year}',
                                           style: const TextStyle(
-                                            fontSize: 12,
-                                            fontWeight: FontWeight.w700,
-                                            color: AppColors.iceOlive,
+                                            fontSize: 15,
+                                            fontWeight: FontWeight.w600,
+                                            color: AppColors.primary,
+                                            height: 1.4,
                                           ),
                                         ),
-                                        if (e.department != null && e.department!.isNotEmpty)
+                                        if (e.department != null &&
+                                            e.department!.isNotEmpty)
                                           Text(
                                             e.department!,
-                                            style: const TextStyle(fontSize: 11, color: AppColors.iceTextMuted),
+                                            style: const TextStyle(
+                                              fontSize: 15,
+                                              fontWeight: FontWeight.w500,
+                                              color: AppColors.iceTextSlate,
+                                              height: 1.4,
+                                            ),
                                           ),
                                       ],
                                     ),
-                                    const SizedBox(height: 4),
+                                    const SizedBox(height: 8),
                                     Text(
-                                      e.diagnosis?.isNotEmpty == true ? e.diagnosis! : e.title,
+                                      e.diagnosis?.isNotEmpty == true
+                                          ? e.diagnosis!
+                                          : e.title,
+                                      textAlign: TextAlign.left,
                                       style: const TextStyle(
-                                        fontSize: 14,
-                                        fontWeight: FontWeight.w700,
+                                        fontSize: 18,
+                                        fontWeight: FontWeight.w600,
                                         color: AppColors.iceTextNavy,
+                                        height: 1.4,
                                       ),
                                     ),
-                                    if (e.facilityName != null && e.facilityName!.isNotEmpty) ...[
-                                      const SizedBox(height: 2),
+                                    if (e.facilityName != null &&
+                                        e.facilityName!.isNotEmpty) ...[
+                                      const SizedBox(height: 4),
                                       Text(
                                         '${e.facilityName}${e.doctorName != null && e.doctorName!.isNotEmpty ? " • BS. ${e.doctorName}" : ""}',
-                                        style: const TextStyle(fontSize: 12, color: AppColors.iceTextSlate),
+                                        textAlign: TextAlign.left,
+                                        style: const TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w400,
+                                          color: AppColors.iceTextSlate,
+                                          height: 1.45,
+                                        ),
                                       ),
                                     ],
                                   ],

@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../common_widgets/layout/app_layout.dart';
 
-/// Thẻ điều hướng Kho Tài Liệu Y Tế theo chuẩn 3-Point Rule:
-/// (1) Icon thư mục, (2) Tiêu đề + tóm tắt 1 dòng, (3) Hành động Mở kho.
 class ProfileDocumentsCard extends StatelessWidget {
   const ProfileDocumentsCard({
     super.key,
@@ -16,78 +14,74 @@ class ProfileDocumentsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return CleanCard(
       onTap: onTap,
-      padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
+      padding: const EdgeInsets.all(16),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Container(
-            width: 44,
-            height: 44,
+            width: 48,
+            height: 48,
             decoration: BoxDecoration(
-              color: AppColors.iceOlive,
+              color: AppColors.iceAccentCream,
               borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: AppColors.iceBorderCream, width: 1.5),
             ),
-            child: const Center(
-              child: Icon(
-                Icons.folder_shared_rounded,
-                size: 22,
-                color: Colors.white,
-              ),
+            alignment: Alignment.center,
+            child: const Icon(
+              Icons.folder_shared_rounded,
+              size: 24,
+              color: AppColors.primary,
             ),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: 12),
           const Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   'Kho Tài Liệu Y Tế',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.left,
                   style: TextStyle(
-                    fontSize: 15.5,
-                    fontWeight: FontWeight.w700,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
                     color: AppColors.iceTextNavy,
+                    height: 1.4,
                   ),
                 ),
-                SizedBox(height: 3),
+                SizedBox(height: 4),
                 Text(
                   'Xét nghiệm, X-Quang & đơn thuốc số hóa OCR',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.left,
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w400,
                     color: AppColors.iceTextSlate,
+                    height: 1.4,
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(width: 10),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-            decoration: BoxDecoration(
-              color: AppColors.surfaceWarm,
-              borderRadius: BorderRadius.circular(999),
-            ),
-            child: const Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  'Mở kho',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.iceOlive,
-                  ),
+          const SizedBox(width: 8),
+          const Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                'Mở',
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.primary,
+                  height: 1.4,
                 ),
-                SizedBox(width: 3),
-                Icon(
-                  Icons.chevron_right_rounded,
-                  size: 16,
-                  color: AppColors.iceOlive,
-                ),
-              ],
-            ),
+              ),
+              SizedBox(width: 2),
+              Icon(
+                Icons.chevron_right_rounded,
+                size: 22,
+                color: AppColors.primary,
+              ),
+            ],
           ),
         ],
       ),

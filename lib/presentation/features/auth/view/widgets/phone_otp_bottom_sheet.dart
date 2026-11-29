@@ -2,9 +2,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../../core/theme/app_colors.dart';
-import '../../../../../core/theme/app_typography.dart';
 import '../../../../../core/utils/input_validators.dart';
 import '../../../../../domain/entities/user_account.dart';
+import '../../../../common_widgets/layout/app_layout_tokens.dart';
 import '../../viewmodel/login_viewmodel.dart';
 
 enum _PhoneAuthStep { enterPhone, verifyOtp, completeNewProfile }
@@ -221,9 +221,39 @@ class _PhoneOtpBottomSheetState extends State<PhoneOtpBottomSheet> {
     }
   }
 
+  InputDecoration _fieldDecoration({String? hintText, Widget? prefixIcon}) {
+    return InputDecoration(
+      hintText: hintText,
+      hintStyle: const TextStyle(fontSize: 16, color: AppColors.iceTextSlate),
+      prefixIcon: prefixIcon,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      filled: true,
+      fillColor: AppColors.surfaceLight,
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(
+          color: AppColors.checkboxBorder,
+          width: 1.5,
+        ),
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(
+          color: AppColors.checkboxBorder,
+          width: 1.5,
+        ),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(12),
+        borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final bottomInset = MediaQuery.of(context).viewInsets.bottom;
+    final bottomInset = MediaQuery.viewInsetsOf(context).bottom +
+        MediaQuery.paddingOf(context).bottom;
 
     String headerTitle = 'Đăng Nhập Số Điện Thoại';
     String headerSubtitle = 'Xác thực nhanh bằng mã SMS OTP 6 số';
@@ -238,68 +268,81 @@ class _PhoneOtpBottomSheetState extends State<PhoneOtpBottomSheet> {
     }
 
     return Container(
-      padding: EdgeInsets.fromLTRB(24, 20, 24, bottomInset + 24),
+      padding: EdgeInsets.fromLTRB(
+        AppLayoutTokens.screenPadding,
+        16,
+        AppLayoutTokens.screenPadding,
+        bottomInset + 24,
+      ),
       decoration: const BoxDecoration(
-        color: AppColors.backgroundLight,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        color: AppColors.iceBackground,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        border: Border(
+          top: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
+        ),
       ),
       child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Center(
-              child: Container(
-                width: 44,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: AppColors.divider,
-                  borderRadius: BorderRadius.circular(2),
-                ),
-              ),
-            ),
-            const SizedBox(height: 18),
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(
-                    color: AppColors.primary.withAlpha(20),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(
-                    _step == _PhoneAuthStep.completeNewProfile
-                        ? Icons.badge_outlined
-                        : Icons.phone_android_rounded,
-                    color: AppColors.primary,
-                    size: 24,
-                  ),
-                ),
-                const SizedBox(width: 14),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         headerTitle,
-                        style: AppTypography.heading2.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: AppColors.textPrimaryLight,
+                        textAlign: TextAlign.left,
+                        style: const TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.iceTextNavy,
+                          height: 1.4,
                         ),
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: 4),
                       Text(
                         headerSubtitle,
-                        style: AppTypography.caption.copyWith(
-                          color: AppColors.textMuted,
+                        textAlign: TextAlign.left,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.iceTextSlate,
+                          height: 1.4,
                         ),
                       ),
                     ],
                   ),
                 ),
+                const SizedBox(width: 12),
+                OutlinedButton.icon(
+                  onPressed: () => Navigator.pop(context),
+                  icon: const Icon(Icons.close_rounded, size: 20),
+                  label: const Text(
+                    'Đóng',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: AppColors.surfaceLight,
+                    foregroundColor: AppColors.iceTextNavy,
+                    minimumSize: const Size(92, 48),
+                    side: const BorderSide(
+                      color: AppColors.checkboxBorder,
+                      width: 1.5,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
               ],
             ),
-            const Divider(height: 28),
+            const SizedBox(height: 16),
+            const Divider(height: 1, color: AppColors.divider),
+            const SizedBox(height: 16),
             if (_step == _PhoneAuthStep.enterPhone) _buildPhoneStep(),
             if (_step == _PhoneAuthStep.verifyOtp) _buildOtpStep(),
             if (_step == _PhoneAuthStep.completeNewProfile)
@@ -314,22 +357,29 @@ class _PhoneOtpBottomSheetState extends State<PhoneOtpBottomSheet> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
-          'Số điện thoại di động Việt Nam',
-          style: AppTypography.labelSemiBold.copyWith(
-            color: AppColors.textPrimaryLight,
+        const Text(
+          'Số điện thoại di động Việt Nam (+84)',
+          textAlign: TextAlign.left,
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            color: AppColors.iceTextNavy,
+            height: 1.4,
           ),
         ),
         const SizedBox(height: 8),
         Row(
           children: [
             Container(
-              height: 50,
+              height: 52,
               padding: const EdgeInsets.symmetric(horizontal: 12),
               decoration: BoxDecoration(
                 color: AppColors.surfaceLight,
-                borderRadius: BorderRadius.circular(10),
-                border: Border.all(color: AppColors.secCardBorder),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: AppColors.checkboxBorder,
+                  width: 1.5,
+                ),
               ),
               child: const Row(
                 children: [
@@ -338,97 +388,103 @@ class _PhoneOtpBottomSheetState extends State<PhoneOtpBottomSheet> {
                   Text(
                     '+84',
                     style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: AppColors.textPrimaryLight,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.iceTextNavy,
                     ),
                   ),
                 ],
               ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 12),
             Expanded(
               child: SizedBox(
-                height: 50,
+                height: 52,
                 child: TextField(
                   controller: _phoneController,
                   keyboardType: TextInputType.phone,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
-                  decoration: InputDecoration(
-                    hintText: '0912 345 678',
-                    contentPadding: const EdgeInsets.symmetric(horizontal: 14),
-                    filled: true,
-                    fillColor: AppColors.surfaceLight,
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide:
-                          const BorderSide(color: AppColors.secCardBorder),
-                    ),
-                    focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(10),
-                      borderSide:
-                          const BorderSide(color: AppColors.primary, width: 1.5),
-                    ),
+                  style: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.iceTextNavy,
                   ),
+                  decoration: _fieldDecoration(hintText: '0912 345 678'),
                 ),
               ),
             ),
           ],
         ),
         if (_errorMessage != null) ...[
-          const SizedBox(height: 8),
+          const SizedBox(height: 12),
           Text(
             _errorMessage!,
-            style: const TextStyle(color: AppColors.error, fontSize: 12),
+            textAlign: TextAlign.left,
+            style: const TextStyle(
+              color: AppColors.error,
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              height: 1.4,
+            ),
           ),
         ],
         const SizedBox(height: 16),
         Container(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: AppColors.surfaceLight,
-            borderRadius: BorderRadius.circular(10),
-            border: Border.all(color: AppColors.iceOlive),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: AppColors.checkboxBorder, width: 1.5),
           ),
-          child: Row(
+          child: const Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(Icons.info_outline, size: 18, color: AppColors.primary),
-              const SizedBox(width: 8),
+              Icon(Icons.info_outline, size: 22, color: AppColors.primary),
+              SizedBox(width: 12),
               Expanded(
                 child: Text(
                   'Hệ thống gửi mã OTP 6 số qua SMS. Nếu SĐT đã đăng ký sẽ vào thẳng hồ sơ cũ; nếu SĐT mới sẽ cấp thẻ STYT-XXXXXX.',
-                  style: AppTypography.caption
-                      .copyWith(color: AppColors.textMuted),
+                  textAlign: TextAlign.left,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w400,
+                    color: AppColors.iceTextSlate,
+                    height: 1.45,
+                  ),
                 ),
               ),
             ],
           ),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 24),
         SizedBox(
           width: double.infinity,
-          height: 48,
+          height: 52,
           child: ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
+              elevation: 0,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(12),
               ),
             ),
             onPressed: _isLoading ? null : _handleSendOtp,
             child: _isLoading
                 ? const SizedBox(
-                    width: 20,
-                    height: 20,
+                    width: 22,
+                    height: 22,
                     child: CircularProgressIndicator(
-                      strokeWidth: 2,
+                      strokeWidth: 2.5,
                       color: Colors.white,
                     ),
                   )
-                : Text(
+                : const Text(
                     'Gửi Mã Xác Thực (SMS OTP)',
-                    style: AppTypography.labelSemiBold.copyWith(
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
                       color: Colors.white,
-                      fontWeight: FontWeight.bold,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
           ),
@@ -443,29 +499,41 @@ class _PhoneOtpBottomSheetState extends State<PhoneOtpBottomSheet> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 8,
+          runSpacing: 8,
           children: [
             Text(
               'Mã gửi tới: $normalizedDisplay',
-              style: AppTypography.caption.copyWith(
-                fontWeight: FontWeight.w600,
-                color: AppColors.textPrimaryLight,
+              textAlign: TextAlign.left,
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+                color: AppColors.iceTextNavy,
+                height: 1.4,
               ),
             ),
-            GestureDetector(
-              onTap: () {
+            OutlinedButton.icon(
+              onPressed: () {
                 setState(() {
                   _step = _PhoneAuthStep.enterPhone;
                   _errorMessage = null;
                 });
               },
-              child: Text(
+              icon: const Icon(Icons.edit_outlined, size: 18),
+              label: const Text(
                 'Đổi số',
-                style: AppTypography.caption.copyWith(
-                  color: AppColors.primary,
-                  fontWeight: FontWeight.bold,
-                  decoration: TextDecoration.underline,
+                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+              ),
+              style: OutlinedButton.styleFrom(
+                backgroundColor: AppColors.surfaceLight,
+                foregroundColor: AppColors.primary,
+                minimumSize: const Size(104, 44),
+                side: const BorderSide(color: AppColors.primary, width: 1.5),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
                 ),
               ),
             ),
@@ -473,109 +541,147 @@ class _PhoneOtpBottomSheetState extends State<PhoneOtpBottomSheet> {
         ),
         const SizedBox(height: 16),
         Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: List.generate(6, (index) {
-            return SizedBox(
-              width: 44,
-              height: 52,
-              child: TextField(
-                controller: _otpControllers[index],
-                focusNode: _otpFocusNodes[index],
-                keyboardType: TextInputType.number,
-                autofillHints: const [AutofillHints.oneTimeCode],
-                textAlign: TextAlign.center,
-                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                style:
-                    const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
-                decoration: InputDecoration(
-                  counterText: '',
-                  filled: true,
-                  fillColor: AppColors.surfaceLight,
-                  contentPadding: EdgeInsets.zero,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                    borderSide:
-                        const BorderSide(color: AppColors.secCardBorder),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(8),
-                    borderSide:
-                        const BorderSide(color: AppColors.primary, width: 2),
+            return Expanded(
+              child: Padding(
+                padding: EdgeInsets.only(right: index < 5 ? 8 : 0),
+                child: SizedBox(
+                  height: 56,
+                  child: TextField(
+                    controller: _otpControllers[index],
+                    focusNode: _otpFocusNodes[index],
+                    keyboardType: TextInputType.number,
+                    autofillHints: const [AutofillHints.oneTimeCode],
+                    textAlign: TextAlign.center,
+                    inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                    style: const TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.iceTextNavy,
+                      fontFeatures: [FontFeature.tabularFigures()],
+                    ),
+                    decoration: InputDecoration(
+                      counterText: '',
+                      filled: true,
+                      fillColor: AppColors.surfaceLight,
+                      contentPadding: EdgeInsets.zero,
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(
+                          color: AppColors.checkboxBorder,
+                          width: 1.5,
+                        ),
+                      ),
+                      enabledBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(
+                          color: AppColors.checkboxBorder,
+                          width: 1.5,
+                        ),
+                      ),
+                      focusedBorder: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: const BorderSide(
+                          color: AppColors.primary,
+                          width: 2,
+                        ),
+                      ),
+                    ),
+                    onChanged: (value) {
+                      if (value.length > 1) {
+                        _fillOtpDigits(value);
+                        return;
+                      }
+                      if (value.isNotEmpty && index < 5) {
+                        _otpFocusNodes[index + 1].requestFocus();
+                      } else if (value.isEmpty && index > 0) {
+                        _otpFocusNodes[index - 1].requestFocus();
+                      }
+                      if (index == 5 && value.isNotEmpty) {
+                        _handleVerifyOtp();
+                      }
+                    },
                   ),
                 ),
-                onChanged: (value) {
-                  if (value.length > 1) {
-                    _fillOtpDigits(value);
-                    return;
-                  }
-                  if (value.isNotEmpty && index < 5) {
-                    _otpFocusNodes[index + 1].requestFocus();
-                  } else if (value.isEmpty && index > 0) {
-                    _otpFocusNodes[index - 1].requestFocus();
-                  }
-                  if (index == 5 && value.isNotEmpty) {
-                    _handleVerifyOtp();
-                  }
-                },
               ),
             );
           }),
         ),
         if (_errorMessage != null) ...[
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           Text(
             _errorMessage!,
-            style: const TextStyle(color: AppColors.error, fontSize: 12),
+            textAlign: TextAlign.left,
+            style: const TextStyle(
+              color: AppColors.error,
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              height: 1.4,
+            ),
           ),
         ],
         const SizedBox(height: 16),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            if (_secondsRemaining > 0)
-              Text(
-                'Gửi lại mã sau (${_secondsRemaining}s)',
-                style: AppTypography.caption.copyWith(color: AppColors.textMuted),
-              )
-            else
-              GestureDetector(
-                onTap: _isLoading ? null : _handleSendOtp,
-                child: Text(
-                  'Gửi lại mã OTP',
-                  style: AppTypography.caption.copyWith(
-                    color: AppColors.primary,
-                    fontWeight: FontWeight.bold,
-                  ),
+        if (_secondsRemaining > 0)
+          Text(
+            'Gửi lại mã sau (${_secondsRemaining}s)',
+            textAlign: TextAlign.left,
+            style: const TextStyle(
+              fontSize: 15,
+              color: AppColors.iceTextSlate,
+              height: 1.4,
+            ),
+          )
+        else
+          SizedBox(
+            width: double.infinity,
+            height: 48,
+            child: OutlinedButton.icon(
+              onPressed: _isLoading ? null : _handleSendOtp,
+              icon: const Icon(Icons.refresh_rounded, size: 20),
+              label: const Text(
+                'Gửi lại mã OTP',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+              ),
+              style: OutlinedButton.styleFrom(
+                backgroundColor: AppColors.surfaceLight,
+                foregroundColor: AppColors.primary,
+                side: const BorderSide(color: AppColors.primary, width: 1.5),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
                 ),
               ),
-          ],
-        ),
-        const SizedBox(height: 20),
+            ),
+          ),
+        const SizedBox(height: 24),
         SizedBox(
           width: double.infinity,
-          height: 48,
+          height: 52,
           child: ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
+              elevation: 0,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(12),
               ),
             ),
             onPressed: _isLoading ? null : _handleVerifyOtp,
             child: _isLoading
                 ? const SizedBox(
-                    width: 20,
-                    height: 20,
+                    width: 22,
+                    height: 22,
                     child: CircularProgressIndicator(
-                      strokeWidth: 2,
+                      strokeWidth: 2.5,
                       color: Colors.white,
                     ),
                   )
-                : Text(
+                : const Text(
                     'Xác Nhận & Đăng Nhập',
-                    style: AppTypography.labelSemiBold.copyWith(
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
                       color: Colors.white,
-                      fontWeight: FontWeight.bold,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
           ),
@@ -588,115 +694,151 @@ class _PhoneOtpBottomSheetState extends State<PhoneOtpBottomSheet> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(
+        const Text(
           'Số điện thoại đã xác thực thành công! Vui lòng nhập họ tên thật để in lên Thẻ Cấp Cứu Y Tế của bạn.',
-          style: AppTypography.caption.copyWith(color: AppColors.textMuted),
+          textAlign: TextAlign.left,
+          style: TextStyle(
+            fontSize: 16,
+            color: AppColors.iceTextSlate,
+            height: 1.45,
+          ),
         ),
-        const SizedBox(height: 14),
+        const SizedBox(height: 16),
+        const Text(
+          'Họ và tên chủ hồ sơ *',
+          textAlign: TextAlign.left,
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            color: AppColors.iceTextNavy,
+            height: 1.4,
+          ),
+        ),
+        const SizedBox(height: 8),
         TextField(
           controller: _fullNameController,
           textCapitalization: TextCapitalization.words,
-          decoration: InputDecoration(
-            labelText: 'Họ và tên chủ hồ sơ *',
+          style: const TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.w500,
+            color: AppColors.iceTextNavy,
+          ),
+          decoration: _fieldDecoration(
             hintText: 'VD: Nguyễn Văn An',
-            prefixIcon: const Icon(Icons.person_outline_rounded),
-            filled: true,
-            fillColor: AppColors.surfaceLight,
-            border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+            prefixIcon: const Icon(
+              Icons.person_outline_rounded,
+              color: AppColors.primary,
+            ),
           ),
         ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(
-              child: DropdownButtonFormField<String>(
-                initialValue: _selectedGender,
-                decoration: InputDecoration(
-                  labelText: 'Giới tính',
-                  filled: true,
-                  fillColor: AppColors.surfaceLight,
-                  contentPadding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
-                items: const [
-                  DropdownMenuItem(value: 'Chưa rõ', child: Text('Chưa rõ')),
-                  DropdownMenuItem(value: 'Nam', child: Text('Nam')),
-                  DropdownMenuItem(value: 'Nữ', child: Text('Nữ')),
-                  DropdownMenuItem(value: 'Khác', child: Text('Khác')),
-                ],
-                onChanged: (val) {
-                  if (val != null) setState(() => _selectedGender = val);
-                },
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: DropdownButtonFormField<String>(
-                initialValue: _selectedBloodType,
-                decoration: InputDecoration(
-                  labelText: 'Nhóm máu',
-                  filled: true,
-                  fillColor: AppColors.surfaceLight,
-                  contentPadding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                ),
-                items: const [
-                  DropdownMenuItem(value: 'Chưa rõ', child: Text('Chưa rõ')),
-                  DropdownMenuItem(value: 'O+', child: Text('O+')),
-                  DropdownMenuItem(value: 'A+', child: Text('A+')),
-                  DropdownMenuItem(value: 'B+', child: Text('B+')),
-                  DropdownMenuItem(value: 'AB+', child: Text('AB+')),
-                  DropdownMenuItem(value: 'O-', child: Text('O-')),
-                  DropdownMenuItem(value: 'A-', child: Text('A-')),
-                  DropdownMenuItem(value: 'B-', child: Text('B-')),
-                  DropdownMenuItem(value: 'AB-', child: Text('AB-')),
-                ],
-                onChanged: (val) {
-                  if (val != null) setState(() => _selectedBloodType = val);
-                },
-              ),
-            ),
+        const SizedBox(height: 16),
+        const Text(
+          'Giới tính',
+          textAlign: TextAlign.left,
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            color: AppColors.iceTextNavy,
+            height: 1.4,
+          ),
+        ),
+        const SizedBox(height: 8),
+        DropdownButtonFormField<String>(
+          initialValue: _selectedGender,
+          style: const TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.w500,
+            color: AppColors.iceTextNavy,
+          ),
+          decoration: _fieldDecoration(),
+          items: const [
+            DropdownMenuItem(value: 'Chưa rõ', child: Text('Chưa rõ')),
+            DropdownMenuItem(value: 'Nam', child: Text('Nam')),
+            DropdownMenuItem(value: 'Nữ', child: Text('Nữ')),
+            DropdownMenuItem(value: 'Khác', child: Text('Khác')),
           ],
+          onChanged: (val) {
+            if (val != null) setState(() => _selectedGender = val);
+          },
+        ),
+        const SizedBox(height: 16),
+        const Text(
+          'Nhóm máu',
+          textAlign: TextAlign.left,
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            color: AppColors.iceTextNavy,
+            height: 1.4,
+          ),
+        ),
+        const SizedBox(height: 8),
+        DropdownButtonFormField<String>(
+          initialValue: _selectedBloodType,
+          style: const TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.w500,
+            color: AppColors.iceTextNavy,
+          ),
+          decoration: _fieldDecoration(),
+          items: const [
+            DropdownMenuItem(value: 'Chưa rõ', child: Text('Chưa rõ')),
+            DropdownMenuItem(value: 'O+', child: Text('O+')),
+            DropdownMenuItem(value: 'A+', child: Text('A+')),
+            DropdownMenuItem(value: 'B+', child: Text('B+')),
+            DropdownMenuItem(value: 'AB+', child: Text('AB+')),
+            DropdownMenuItem(value: 'O-', child: Text('O-')),
+            DropdownMenuItem(value: 'A-', child: Text('A-')),
+            DropdownMenuItem(value: 'B-', child: Text('B-')),
+            DropdownMenuItem(value: 'AB-', child: Text('AB-')),
+          ],
+          onChanged: (val) {
+            if (val != null) setState(() => _selectedBloodType = val);
+          },
         ),
         if (_errorMessage != null) ...[
-          const SizedBox(height: 10),
+          const SizedBox(height: 12),
           Text(
             _errorMessage!,
-            style: const TextStyle(color: AppColors.error, fontSize: 12),
+            textAlign: TextAlign.left,
+            style: const TextStyle(
+              color: AppColors.error,
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              height: 1.4,
+            ),
           ),
         ],
-        const SizedBox(height: 20),
+        const SizedBox(height: 24),
         SizedBox(
           width: double.infinity,
-          height: 48,
+          height: 52,
           child: ElevatedButton(
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
+              elevation: 0,
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(12),
               ),
             ),
             onPressed: _isLoading ? null : _handleCompleteNewProfile,
             child: _isLoading
                 ? const SizedBox(
-                    width: 20,
-                    height: 20,
+                    width: 22,
+                    height: 22,
                     child: CircularProgressIndicator(
-                      strokeWidth: 2,
+                      strokeWidth: 2.5,
                       color: Colors.white,
                     ),
                   )
-                : Text(
+                : const Text(
                     'Hoàn Tất & Mở Sổ Tay Y Tế',
-                    style: AppTypography.labelSemiBold.copyWith(
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
                       color: Colors.white,
-                      fontWeight: FontWeight.bold,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
           ),

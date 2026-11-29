@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import '../../../../../core/config/firebase_config.dart';
 import '../../../../../core/config/supabase_config.dart';
 import '../../../../../core/theme/app_colors.dart';
-import '../../../../../core/theme/app_typography.dart';
 
 class CloudBackendStatusBadge extends StatelessWidget {
   const CloudBackendStatusBadge({super.key});
@@ -12,101 +11,164 @@ class CloudBackendStatusBadge extends StatelessWidget {
     final hasSupabase = SupabaseConfig.isConfigured;
     final hasFirebase = FirebaseConfig.isConfigured;
 
-    return GestureDetector(
-      onTap: () => _showBackendInfoDialog(context),
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-        decoration: BoxDecoration(
-          color: AppColors.surfaceLight,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.secCardBorder),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 8,
-              height: 8,
-              decoration: BoxDecoration(
-                color: (hasSupabase || hasFirebase) ? AppColors.success : AppColors.primary,
-                shape: BoxShape.circle,
+    return Material(
+      color: AppColors.surfaceLight,
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        onTap: () => _showBackendInfoDialog(context),
+        borderRadius: BorderRadius.circular(12),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 44),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: AppColors.checkboxBorder,
+                width: 1.5,
               ),
             ),
-            const SizedBox(width: 6),
-            Text(
-              hasSupabase
-                  ? 'Supabase Cloud'
-                  : hasFirebase
-                      ? 'Firebase Auth'
-                      : 'Local-First + Cloud Ready',
-              style: AppTypography.caption.copyWith(
-                fontSize: 11,
-                fontWeight: FontWeight.w600,
-                color: AppColors.textPrimaryLight,
-              ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 10,
+                  height: 10,
+                  decoration: BoxDecoration(
+                    color: (hasSupabase || hasFirebase)
+                        ? AppColors.success
+                        : AppColors.primary,
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    hasSupabase
+                        ? 'Supabase Cloud'
+                        : hasFirebase
+                            ? 'Firebase Auth'
+                            : 'Local-First + Cloud Ready',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.iceTextNavy,
+                      height: 1.35,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 6),
+                const Icon(
+                  Icons.info_outline_rounded,
+                  size: 18,
+                  color: AppColors.primary,
+                ),
+              ],
             ),
-            const SizedBox(width: 4),
-            const Icon(Icons.info_outline, size: 12, color: AppColors.textMuted),
-          ],
+          ),
         ),
       ),
     );
   }
 
   void _showBackendInfoDialog(BuildContext context) {
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (ctx) {
         return AlertDialog(
-          backgroundColor: AppColors.backgroundLight,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-          title: Row(
+          backgroundColor: AppColors.surfaceLight,
+          surfaceTintColor: Colors.transparent,
+          insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: const BorderSide(color: AppColors.checkboxBorder, width: 1.5),
+          ),
+          title: const Row(
             children: [
-              const Icon(Icons.cloud_sync_rounded, color: AppColors.primary),
-              const SizedBox(width: 10),
-              Text(
-                'Kiến Trúc Đám Mây',
-                style: AppTypography.heading2.copyWith(fontWeight: FontWeight.bold),
+              Icon(
+                Icons.cloud_sync_rounded,
+                color: AppColors.primary,
+                size: 26,
+              ),
+              SizedBox(width: 12),
+              Expanded(
+                child: Text(
+                  'Kiến Trúc Đám Mây',
+                  textAlign: TextAlign.left,
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.iceTextNavy,
+                    height: 1.4,
+                  ),
+                ),
               ),
             ],
           ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _buildServiceRow(
-                icon: Icons.storage_rounded,
-                name: 'Supabase PostgreSQL',
-                status: SupabaseConfig.isConfigured ? 'Đang kết nối Cloud' : 'Chế độ Local-First (SQLite)',
-                isOnline: SupabaseConfig.isConfigured,
-                description: 'Lưu trữ CSDL bệnh án, toa thuốc và các tệp đính kèm.',
-              ),
-              const Divider(height: 20),
-              _buildServiceRow(
-                icon: Icons.verified_user_rounded,
-                name: 'Firebase Auth Engine',
-                status: FirebaseConfig.isConfigured ? 'Firebase Production' : 'Firebase Sandbox (Mã test 123456)',
-                isOnline: true,
-                description: 'Xử lý xác thực SMS OTP, Apple ID & Google Sign-In.',
-              ),
-              const Divider(height: 20),
-              _buildServiceRow(
-                icon: Icons.shield_rounded,
-                name: 'Local-First SQLite Vault',
-                status: 'Bảo mật 100% thiết bị',
-                isOnline: true,
-                description: 'Mã hóa SHA-256 + Salt, truy cập tức thì khi mất mạng.',
-              ),
-            ],
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _buildServiceRow(
+                  icon: Icons.storage_rounded,
+                  name: 'Supabase PostgreSQL',
+                  status: SupabaseConfig.isConfigured
+                      ? 'Đang kết nối Cloud'
+                      : 'Chế độ Local-First (SQLite)',
+                  isOnline: SupabaseConfig.isConfigured,
+                  description:
+                      'Lưu trữ CSDL bệnh án, toa thuốc và các tệp đính kèm.',
+                ),
+                const Divider(height: 24, color: AppColors.divider),
+                _buildServiceRow(
+                  icon: Icons.verified_user_rounded,
+                  name: 'Firebase Auth Engine',
+                  status: FirebaseConfig.isConfigured
+                      ? 'Firebase Production'
+                      : 'Firebase Sandbox (Mã test 123456)',
+                  isOnline: true,
+                  description:
+                      'Xử lý xác thực SMS OTP, Apple ID & Google Sign-In.',
+                ),
+                const Divider(height: 24, color: AppColors.divider),
+                _buildServiceRow(
+                  icon: Icons.shield_rounded,
+                  name: 'Local-First SQLite Vault',
+                  status: 'Bảo mật 100% thiết bị',
+                  isOnline: true,
+                  description:
+                      'Mã hóa SHA-256 + Salt, truy cập tức thì khi mất mạng.',
+                ),
+              ],
+            ),
           ),
           actions: [
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+            SizedBox(
+              width: double.infinity,
+              height: 52,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text(
+                  'Đã hiểu',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
-              onPressed: () => Navigator.pop(ctx),
-              child: const Text('Đã hiểu', style: TextStyle(color: Colors.white)),
             ),
           ],
         );
@@ -124,8 +186,12 @@ class CloudBackendStatusBadge extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 20, color: isOnline ? AppColors.primary : AppColors.textMuted),
-        const SizedBox(width: 10),
+        Icon(
+          icon,
+          size: 22,
+          color: isOnline ? AppColors.primary : AppColors.iceTextSlate,
+        ),
+        const SizedBox(width: 12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -133,26 +199,50 @@ class CloudBackendStatusBadge extends StatelessWidget {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(name, style: AppTypography.labelSemiBold),
+                  Expanded(
+                    child: Text(
+                      name,
+                      textAlign: TextAlign.left,
+                      style: const TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.iceTextNavy,
+                        height: 1.4,
+                      ),
+                    ),
+                  ),
                   Container(
-                    width: 7,
-                    height: 7,
+                    width: 8,
+                    height: 8,
                     decoration: BoxDecoration(
-                      color: isOnline ? AppColors.success : AppColors.accent,
+                      color: isOnline ? AppColors.success : AppColors.primary,
                       shape: BoxShape.circle,
                     ),
                   ),
                 ],
               ),
+              const SizedBox(height: 2),
               Text(
                 status,
-                style: AppTypography.caption.copyWith(
-                  color: isOnline ? AppColors.primary : AppColors.textMuted,
+                textAlign: TextAlign.left,
+                style: TextStyle(
+                  fontSize: 15,
+                  color: isOnline ? AppColors.primary : AppColors.iceTextSlate,
                   fontWeight: FontWeight.w600,
+                  height: 1.4,
                 ),
               ),
-              const SizedBox(height: 2),
-              Text(description, style: AppTypography.caption.copyWith(fontSize: 11)),
+              const SizedBox(height: 4),
+              Text(
+                description,
+                textAlign: TextAlign.left,
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w400,
+                  color: AppColors.iceTextSlate,
+                  height: 1.45,
+                ),
+              ),
             ],
           ),
         ),

@@ -4,8 +4,6 @@ import '../../../../../core/theme/app_colors.dart';
 import '../../../../common_widgets/layout/app_layout.dart';
 import '../../viewmodel/profile_state.dart';
 
-/// Thẻ Bệnh nền & Phẫu thuật tinh gọn: hiển thị tối đa 3 mục tiêu biểu,
-/// chạm "Chi tiết" mở toàn bộ bệnh sử trong MedicalHistorySheet.
 class ProfileChronicConditionsCard extends StatelessWidget {
   const ProfileChronicConditionsCard({
     super.key,
@@ -23,83 +21,88 @@ class ProfileChronicConditionsCard extends StatelessWidget {
 
     return CleanCard(
       onTap: onDetailTap,
-      padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Expanded(
-                child: Row(
-                  children: [
-                    SvgPicture.asset(
-                      'assets/icons/ic_prof_chronic_history.svg',
-                      width: 17,
-                      height: 17,
-                      colorFilter: const ColorFilter.mode(
-                        AppColors.iceOlive,
-                        BlendMode.srcIn,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    const Flexible(
-                      child: Text(
-                        'Bệnh nền & Phẫu thuật',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 15.5,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.iceTextNavy,
-                        ),
-                      ),
-                    ),
-                  ],
+              SvgPicture.asset(
+                'assets/icons/ic_prof_chronic_history.svg',
+                width: 20,
+                height: 20,
+                colorFilter: const ColorFilter.mode(
+                  AppColors.primary,
+                  BlendMode.srcIn,
                 ),
               ),
               const SizedBox(width: 8),
-              Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Text(
-                    conditions.length > 3
-                        ? 'Xem tất cả (${conditions.length})'
-                        : 'Chi tiết',
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.iceOlive,
-                    ),
+              const Expanded(
+                child: Text(
+                  'Bệnh nền & Phẫu thuật',
+                  textAlign: TextAlign.left,
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.iceTextNavy,
+                    height: 1.4,
                   ),
-                  const SizedBox(width: 4),
-                  SvgPicture.asset(
-                    'assets/icons/ic_prof_arrow_right.svg',
-                    width: 10,
-                    height: 10,
-                    colorFilter: const ColorFilter.mode(
-                      AppColors.iceOlive,
-                      BlendMode.srcIn,
-                    ),
-                  ),
-                ],
+                ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
           if (conditions.isEmpty)
             const Text(
               'Chưa có ghi nhận bệnh nền mãn tính.',
+              textAlign: TextAlign.left,
               style: TextStyle(
-                fontSize: 13,
-                color: AppColors.iceTextMuted,
+                fontSize: 16,
+                fontWeight: FontWeight.w400,
+                color: AppColors.iceTextSlate,
+                height: 1.45,
               ),
             )
           else
             for (int i = 0; i < previewItems.length; i++) ...[
               _ConditionCleanRow(item: previewItems[i]),
-              if (i < previewItems.length - 1) const SizedBox(height: 10),
+              if (i < previewItems.length - 1) const SizedBox(height: 12),
             ],
+          if (onDetailTap != null) ...[
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              height: 48,
+              child: OutlinedButton.icon(
+                onPressed: onDetailTap,
+                icon: const Icon(
+                  Icons.history_edu_rounded,
+                  size: 20,
+                  color: AppColors.primary,
+                ),
+                label: Text(
+                  conditions.length > 3
+                      ? 'Xem tất cả (${conditions.length})'
+                      : 'Xem chi tiết bệnh sử',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.primary,
+                    height: 1.4,
+                  ),
+                ),
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: AppColors.surfaceLight,
+                  foregroundColor: AppColors.primary,
+                  side: const BorderSide(color: AppColors.primary, width: 1.5),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );
@@ -114,42 +117,55 @@ class _ConditionCleanRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.surfaceCream,
-        borderRadius: BorderRadius.circular(10),
+        color: AppColors.iceBackground,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.checkboxBorder, width: 1.5),
       ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SvgPicture.asset(
-            item.iconAsset,
-            width: 16,
-            height: 16,
-            colorFilter: const ColorFilter.mode(
-              AppColors.iceOlive,
-              BlendMode.srcIn,
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Text(
-              item.title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 13.5,
-                fontWeight: FontWeight.w600,
-                color: AppColors.iceTextNavy,
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: SvgPicture.asset(
+              item.iconAsset,
+              width: 18,
+              height: 18,
+              colorFilter: const ColorFilter.mode(
+                AppColors.primary,
+                BlendMode.srcIn,
               ),
             ),
           ),
-          const SizedBox(width: 8),
-          Text(
-            item.statusText,
-            style: const TextStyle(
-              fontSize: 11.5,
-              fontWeight: FontWeight.w600,
-              color: AppColors.iceTextMuted,
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  item.title,
+                  textAlign: TextAlign.left,
+                  style: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.iceTextNavy,
+                    height: 1.4,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  item.statusText,
+                  textAlign: TextAlign.left,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.iceTextSlate,
+                    height: 1.4,
+                  ),
+                ),
+              ],
             ),
           ),
         ],

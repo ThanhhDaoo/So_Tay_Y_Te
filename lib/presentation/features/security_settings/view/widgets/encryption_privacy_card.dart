@@ -4,7 +4,6 @@ import '../../../../../core/theme/app_colors.dart';
 import '../../../../common_widgets/layout/app_layout.dart';
 import '../../viewmodel/security_settings_state.dart';
 
-/// Cụm Mã Hóa & Quyền Riêng Tư thoáng gọn (bỏ Divider thừa và rút gọn mô tả kỹ thuật).
 class EncryptionPrivacyCard extends StatelessWidget {
   final SecuritySettingsState state;
   final VoidCallback onCopyUuid;
@@ -22,97 +21,115 @@ class EncryptionPrivacyCard extends StatelessWidget {
     return SectionContainer(
       title: 'Mã Hóa & Quyền Riêng Tư',
       iconAsset: 'assets/icons/ic_sec_encryption_cat.svg',
-      titleColor: AppColors.textPrimaryLight,
+      titleColor: AppColors.iceTextNavy,
       bottomSpacing: 0,
       child: CleanCard(
-        borderColor: AppColors.secCardBorder,
-        padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
+        borderColor: AppColors.checkboxBorder,
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // 1. Local Database & SQLCipher
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
-                  width: 38,
-                  height: 38,
+                  width: 44,
+                  height: 44,
                   decoration: BoxDecoration(
-                    color: AppColors.secItemBg,
-                    borderRadius: BorderRadius.circular(10),
+                    color: AppColors.iceAccentCream,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: AppColors.iceBorderCream,
+                      width: 1.5,
+                    ),
                   ),
                   alignment: Alignment.center,
                   child: SvgPicture.asset(
                     'assets/icons/ic_sec_database.svg',
-                    width: 18,
-                    height: 18,
+                    width: 20,
+                    height: 20,
                   ),
                 ),
                 const SizedBox(width: 12),
-                const Expanded(
+                Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      const Text(
                         'Cơ sở dữ liệu trên thiết bị',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.left,
                         style: TextStyle(
-                          fontSize: 14,
+                          fontSize: 17,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.textPrimaryLight,
+                          color: AppColors.iceTextNavy,
+                          height: 1.4,
                         ),
                       ),
-                      SizedBox(height: 2),
-                      Text(
+                      const SizedBox(height: 4),
+                      const Text(
                         'Lưu trữ ngoại tuyến khóa riêng nội bộ',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.left,
                         style: TextStyle(
-                          fontSize: 12,
-                          color: AppColors.secOliveMuted,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w400,
+                          color: AppColors.iceTextSlate,
+                          height: 1.4,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.secSqlCipherPillBg,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: AppColors.reportTeal,
+                            width: 1.5,
+                          ),
+                        ),
+                        child: const Text(
+                          'SQLCipher 256-bit',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.reportTeal,
+                            height: 1.35,
+                          ),
                         ),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 3,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.secSqlCipherPillBg,
-                    borderRadius: BorderRadius.circular(6),
-                  ),
-                  child: const Text(
-                    'SQLCipher 256-bit',
-                    style: TextStyle(
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.secOlive,
-                    ),
-                  ),
-                ),
               ],
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 16),
+            const Divider(height: 1, color: AppColors.divider),
+            const SizedBox(height: 16),
 
             // 2. Privacy screen in switcher
             Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Container(
-                  width: 38,
-                  height: 38,
+                  width: 44,
+                  height: 44,
                   decoration: BoxDecoration(
-                    color: AppColors.secItemBg,
-                    borderRadius: BorderRadius.circular(10),
+                    color: AppColors.iceAccentCream,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: AppColors.iceBorderCream,
+                      width: 1.5,
+                    ),
                   ),
                   alignment: Alignment.center,
                   child: SvgPicture.asset(
                     'assets/icons/ic_sec_blur_multitask.svg',
-                    width: 20,
-                    height: 18,
+                    width: 22,
+                    height: 20,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -122,81 +139,113 @@ class EncryptionPrivacyCard extends StatelessWidget {
                     children: [
                       Text(
                         'Ẩn xem trước trong Đa nhiệm',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.left,
                         style: TextStyle(
-                          fontSize: 14,
+                          fontSize: 17,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.textPrimaryLight,
+                          color: AppColors.iceTextNavy,
+                          height: 1.4,
                         ),
                       ),
-                      SizedBox(height: 2),
+                      SizedBox(height: 4),
                       Text(
                         'Làm mờ màn hình khi chuyển ứng dụng',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.left,
                         style: TextStyle(
-                          fontSize: 12,
-                          color: AppColors.secOliveMuted,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w400,
+                          color: AppColors.iceTextSlate,
+                          height: 1.4,
                         ),
                       ),
                     ],
                   ),
                 ),
-                Switch.adaptive(
+                const SizedBox(width: 8),
+                Switch(
                   value: state.isPrivacyScreenInMultitaskEnabled,
                   onChanged: onTogglePrivacyScreen,
-                  activeTrackColor: AppColors.secToggleActive,
+                  activeTrackColor: AppColors.primary,
                   activeThumbColor: Colors.white,
                 ),
               ],
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 16),
+            const Divider(height: 1, color: AppColors.divider),
+            const SizedBox(height: 16),
 
-            // 3. Guest UUID gọn 1 chạm sao chép
+            // 3. Guest UUID
             const Text(
               'Chế độ định danh vô danh (Guest UUID)',
+              textAlign: TextAlign.left,
               style: TextStyle(
-                fontSize: 12.5,
+                fontSize: 16,
                 fontWeight: FontWeight.w600,
-                color: AppColors.secOliveMuted,
+                color: AppColors.iceTextNavy,
+                height: 1.4,
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 8),
             Material(
-              color: AppColors.secItemBg,
-              borderRadius: BorderRadius.circular(10),
+              color: AppColors.surfaceLight,
+              borderRadius: BorderRadius.circular(12),
               child: InkWell(
                 onTap: onCopyUuid,
-                borderRadius: BorderRadius.circular(10),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 10,
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          state.guestUuid,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontFamily: 'Courier',
-                            fontSize: 12,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.secOlive,
+                borderRadius: BorderRadius.circular(12),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 52),
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: AppColors.checkboxBorder,
+                        width: 1.5,
+                      ),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            state.guestUuid,
+                            textAlign: TextAlign.left,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.iceTextNavy,
+                              fontFeatures: [FontFeature.tabularFigures()],
+                              height: 1.4,
+                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      SvgPicture.asset(
-                        'assets/icons/ic_sec_copy_uuid.svg',
-                        width: 15,
-                        height: 17,
-                      ),
-                    ],
+                        const SizedBox(width: 12),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            SvgPicture.asset(
+                              'assets/icons/ic_sec_copy_uuid.svg',
+                              width: 16,
+                              height: 18,
+                            ),
+                            const SizedBox(width: 6),
+                            const Text(
+                              'Sao chép',
+                              style: TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.primary,
+                                height: 1.4,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),

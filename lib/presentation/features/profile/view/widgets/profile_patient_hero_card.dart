@@ -1,14 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../../core/theme/app_colors.dart';
-import '../../../../../core/theme/app_typography.dart';
 import '../../../../../core/widgets/safe_avatar_image.dart';
 import '../../../../common_widgets/layout/app_layout.dart';
 import '../../viewmodel/profile_state.dart';
 
-/// Thẻ định danh bệnh nhân gọn thoáng theo bố cục ngang (Horizontal Identity Card):
-/// Giữ 3 điểm cốt lõi ở mặt ngoài (Vai trò, Họ tên + xác thực, Mã hồ sơ & Ngày sinh),
-/// ẩn chi tiết hành chính phụ (BHYT, Khu vực, ICE) vào dòng mở nhanh BottomSheet.
 class ProfilePatientHeroCard extends StatelessWidget {
   const ProfilePatientHeroCard({
     super.key,
@@ -36,313 +32,292 @@ class ProfilePatientHeroCard extends StatelessWidget {
         profile.contact.isNotEmpty && !profile.contact.contains('@');
 
     return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            AppColors.iceBackground,
-            AppColors.iceAccentCream,
-          ],
-        ),
-        borderRadius: BorderRadius.circular(AppLayoutTokens.cardRadius),
+        color: AppColors.surfaceLight,
+        borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: AppColors.iceAccentCream.withValues(alpha: 0.75),
+          color: AppColors.checkboxBorder,
+          width: 1.5,
         ),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0A000000),
-            blurRadius: 10,
-            offset: Offset(0, 3),
-          ),
-        ],
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(AppLayoutTokens.cardRadius),
-        child: Stack(
-          children: [
-            Positioned(
-              right: -12,
-              bottom: -14,
-              child: Opacity(
-                opacity: 0.07,
-                child: SvgPicture.asset(
-                  'assets/icons/ic_prof_shield_watermark.svg',
-                  width: 92,
-                  height: 92,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: AppColors.iceAccentCream,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(
+                color: AppColors.iceBorderCream,
+                width: 1.5,
+              ),
+            ),
+            child: Text(
+              isPrimary
+                  ? 'HỒ SƠ GỐC'
+                  : 'THÀNH VIÊN • ${profile.relationship.toUpperCase()}',
+              textAlign: TextAlign.left,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: AppColors.primary,
+                height: 1.4,
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 72,
+                height: 72,
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: AppColors.checkboxBorder,
+                    width: 1.5,
+                  ),
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(10.5),
+                  child: buildSafeAvatarImage(
+                    imageSource: profile.heroImageAsset,
+                    fallbackAsset:
+                        'assets/images/img_profile_hero_portrait.png',
+                    width: 72,
+                    height: 72,
+                    fit: BoxFit.cover,
+                    alignment: Alignment.topCenter,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            profile.fullName,
+                            textAlign: TextAlign.left,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.iceTextNavy,
+                              height: 1.4,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        SvgPicture.asset(
+                          'assets/icons/ic_prof_verified_user.svg',
+                          width: 20,
+                          height: 20,
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Mã hồ sơ: ${profile.recordCode}',
+                      textAlign: TextAlign.left,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.iceTextSlate,
+                        height: 1.45,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Ngày sinh: ${profile.dob}',
+                      textAlign: TextAlign.left,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w400,
+                        color: AppColors.iceTextSlate,
+                        height: 1.45,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          if (onEditTap != null) ...[
+            SizedBox(
+              width: double.infinity,
+              height: 52,
+              child: OutlinedButton.icon(
+                onPressed: onEditTap,
+                icon: const Icon(
+                  Icons.edit_outlined,
+                  size: 22,
+                  color: AppColors.primary,
+                ),
+                label: const Text(
+                  'Chỉnh sửa thông tin cá nhân',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.primary,
+                    height: 1.4,
+                  ),
+                ),
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: AppColors.surfaceLight,
+                  foregroundColor: AppColors.primary,
+                  side: const BorderSide(color: AppColors.primary, width: 1.5),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
               ),
             ),
-            Padding(
-              padding: const EdgeInsets.all(AppLayoutTokens.heroCardPadding),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Hàng trên: Badge vai trò + Nút Sửa / Xóa
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Flexible(
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 9,
-                            vertical: 3.5,
-                          ),
-                          decoration: BoxDecoration(
-                            color: isPrimary
-                                ? AppColors.iceOlive.withValues(alpha: 0.14)
-                                : const Color(0xFFE28743)
-                                    .withValues(alpha: 0.15),
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: Text(
-                            isPrimary
-                                ? 'HỒ SƠ GỐC'
-                                : 'THÀNH VIÊN • ${profile.relationship.toUpperCase()}',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w800,
-                              letterSpacing: 0.3,
-                              color: isPrimary
-                                  ? AppColors.iceOlive
-                                  : const Color(0xFFC05621),
-                            ),
-                          ),
-                        ),
-                      ),
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (onEditTap != null)
-                            InkWell(
-                              onTap: onEditTap,
-                              borderRadius: BorderRadius.circular(20),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 11,
-                                  vertical: 5,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: AppColors.surfaceLight,
-                                  borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(
-                                    color: AppColors.iceOlive
-                                        .withValues(alpha: 0.35),
-                                  ),
-                                ),
-                                child: const Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Icon(
-                                      Icons.edit_outlined,
-                                      size: 13.5,
-                                      color: AppColors.iceOlive,
-                                    ),
-                                    SizedBox(width: 4),
-                                    Text(
-                                      'Sửa',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w700,
-                                        color: AppColors.iceOlive,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          if (!isPrimary && onDeleteTap != null) ...[
-                            const SizedBox(width: 6),
-                            InkWell(
-                              onTap: onDeleteTap,
-                              borderRadius: BorderRadius.circular(20),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 9,
-                                  vertical: 5,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: Colors.red.withValues(alpha: 0.08),
-                                  borderRadius: BorderRadius.circular(20),
-                                  border: Border.all(
-                                    color: Colors.red.withValues(alpha: 0.3),
-                                  ),
-                                ),
-                                child: const Icon(
-                                  Icons.delete_outline,
-                                  size: 15,
-                                  color: Colors.red,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ],
+          ],
+          if (onPickAvatar != null) ...[
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              height: 48,
+              child: OutlinedButton.icon(
+                onPressed: onPickAvatar,
+                icon: const Icon(
+                  Icons.photo_camera_outlined,
+                  size: 20,
+                  color: AppColors.iceTextNavy,
+                ),
+                label: const Text(
+                  'Đổi ảnh đại diện',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.iceTextNavy,
+                    height: 1.4,
                   ),
-                  const SizedBox(height: 14),
-
-                  // Trọng tâm định danh ngang: Ảnh 72px + Họ tên & 2 chỉ dấu cốt lõi
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Stack(
-                        clipBehavior: Clip.none,
-                        children: [
-                          ClipRRect(
-                            borderRadius: BorderRadius.circular(18),
-                            child: SizedBox(
-                              width: 72,
-                              height: 72,
-                              child: buildSafeAvatarImage(
-                                imageSource: profile.heroImageAsset,
-                                fallbackAsset:
-                                    'assets/images/img_profile_hero_portrait.png',
-                                width: 72,
-                                height: 72,
-                                fit: BoxFit.cover,
-                                alignment: Alignment.topCenter,
-                              ),
-                            ),
-                          ),
-                          if (onPickAvatar != null)
-                            Positioned(
-                              bottom: -4,
-                              right: -4,
-                              child: Material(
-                                color: AppColors.iceOlive,
-                                shape: const CircleBorder(),
-                                elevation: 2,
-                                child: InkWell(
-                                  customBorder: const CircleBorder(),
-                                  onTap: onPickAvatar,
-                                  child: const Padding(
-                                    padding: EdgeInsets.all(6),
-                                    child: Icon(
-                                      Icons.camera_alt,
-                                      size: 14,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Row(
-                              children: [
-                                Flexible(
-                                  child: Text(
-                                    profile.fullName,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: AppTypography.heading2.copyWith(
-                                      fontSize: 20,
-                                      fontWeight: FontWeight.w700,
-                                      letterSpacing: -0.3,
-                                      color: AppColors.iceTextNavy,
-                                      height: 1.2,
-                                    ),
-                                  ),
-                                ),
-                                const SizedBox(width: 6),
-                                SvgPicture.asset(
-                                  'assets/icons/ic_prof_verified_user.svg',
-                                  width: 16,
-                                  height: 16,
-                                ),
-                              ],
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              'Mã hồ sơ: ${profile.recordCode}',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.iceTextSlate,
-                              ),
-                            ),
-                            const SizedBox(height: 3),
-                            Text(
-                              'Ngày sinh: ${profile.dob}',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                fontSize: 12,
-                                color: AppColors.iceTextBrownDark,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+                ),
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: AppColors.surfaceLight,
+                  foregroundColor: AppColors.iceTextNavy,
+                  side: const BorderSide(
+                    color: AppColors.checkboxBorder,
+                    width: 1.5,
                   ),
-                  const SizedBox(height: 14),
-
-                  // Thanh mở nhanh chi tiết hành chính phụ (Progressive Disclosure)
-                  Material(
-                    color: AppColors.surfaceLight.withValues(alpha: 0.65),
-                    borderRadius: BorderRadius.circular(10),
-                    child: InkWell(
-                      onTap: () => _showAdministrativeDetailsSheet(
-                        context,
-                        cleanRegion: cleanRegion,
-                        hasIceContact: hasIceContact,
-                      ),
-                      borderRadius: BorderRadius.circular(10),
-                      child: Padding(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 9,
-                        ),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                '${profile.bhytStatus} • $cleanRegion',
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.iceTextBrownDark,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            const Text(
-                              'Chi tiết',
-                              style: TextStyle(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.iceOlive,
-                              ),
-                            ),
-                            const SizedBox(width: 2),
-                            const Icon(
-                              Icons.chevron_right_rounded,
-                              size: 16,
-                              color: AppColors.iceOlive,
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                ],
+                ),
               ),
             ),
           ],
-        ),
+          if (!isPrimary && onDeleteTap != null) ...[
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              height: 48,
+              child: OutlinedButton.icon(
+                onPressed: onDeleteTap,
+                icon: const Icon(
+                  Icons.delete_outline_rounded,
+                  size: 20,
+                  color: AppColors.error,
+                ),
+                label: const Text(
+                  'Xóa hồ sơ thành viên này',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.error,
+                    height: 1.4,
+                  ),
+                ),
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: AppColors.surfaceLight,
+                  foregroundColor: AppColors.error,
+                  side: const BorderSide(color: AppColors.error, width: 1.5),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+            ),
+          ],
+          const SizedBox(height: 12),
+          Material(
+            color: AppColors.iceBackground,
+            borderRadius: BorderRadius.circular(12),
+            child: InkWell(
+              onTap: () => _showAdministrativeDetailsSheet(
+                context,
+                cleanRegion: cleanRegion,
+                hasIceContact: hasIceContact,
+              ),
+              borderRadius: BorderRadius.circular(12),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: AppColors.checkboxBorder,
+                      width: 1.5,
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          '${profile.bhytStatus} • $cleanRegion',
+                          textAlign: TextAlign.left,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.iceTextNavy,
+                            height: 1.4,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      const Text(
+                        'Chi tiết',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.primary,
+                          height: 1.4,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      const Icon(
+                        Icons.chevron_right_rounded,
+                        size: 22,
+                        color: AppColors.primary,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -355,92 +330,133 @@ class ProfilePatientHeroCard extends StatelessWidget {
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
     showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) => Container(
         padding: EdgeInsets.fromLTRB(
           AppLayoutTokens.screenPadding,
-          12,
+          16,
           AppLayoutTokens.screenPadding,
           bottomPadding + 24,
         ),
         decoration: const BoxDecoration(
-          color: AppColors.backgroundLight,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          color: AppColors.iceBackground,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+          border: Border(
+            top: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
+          ),
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: AppColors.iceCardBorder,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            SectionHeader(
-              title: 'Thông tin hành chính & BHYT',
-              subtitle: profile.fullName,
-              icon: Icons.badge_outlined,
-              trailing: IconButton(
-                onPressed: () => Navigator.pop(ctx),
-                icon: const Icon(
-                  Icons.close_rounded,
-                  color: AppColors.iceTextMuted,
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
-            CleanCard(
-              child: Column(
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  KeyValueRow(label: 'Mã hồ sơ', value: profile.recordCode),
-                  KeyValueRow(
-                    label: 'Vai trò hồ sơ',
-                    value: isPrimary ? 'Hồ sơ gốc' : profile.relationship,
+                  const Expanded(
+                    child: Text(
+                      'Thông tin hành chính & BHYT',
+                      textAlign: TextAlign.left,
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.iceTextNavy,
+                        height: 1.4,
+                      ),
+                    ),
                   ),
-                  KeyValueRow(label: 'Ngày sinh', value: profile.dob),
-                  KeyValueRow(label: 'Giới tính', value: profile.gender),
-                  KeyValueRow(label: 'Trạng thái BHYT', value: profile.bhytStatus),
-                  KeyValueRow(label: 'Khu vực sinh sống', value: cleanRegion),
-                  KeyValueRow(
-                    label: 'Liên hệ khẩn cấp (ICE)',
-                    value: hasIceContact ? profile.contact : 'Chưa cập nhật',
+                  const SizedBox(width: 12),
+                  OutlinedButton.icon(
+                    onPressed: () => Navigator.pop(ctx),
+                    icon: const Icon(Icons.close_rounded, size: 20),
+                    label: const Text(
+                      'Đóng',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor: AppColors.surfaceLight,
+                      foregroundColor: AppColors.iceTextNavy,
+                      minimumSize: const Size(92, 48),
+                      side: const BorderSide(
+                        color: AppColors.checkboxBorder,
+                        width: 1.5,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
                   ),
                 ],
               ),
-            ),
-            if (onEditTap != null) ...[
-              const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton.icon(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.iceOlive,
-                    foregroundColor: Colors.white,
-                    elevation: 0,
-                    padding: const EdgeInsets.symmetric(vertical: 13),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  onPressed: () {
-                    Navigator.pop(ctx);
-                    onEditTap!();
-                  },
-                  icon: const Icon(Icons.edit_outlined, size: 18),
-                  label: const Text(
-                    'Chỉnh sửa thông tin hồ sơ',
-                    style: TextStyle(fontWeight: FontWeight.w700),
-                  ),
+              const SizedBox(height: 4),
+              Text(
+                profile.fullName,
+                textAlign: TextAlign.left,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                  color: AppColors.iceTextSlate,
+                  height: 1.4,
                 ),
               ),
+              const SizedBox(height: 16),
+              CleanCard(
+                child: Column(
+                  children: [
+                    KeyValueRow(label: 'Mã hồ sơ', value: profile.recordCode),
+                    KeyValueRow(
+                      label: 'Vai trò hồ sơ',
+                      value: isPrimary ? 'Hồ sơ gốc' : profile.relationship,
+                    ),
+                    KeyValueRow(label: 'Ngày sinh', value: profile.dob),
+                    KeyValueRow(label: 'Giới tính', value: profile.gender),
+                    KeyValueRow(
+                      label: 'Trạng thái BHYT',
+                      value: profile.bhytStatus,
+                    ),
+                    KeyValueRow(label: 'Khu vực sinh sống', value: cleanRegion),
+                    KeyValueRow(
+                      label: 'Liên hệ khẩn cấp (ICE)',
+                      value: hasIceContact ? profile.contact : 'Chưa cập nhật',
+                    ),
+                  ],
+                ),
+              ),
+              if (onEditTap != null) ...[
+                const SizedBox(height: 16),
+                SizedBox(
+                  width: double.infinity,
+                  height: 52,
+                  child: ElevatedButton.icon(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.primary,
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    onPressed: () {
+                      Navigator.pop(ctx);
+                      onEditTap!();
+                    },
+                    icon: const Icon(Icons.edit_outlined, size: 22),
+                    label: const Text(
+                      'Chỉnh sửa thông tin hồ sơ',
+                      style: TextStyle(
+                        fontSize: 17,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../../../../core/theme/app_colors.dart';
-import '../../../../../core/theme/app_typography.dart';
 
 class AuthDivider extends StatelessWidget {
   final String text;
@@ -11,7 +10,7 @@ class AuthDivider extends StatelessWidget {
     super.key,
     required this.text,
     this.uppercase = false,
-    this.textColor = AppColors.textSecondaryLight,
+    this.textColor = AppColors.iceTextSlate,
   });
 
   @override
@@ -20,26 +19,32 @@ class AuthDivider extends StatelessWidget {
       children: [
         const Expanded(
           child: Divider(
-            color: AppColors.divider,
-            thickness: 1,
-            height: 1,
+            color: AppColors.checkboxBorder,
+            thickness: 1.5,
+            height: 1.5,
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          child: Text(
-            uppercase ? text.toUpperCase() : text,
-            style: AppTypography.badge.copyWith(
-              color: textColor,
-              letterSpacing: uppercase ? 0.55 : 0.275,
+        Flexible(
+          flex: 4,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            child: Text(
+              uppercase ? text.toUpperCase() : text,
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+                color: textColor,
+                height: 1.4,
+              ),
             ),
           ),
         ),
         const Expanded(
           child: Divider(
-            color: AppColors.divider,
-            thickness: 1,
-            height: 1,
+            color: AppColors.checkboxBorder,
+            thickness: 1.5,
+            height: 1.5,
           ),
         ),
       ],

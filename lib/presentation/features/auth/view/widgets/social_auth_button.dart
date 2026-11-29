@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import '../../../../../core/theme/app_typography.dart';
+import '../../../../../core/theme/app_colors.dart';
 
 class SocialAuthButton extends StatelessWidget {
   final String text;
@@ -20,54 +20,60 @@ class SocialAuthButton extends StatelessWidget {
     required this.iconAsset,
     this.iconWidth = 20,
     this.iconHeight = 20,
-    required this.backgroundColor,
-    required this.textColor,
-    this.height = 48,
-    this.fontSize = 14,
-    this.letterSpacing = 0.14,
+    this.backgroundColor = AppColors.surfaceLight,
+    this.textColor = AppColors.iceTextNavy,
+    this.height = 52,
+    this.fontSize = 16,
+    this.letterSpacing = 0,
     required this.onPressed,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      height: height,
-      decoration: BoxDecoration(
-        color: backgroundColor,
-        borderRadius: BorderRadius.circular(8),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0D000000),
-            blurRadius: 2,
-            offset: Offset(0, 1),
+    final effectiveHeight = height < 52 ? 52.0 : height;
+    final effectiveFontSize = fontSize < 16 ? 16.0 : fontSize;
+
+    return SizedBox(
+      width: double.infinity,
+      height: effectiveHeight,
+      child: OutlinedButton(
+        onPressed: onPressed,
+        style: OutlinedButton.styleFrom(
+          backgroundColor: AppColors.surfaceLight,
+          foregroundColor: AppColors.iceTextNavy,
+          side: const BorderSide(
+            color: AppColors.checkboxBorder,
+            width: 1.5,
           ),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        borderRadius: BorderRadius.circular(8),
-        child: InkWell(
-          onTap: onPressed,
-          borderRadius: BorderRadius.circular(8),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              SvgPicture.asset(
-                iconAsset,
-                width: iconWidth,
-                height: iconHeight,
-              ),
-              const SizedBox(width: 8),
-              Text(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            SvgPicture.asset(
+              iconAsset,
+              width: iconWidth,
+              height: iconHeight,
+            ),
+            const SizedBox(width: 10),
+            Flexible(
+              child: Text(
                 text,
-                style: AppTypography.labelSemiBold.copyWith(
-                  color: textColor,
-                  fontSize: fontSize,
-                  letterSpacing: letterSpacing,
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: AppColors.iceTextNavy,
+                  fontSize: effectiveFontSize,
+                  fontWeight: FontWeight.w600,
+                  height: 1.4,
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

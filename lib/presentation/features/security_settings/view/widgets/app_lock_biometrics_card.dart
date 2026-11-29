@@ -4,8 +4,6 @@ import '../../../../../core/theme/app_colors.dart';
 import '../../../../common_widgets/layout/app_layout.dart';
 import '../../viewmodel/security_settings_state.dart';
 
-/// Cụm Khóa Ứng Dụng & Sinh Trắc Học thoáng đãng:
-/// Bỏ các đường Divider rườm rà, dùng khoảng thở 16px và thanh chọn thời gian khóa gọn gàng.
 class AppLockBiometricsCard extends StatelessWidget {
   final SecuritySettingsState state;
   final ValueChanged<bool> onToggleBiometrics;
@@ -27,57 +25,62 @@ class AppLockBiometricsCard extends StatelessWidget {
     return SectionContainer(
       title: 'Khóa Ứng Dụng & Sinh Trắc Học',
       iconAsset: 'assets/icons/ic_sec_app_lock_cat.svg',
-      titleColor: AppColors.textPrimaryLight,
+      titleColor: AppColors.iceTextNavy,
       bottomSpacing: 0,
       trailing: onLockNow != null
-          ? InkWell(
-              onTap: onLockNow,
-              borderRadius: BorderRadius.circular(8),
-              child: const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.lock_outline_rounded,
-                      size: 14,
-                      color: AppColors.secOlive,
-                    ),
-                    SizedBox(width: 4),
-                    Text(
-                      'Khóa ngay',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.secOlive,
-                      ),
-                    ),
-                  ],
+          ? OutlinedButton.icon(
+              onPressed: onLockNow,
+              icon: const Icon(
+                Icons.lock_outline_rounded,
+                size: 18,
+                color: AppColors.primary,
+              ),
+              label: const Text(
+                'Khóa ngay',
+                style: TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.primary,
+                ),
+              ),
+              style: OutlinedButton.styleFrom(
+                backgroundColor: AppColors.surfaceLight,
+                foregroundColor: AppColors.primary,
+                minimumSize: const Size(116, 48),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                side: const BorderSide(color: AppColors.primary, width: 1.5),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
                 ),
               ),
             )
           : null,
       child: CleanCard(
-        borderColor: AppColors.secCardBorder,
-        padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
+        borderColor: AppColors.checkboxBorder,
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // 1. Toggle Face ID / Vân tay
             Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Container(
-                  width: 38,
-                  height: 38,
+                  width: 44,
+                  height: 44,
                   decoration: BoxDecoration(
-                    color: AppColors.secItemBg,
-                    borderRadius: BorderRadius.circular(10),
+                    color: AppColors.iceAccentCream,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: AppColors.iceBorderCream,
+                      width: 1.5,
+                    ),
                   ),
                   alignment: Alignment.center,
                   child: SvgPicture.asset(
                     'assets/icons/ic_sec_face_id.svg',
-                    width: 19,
-                    height: 19,
+                    width: 22,
+                    height: 22,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -87,152 +90,160 @@ class AppLockBiometricsCard extends StatelessWidget {
                     children: [
                       Text(
                         'Khóa bằng Face ID / Vân tay',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.left,
                         style: TextStyle(
-                          fontSize: 14,
+                          fontSize: 17,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.textPrimaryLight,
+                          color: AppColors.iceTextNavy,
+                          height: 1.4,
                         ),
                       ),
-                      SizedBox(height: 2),
+                      SizedBox(height: 4),
                       Text(
-                        'Xác thực nhanh khi mở ứng dụng',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        'Mở khóa nhanh khi mở ứng dụng',
+                        textAlign: TextAlign.left,
                         style: TextStyle(
-                          fontSize: 12,
-                          color: AppColors.secOliveMuted,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w400,
+                          color: AppColors.iceTextSlate,
+                          height: 1.4,
                         ),
                       ),
                     ],
                   ),
                 ),
-                Switch.adaptive(
+                const SizedBox(width: 8),
+                Switch(
                   value: state.isBiometricLockEnabled,
                   onChanged: onToggleBiometrics,
-                  activeTrackColor: AppColors.secToggleActive,
+                  activeTrackColor: AppColors.primary,
                   activeThumbColor: Colors.white,
                 ),
               ],
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 16),
+            const Divider(height: 1, color: AppColors.divider),
+            const SizedBox(height: 16),
 
-            // 2. PIN Code Row
-            InkWell(
-              onTap: onChangePin,
-              borderRadius: BorderRadius.circular(10),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 2),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 38,
-                      height: 38,
-                      decoration: BoxDecoration(
-                        color: AppColors.secItemBg,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      alignment: Alignment.center,
-                      child: SvgPicture.asset(
-                        'assets/icons/ic_sec_pin_code.svg',
-                        width: 19,
-                        height: 15,
-                      ),
+            // 2. PIN Code Section + Outlined Button
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: AppColors.iceAccentCream,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: AppColors.iceBorderCream,
+                      width: 1.5,
                     ),
-                    const SizedBox(width: 12),
-                    const Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Mã PIN bảo mật 6 chữ số',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.textPrimaryLight,
-                            ),
-                          ),
-                          SizedBox(height: 2),
-                          Text(
-                            'Dự phòng khi không dùng sinh trắc học',
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: AppColors.secOliveMuted,
-                            ),
-                          ),
-                        ],
+                  ),
+                  alignment: Alignment.center,
+                  child: SvgPicture.asset(
+                    'assets/icons/ic_sec_pin_code.svg',
+                    width: 20,
+                    height: 16,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Mã PIN bảo mật 6 chữ số',
+                        textAlign: TextAlign.left,
+                        style: TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.iceTextNavy,
+                          height: 1.4,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      state.maskedPin,
-                      style: const TextStyle(
-                        fontFamily: 'Courier',
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                        letterSpacing: 1.5,
-                        color: AppColors.secOliveMuted,
+                      const SizedBox(height: 4),
+                      Text(
+                        'Trạng thái: ${state.maskedPin} • Dự phòng khi không dùng sinh trắc học',
+                        textAlign: TextAlign.left,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w400,
+                          color: AppColors.iceTextSlate,
+                          height: 1.4,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 6),
-                    SvgPicture.asset(
-                      'assets/icons/ic_sec_chevron_right.svg',
-                      width: 8,
-                      height: 12,
-                    ),
-                  ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              height: 52,
+              child: OutlinedButton.icon(
+                onPressed: onChangePin,
+                icon: const Icon(
+                  Icons.pin_outlined,
+                  size: 22,
+                  color: AppColors.primary,
+                ),
+                label: Text(
+                  state.hasPinCode
+                      ? 'Đổi mã PIN 6 chữ số'
+                      : 'Thiết lập mã PIN 6 chữ số',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.primary,
+                    height: 1.4,
+                  ),
+                ),
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: AppColors.surfaceLight,
+                  foregroundColor: AppColors.primary,
+                  side: const BorderSide(color: AppColors.primary, width: 1.5),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
                 ),
               ),
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 16),
+            const Divider(height: 1, color: AppColors.divider),
+            const SizedBox(height: 16),
 
-            // 3. Auto-lock timer gọn ngang
+            // 3. Auto-lock timer stacked cleanly for 360px
+            const Text(
+              'Tự động khóa ứng dụng',
+              textAlign: TextAlign.left,
+              style: TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w600,
+                color: AppColors.iceTextNavy,
+                height: 1.4,
+              ),
+            ),
+            const SizedBox(height: 12),
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                const Flexible(
-                  child: Text(
-                    'Tự động khóa ứng dụng',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.textPrimaryLight,
-                    ),
+                Expanded(
+                  child: _buildTimeoutSegment(
+                    label: 'TỨC THÌ',
+                    isSelected:
+                        state.autoLockTimeout == AutoLockTimeout.immediate,
+                    onTap: () => onSelectTimeout(AutoLockTimeout.immediate),
                   ),
                 ),
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.all(3),
-                  decoration: BoxDecoration(
-                    color: AppColors.secItemBg,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      _buildTimeoutSegment(
-                        label: 'TỨC THÌ',
-                        isSelected: state.autoLockTimeout ==
-                            AutoLockTimeout.immediate,
-                        onTap: () =>
-                            onSelectTimeout(AutoLockTimeout.immediate),
-                      ),
-                      const SizedBox(width: 4),
-                      _buildTimeoutSegment(
-                        label: 'SAU 1 PHÚT',
-                        isSelected: state.autoLockTimeout ==
-                            AutoLockTimeout.oneMinute,
-                        onTap: () =>
-                            onSelectTimeout(AutoLockTimeout.oneMinute),
-                      ),
-                    ],
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _buildTimeoutSegment(
+                    label: 'SAU 1 PHÚT',
+                    isSelected:
+                        state.autoLockTimeout == AutoLockTimeout.oneMinute,
+                    onTap: () => onSelectTimeout(AutoLockTimeout.oneMinute),
                   ),
                 ),
               ],
@@ -248,27 +259,32 @@ class AppLockBiometricsCard extends StatelessWidget {
     required bool isSelected,
     required VoidCallback onTap,
   }) {
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 160),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(
-          color: isSelected ? AppColors.surfaceLight : Colors.transparent,
-          borderRadius: BorderRadius.circular(8),
-          border: isSelected
-              ? Border.all(
-                  color: AppColors.secOlive.withValues(alpha: 0.25),
-                )
-              : null,
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 10.5,
-            fontWeight: FontWeight.w700,
-            color: isSelected ? AppColors.secOlive : AppColors.secOliveMuted,
+    return Material(
+      color: isSelected ? AppColors.iceAccentCream : AppColors.surfaceLight,
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 48),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: isSelected ? AppColors.primary : AppColors.checkboxBorder,
+              width: 1.5,
+            ),
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              color: isSelected ? AppColors.primary : AppColors.iceTextNavy,
+              height: 1.4,
+            ),
           ),
         ),
       ),

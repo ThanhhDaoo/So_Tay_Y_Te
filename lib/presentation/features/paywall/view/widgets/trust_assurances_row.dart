@@ -1,64 +1,83 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import '../../../../../core/theme/app_typography.dart';
+import '../../../../../core/theme/app_colors.dart';
 
 class TrustAssurancesRow extends StatelessWidget {
   const TrustAssurancesRow({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Wrap(
-      alignment: WrapAlignment.center,
-      spacing: 24,
-      runSpacing: 8,
-      children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SvgPicture.asset(
-              'assets/icons/ic_vault_doctor_seal.svg',
-              width: 16,
-              height: 16,
-              colorFilter: const ColorFilter.mode(
-                Color(0xFF1E56A0),
-                BlendMode.srcIn,
-              ),
-            ),
-            const SizedBox(width: 6),
-            Text(
-              'Bảo chứng bác sĩ',
-              style: AppTypography.caption.copyWith(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: const Color(0xFF475467),
-              ),
-            ),
-          ],
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceLight,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: AppColors.checkboxBorder,
+          width: 1.5,
         ),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            SvgPicture.asset(
-              'assets/icons/ic_vault_realtime_backup.svg',
-              width: 13,
-              height: 13,
-              colorFilter: const ColorFilter.mode(
-                Color(0xFF1E56A0),
-                BlendMode.srcIn,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              SvgPicture.asset(
+                'assets/icons/ic_vault_doctor_seal.svg',
+                width: 20,
+                height: 20,
+                colorFilter: const ColorFilter.mode(
+                  AppColors.primary,
+                  BlendMode.srcIn,
+                ),
               ),
-            ),
-            const SizedBox(width: 6),
-            Text(
-              'Sao lưu theo thời gian thực',
-              style: AppTypography.caption.copyWith(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: const Color(0xFF475467),
+              const SizedBox(width: 12),
+              const Expanded(
+                child: Text(
+                  'Bảo chứng bác sĩ & chuẩn y khoa lâm sàng',
+                  textAlign: TextAlign.left,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.iceTextNavy,
+                    height: 1.45,
+                  ),
+                ),
               ),
-            ),
-          ],
-        ),
-      ],
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              SvgPicture.asset(
+                'assets/icons/ic_vault_realtime_backup.svg',
+                width: 18,
+                height: 18,
+                colorFilter: const ColorFilter.mode(
+                  AppColors.primary,
+                  BlendMode.srcIn,
+                ),
+              ),
+              const SizedBox(width: 12),
+              const Expanded(
+                child: Text(
+                  'Sao lưu tự động theo thời gian thực',
+                  textAlign: TextAlign.left,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.iceTextNavy,
+                    height: 1.45,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
   }
 }

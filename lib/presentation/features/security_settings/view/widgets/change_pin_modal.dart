@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../common_widgets/layout/app_layout_tokens.dart';
 
 enum _PinModalStep { verifyOld, enterNew, confirmNew }
 
@@ -116,110 +117,230 @@ class _ChangePinModalState extends State<ChangePinModal> {
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
 
     String title = 'Thiết Lập Mã PIN 6 Chữ Số';
-    String subtitle = 'Mã PIN bảo mật giúp mở khóa Sổ Tay Y Tế khi không dùng Face ID';
+    String subtitle =
+        'Mã PIN bảo mật giúp mở khóa Sổ Tay Y Tế khi không dùng Face ID.';
     if (_step == _PinModalStep.verifyOld) {
       title = 'Xác Minh Mã PIN Hiện Tại';
-      subtitle = 'Nhập mã PIN 6 chữ số đang sử dụng trước khi tạo mã PIN mới';
+      subtitle = 'Nhập mã PIN 6 chữ số đang sử dụng trước khi tạo mã PIN mới.';
     } else if (_step == _PinModalStep.confirmNew) {
       title = 'Xác Nhận Mã PIN Mới';
-      subtitle = 'Nhập lại mã PIN 6 số vừa tạo để xác nhận';
+      subtitle = 'Nhập lại mã PIN 6 số vừa tạo để xác nhận.';
     }
 
     return Container(
       decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        color: AppColors.iceBackground,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        border: Border(
+          top: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
+        ),
       ),
-      padding: EdgeInsets.fromLTRB(24, 12, 24, 24 + bottomPadding),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 40,
-            height: 4,
-            decoration: BoxDecoration(color: Colors.grey[300], borderRadius: BorderRadius.circular(2)),
-          ),
-          const SizedBox(height: 20),
-          const Icon(Icons.shield_outlined, size: 36, color: AppColors.secOlive),
-          const SizedBox(height: 12),
-          Text(
-            title,
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.iceTextNavy),
-          ),
-          const SizedBox(height: 6),
-          Text(
-            subtitle,
-            textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 12, color: AppColors.iceTextSlate),
-          ),
-          const SizedBox(height: 20),
-
-          // 6 PIN dots
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: List.generate(6, (index) {
-              final isFilled = index < _pin.length;
-              return Container(
-                margin: const EdgeInsets.symmetric(horizontal: 8),
-                width: 14,
-                height: 14,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: isFilled ? AppColors.secOlive : Colors.transparent,
-                  border: Border.all(color: AppColors.secOlive, width: 2),
-                ),
-              );
-            }),
-          ),
-          if (_errorText != null) ...[
-            const SizedBox(height: 12),
-            Text(
-              _errorText!,
-              textAlign: TextAlign.center,
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Colors.redAccent),
-            ),
-          ],
-          const SizedBox(height: 24),
-
-          // Keypad
-          for (var row in [
-            ['1', '2', '3'],
-            ['4', '5', '6'],
-            ['7', '8', '9'],
-            ['', '0', 'delete'],
-          ]) ...[
+      padding: EdgeInsets.fromLTRB(
+        AppLayoutTokens.screenPadding,
+        16,
+        AppLayoutTokens.screenPadding,
+        24 + bottomPadding,
+      ),
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-              children: row.map((key) {
-                if (key.isEmpty) return const SizedBox(width: 64, height: 56);
-                if (key == 'delete') {
-                  return SizedBox(
-                    width: 64,
-                    height: 56,
-                    child: IconButton(
-                      icon: const Icon(Icons.backspace_outlined, color: AppColors.iceTextNavy),
-                      onPressed: _onDelete,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Text(
+                    title,
+                    textAlign: TextAlign.left,
+                    style: const TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.iceTextNavy,
+                      height: 1.4,
                     ),
-                  );
-                }
-                return InkWell(
-                  onTap: () => _onKeyPress(key),
-                  borderRadius: BorderRadius.circular(32),
-                  child: Container(
-                    width: 64,
-                    height: 56,
-                    alignment: Alignment.center,
-                    child: Text(
-                      key,
-                      style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600, color: AppColors.iceTextNavy),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                OutlinedButton.icon(
+                  onPressed: () => Navigator.pop(context),
+                  icon: const Icon(Icons.close_rounded, size: 20),
+                  label: const Text(
+                    'Đóng',
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: AppColors.surfaceLight,
+                    foregroundColor: AppColors.iceTextNavy,
+                    minimumSize: const Size(92, 48),
+                    side: const BorderSide(
+                      color: AppColors.checkboxBorder,
+                      width: 1.5,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              subtitle,
+              textAlign: TextAlign.left,
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w400,
+                color: AppColors.iceTextSlate,
+                height: 1.45,
+              ),
+            ),
+            const SizedBox(height: 24),
+
+            // 6 PIN dots
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: List.generate(6, (index) {
+                final isFilled = index < _pin.length;
+                return Container(
+                  margin: const EdgeInsets.symmetric(horizontal: 8),
+                  width: 18,
+                  height: 18,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: isFilled ? AppColors.primary : AppColors.surfaceLight,
+                    border: Border.all(
+                      color: isFilled
+                          ? AppColors.primary
+                          : AppColors.checkboxBorder,
+                      width: 1.5,
                     ),
                   ),
                 );
-              }).toList(),
+              }),
             ),
-            const SizedBox(height: 8),
+            if (_errorText != null) ...[
+              const SizedBox(height: 16),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: AppColors.iceDangerBg,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppColors.error, width: 1.5),
+                ),
+                child: Text(
+                  _errorText!,
+                  textAlign: TextAlign.left,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.error,
+                    height: 1.4,
+                  ),
+                ),
+              ),
+            ],
+            const SizedBox(height: 24),
+
+            // Keypad (centered inside buttons)
+            for (final row in [
+              ['1', '2', '3'],
+              ['4', '5', '6'],
+              ['7', '8', '9'],
+              ['', '0', 'delete'],
+            ]) ...[
+              Row(
+                children: [
+                  for (int i = 0; i < row.length; i++) ...[
+                    if (i > 0) const SizedBox(width: 12),
+                    Expanded(
+                      child: _buildModalKey(row[i]),
+                    ),
+                  ],
+                ],
+              ),
+              const SizedBox(height: 12),
+            ],
           ],
-        ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildModalKey(String key) {
+    if (key.isEmpty) {
+      return const SizedBox(height: 60);
+    }
+    if (key == 'delete') {
+      return Material(
+        color: AppColors.surfaceLight,
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          onTap: _onDelete,
+          borderRadius: BorderRadius.circular(12),
+          child: Container(
+            height: 60,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: AppColors.checkboxBorder,
+                width: 1.5,
+              ),
+            ),
+            alignment: Alignment.center,
+            child: const Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  Icons.backspace_outlined,
+                  size: 22,
+                  color: AppColors.iceTextNavy,
+                ),
+                SizedBox(height: 2),
+                Text(
+                  'Xóa',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.iceTextNavy,
+                    height: 1.2,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+    return Material(
+      color: AppColors.surfaceLight,
+      borderRadius: BorderRadius.circular(12),
+      child: InkWell(
+        onTap: () => _onKeyPress(key),
+        borderRadius: BorderRadius.circular(12),
+        child: Container(
+          height: 60,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: AppColors.checkboxBorder,
+              width: 1.5,
+            ),
+          ),
+          child: Text(
+            key,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 28,
+              fontWeight: FontWeight.w700,
+              color: AppColors.iceTextNavy,
+              fontFeatures: [FontFeature.tabularFigures()],
+            ),
+          ),
+        ),
       ),
     );
   }

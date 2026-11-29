@@ -24,46 +24,57 @@ class CloudSyncCard extends StatelessWidget {
       title: 'Đồng Bộ Đám Mây Supabase',
       icon: Icons.cloud_sync_rounded,
       iconColor: AppColors.primary,
-      titleColor: AppColors.textPrimaryLight,
+      titleColor: AppColors.iceTextNavy,
       bottomSpacing: 0,
       trailing: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         decoration: BoxDecoration(
-          color: isConfigured
-              ? const Color(0xFFE8F5E9)
-              : const Color(0xFFFFF3E0),
-          borderRadius: BorderRadius.circular(999),
+          color: isConfigured ? AppColors.reportTealSoft : AppColors.iceAllergyBg,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: isConfigured
+                ? AppColors.reportTeal
+                : AppColors.iceAllergyBorder,
+            width: 1.5,
+          ),
         ),
         child: Text(
           isConfigured ? 'RLS SECURE' : 'OFFLINE-FIRST',
           style: TextStyle(
-            fontSize: 10,
-            fontWeight: FontWeight.w700,
+            fontSize: 14,
+            fontWeight: FontWeight.w600,
             color: isConfigured
-                ? const Color(0xFF2E7D32)
-                : const Color(0xFFE65100),
+                ? AppColors.reportTeal
+                : AppColors.iceCriticalBadge,
+            height: 1.35,
           ),
         ),
       ),
       child: CleanCard(
-        borderColor: AppColors.secCardBorder,
-        padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
+        borderColor: AppColors.checkboxBorder,
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
-                  width: 38,
-                  height: 38,
+                  width: 44,
+                  height: 44,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE0F2F1),
-                    borderRadius: BorderRadius.circular(10),
+                    color: AppColors.reportTealSoft,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: AppColors.reportTeal,
+                      width: 1.5,
+                    ),
                   ),
+                  alignment: Alignment.center,
                   child: const Icon(
                     Icons.storage_rounded,
-                    size: 19,
-                    color: Color(0xFF0E9F6E),
+                    size: 22,
+                    color: AppColors.reportTeal,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -73,22 +84,23 @@ class CloudSyncCard extends StatelessWidget {
                     children: [
                       const Text(
                         'Cơ Sở Dữ Liệu Đám Mây PostgreSQL',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.left,
                         style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.textPrimaryLight,
+                          fontSize: 17,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.iceTextNavy,
+                          height: 1.4,
                         ),
                       ),
-                      const SizedBox(height: 2),
+                      const SizedBox(height: 4),
                       Text(
                         'Lần đồng bộ gần nhất: ${state.cloudSyncTimeLabel}',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.left,
                         style: const TextStyle(
-                          fontSize: 12,
-                          color: Color(0xFF667085),
+                          fontSize: 15,
+                          fontWeight: FontWeight.w400,
+                          color: AppColors.iceTextSlate,
+                          height: 1.4,
                         ),
                       ),
                     ],
@@ -98,7 +110,7 @@ class CloudSyncCard extends StatelessWidget {
             ),
             const SizedBox(height: 16),
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 const Expanded(
                   child: Column(
@@ -106,58 +118,67 @@ class CloudSyncCard extends StatelessWidget {
                     children: [
                       Text(
                         'Tự Động Đồng Bộ 2 Chiều',
+                        textAlign: TextAlign.left,
                         style: TextStyle(
-                          fontSize: 13.5,
+                          fontSize: 17,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.textPrimaryLight,
+                          color: AppColors.iceTextNavy,
+                          height: 1.4,
                         ),
                       ),
-                      SizedBox(height: 2),
+                      SizedBox(height: 4),
                       Text(
                         'Tự cập nhật khi có kết nối mạng',
+                        textAlign: TextAlign.left,
                         style: TextStyle(
-                          fontSize: 12,
-                          color: Color(0xFF667085),
+                          fontSize: 15,
+                          fontWeight: FontWeight.w400,
+                          color: AppColors.iceTextSlate,
+                          height: 1.4,
                         ),
                       ),
                     ],
                   ),
                 ),
-                Switch.adaptive(
+                const SizedBox(width: 8),
+                Switch(
                   value: state.isAutoCloudSyncEnabled,
                   onChanged: onToggleAutoSync,
                   activeTrackColor: AppColors.primary,
+                  activeThumbColor: Colors.white,
                 ),
               ],
             ),
-            const SizedBox(height: 14),
+            const SizedBox(height: 16),
             SizedBox(
               width: double.infinity,
+              height: 52,
               child: ElevatedButton.icon(
                 onPressed: state.isSyncingCloud ? null : onSyncNow,
                 icon: state.isSyncingCloud
                     ? const SizedBox(
-                        width: 16,
-                        height: 16,
+                        width: 20,
+                        height: 20,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
                           color: Colors.white,
                         ),
                       )
-                    : const Icon(Icons.sync_rounded, size: 18),
+                    : const Icon(Icons.sync_rounded, size: 22),
                 label: Text(
                   state.isSyncingCloud
                       ? 'Đang Đồng Bộ Đám Mây...'
                       : 'Đồng Bộ Ngay (2 Chiều)',
+                  textAlign: TextAlign.center,
                   style: const TextStyle(
-                    fontWeight: FontWeight.w700,
-                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
+                    fontSize: 17,
+                    height: 1.4,
                   ),
                 ),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 12),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),

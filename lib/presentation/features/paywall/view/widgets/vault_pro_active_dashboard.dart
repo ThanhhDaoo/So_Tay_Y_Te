@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../../core/services/user_session_manager.dart';
 import '../../../../../core/theme/app_colors.dart';
-import '../../../../../core/theme/app_typography.dart';
 import '../../../../common_widgets/layout/app_layout.dart';
 import '../../../../routes/app_routes.dart';
 import '../../viewmodel/paywall_state.dart';
@@ -34,7 +33,9 @@ class VaultProActiveDashboard extends StatelessWidget {
         : 'Chủ Sổ Tay Y Tế';
     final expiryText = plan == PlanType.lifetime
         ? 'Vĩnh viễn (Trọn đời)'
-        : _formatDate(state.expiresAt ?? DateTime.now().add(const Duration(days: 365)));
+        : _formatDate(
+            state.expiresAt ?? DateTime.now().add(const Duration(days: 365)),
+          );
     final activatedText = _formatDate(state.activatedAt ?? DateTime.now());
     final txCode = state.transactionCode ?? 'VP-ACTIVE-PRO';
     final method = state.paymentMethod ?? 'Apple Pay (Sandbox)';
@@ -42,163 +43,123 @@ class VaultProActiveDashboard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Luxury VIP Membership Card
+        // Clean Membership Status Card (No gradient / shadow)
         Container(
           padding: const EdgeInsets.all(20),
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                Color(0xFF163E75),
-                Color(0xFF1E56A0),
-                Color(0xFF1E56A0),
-              ],
-            ),
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0xFFD8B278), width: 1.2),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x1F1E56A0),
-                blurRadius: 20,
-                offset: Offset(0, 10),
-              ),
-            ],
+            color: AppColors.surfaceLight,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(color: AppColors.primary, width: 1.5),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Flexible(
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0x33FFFFFF),
-                        borderRadius: BorderRadius.circular(999),
-                        border: Border.all(color: const Color(0xFFFFFFFF)),
-                      ),
-                      child: const Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.verified_rounded,
-                            size: 14,
-                            color: Color(0xFFFFFFFF),
-                          ),
-                          SizedBox(width: 5),
-                          Flexible(
-                            child: Text(
-                              'VAULT PRO • ĐANG HOẠT ĐỘNG',
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                color: Color(0xFFFFFFFF),
-                                fontSize: 10,
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 0.5,
-                              ),
-                            ),
-                          ),
-                        ],
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.iceAccentCream,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: AppColors.iceBorderCream,
+                    width: 1.5,
+                  ),
+                ),
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.verified_rounded,
+                      size: 18,
+                      color: AppColors.primary,
+                    ),
+                    SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        'VAULT PRO • ĐANG HOẠT ĐỘNG',
+                        textAlign: TextAlign.left,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: AppColors.primary,
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          height: 1.35,
+                        ),
                       ),
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  const Icon(
-                    Icons.workspace_premium_rounded,
-                    color: Color(0xFFFFD580),
-                    size: 28,
-                  ),
-                ],
+                  ],
+                ),
               ),
               const SizedBox(height: 16),
               Text(
                 plan.title,
-                style: AppTypography.heading1.copyWith(
-                  color: Colors.white,
-                  fontSize: 22,
-                  fontWeight: FontWeight.w800,
+                textAlign: TextAlign.left,
+                style: const TextStyle(
+                  color: AppColors.iceTextNavy,
+                  fontSize: 24,
+                  fontWeight: FontWeight.w600,
+                  height: 1.4,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                'Chủ thẻ: $displayHolder',
+                textAlign: TextAlign.left,
+                style: const TextStyle(
+                  color: AppColors.iceTextSlate,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w500,
+                  height: 1.45,
                 ),
               ),
               const SizedBox(height: 4),
               Text(
-                'Chủ thẻ: $displayHolder',
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+                'Hiệu lực đến: $expiryText',
+                textAlign: TextAlign.left,
                 style: const TextStyle(
-                  color: Color(0xFFE6D5B8),
-                  fontSize: 13,
-                  fontWeight: FontWeight.w500,
+                  color: AppColors.iceTextNavy,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  height: 1.45,
                 ),
               ),
               const SizedBox(height: 16),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Flexible(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Hiệu lực đến',
-                          style: TextStyle(
-                            color: Color(0xFFCBBBA0),
-                            fontSize: 11,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          expiryText,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            color: Color(0xFFFFFFFF),
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
+              SizedBox(
+                width: double.infinity,
+                height: 52,
+                child: OutlinedButton.icon(
+                  onPressed: () => _showTransactionDetailSheet(
+                    context,
+                    planTitle: plan.title,
+                    holder: displayHolder,
+                    txCode: txCode,
+                    method: method,
+                    activatedText: activatedText,
+                    expiryText: expiryText,
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: AppColors.surfaceLight,
+                    foregroundColor: AppColors.primary,
+                    side: const BorderSide(
+                      color: AppColors.primary,
+                      width: 1.5,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  TextButton.icon(
-                    onPressed: () => _showTransactionDetailSheet(
-                      context,
-                      planTitle: plan.title,
-                      holder: displayHolder,
-                      txCode: txCode,
-                      method: method,
-                      activatedText: activatedText,
-                      expiryText: expiryText,
-                    ),
-                    style: TextButton.styleFrom(
-                      foregroundColor: const Color(0xFFFFFFFF),
-                      backgroundColor: Colors.black.withValues(alpha: 0.22),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(999),
-                        side: BorderSide(
-                          color: Colors.white.withValues(alpha: 0.14),
-                        ),
-                      ),
-                    ),
-                    icon: const Icon(Icons.receipt_long_rounded, size: 14),
-                    label: const Text(
-                      'Biên lai',
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w700,
-                      ),
+                  icon: const Icon(Icons.receipt_long_rounded, size: 20),
+                  label: const Text(
+                    'Xem biên lai giao dịch',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
-                ],
+                ),
               ),
             ],
           ),
@@ -209,64 +170,69 @@ class VaultProActiveDashboard extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppColors.surfaceLight,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0xFFEAECF0)),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x0A000000),
-                blurRadius: 8,
-                offset: Offset(0, 2),
-              ),
-            ],
+            border: Border.all(
+              color: AppColors.checkboxBorder,
+              width: 1.5,
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 8,
+                runSpacing: 8,
                 children: [
-                  Expanded(
-                    child: Text(
-                      '5 Đặc Quyền Đã Mở Khóa',
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.heading3.copyWith(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.iceTextNavy,
-                      ),
+                  const Text(
+                    '5 Đặc Quyền Đã Mở Khóa',
+                    textAlign: TextAlign.left,
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.iceTextNavy,
+                      height: 1.4,
                     ),
                   ),
-                  const SizedBox(width: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 3,
+                      horizontal: 10,
+                      vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE8F5E9),
-                      borderRadius: BorderRadius.circular(999),
+                      color: AppColors.reportTealSoft,
+                      borderRadius: BorderRadius.circular(8),
+                      border: Border.all(
+                        color: AppColors.reportTeal,
+                        width: 1.5,
+                      ),
                     ),
                     child: const Text(
                       '5/5 ACTIVE',
                       style: TextStyle(
-                        fontSize: 10,
-                        fontWeight: FontWeight.w800,
-                        color: Color(0xFF2E7D32),
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.reportTeal,
+                        height: 1.35,
                       ),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               const Text(
                 'Chạm vào từng tính năng bên dưới để trải nghiệm ngay:',
+                textAlign: TextAlign.left,
                 style: TextStyle(
-                  fontSize: 12,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w400,
                   color: AppColors.iceTextSlate,
+                  height: 1.45,
                 ),
               ),
-              const SizedBox(height: 14),
+              const SizedBox(height: 16),
               _UnlockedPerkTile(
                 icon: Icons.family_restroom_rounded,
                 title: 'Đa hồ sơ gia đình không giới hạn',
@@ -311,89 +277,104 @@ class VaultProActiveDashboard extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: 24),
 
-        // Plan Management & Test Reset Card
+        // Plan Management & Test Reset Card (Stacked Column for 360px)
         Container(
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: const Color(0xFFEEF4FF),
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: const Color(0xFFDCE8FF)),
+            color: AppColors.surfaceLight,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: AppColors.checkboxBorder,
+              width: 1.5,
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Row(
                 children: [
-                  Icon(Icons.science_outlined, size: 18, color: Color(0xFF1E56A0)),
-                  SizedBox(width: 6),
+                  Icon(
+                    Icons.science_outlined,
+                    size: 22,
+                    color: AppColors.primary,
+                  ),
+                  SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       'Quản Lý Gói & Công Cụ Kiểm Thử',
-                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.left,
                       style: TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w700,
-                        color: Color(0xFF101828),
+                        fontSize: 20,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.iceTextNavy,
+                        height: 1.4,
                       ),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 8),
               const Text(
-                'Bạn có thể thử chuyển đổi sang gói khác hoặc reset lại về Gói Free để kiểm thử lại luồng thanh toán từ đầu.',
+                'Bạn có thể chuyển sang gói cước khác hoặc đặt lại về Gói Free để kiểm thử quy trình thanh toán từ đầu.',
+                textAlign: TextAlign.left,
                 style: TextStyle(
-                  fontSize: 12,
-                  height: 1.35,
-                  color: Color(0xFF6B5840),
+                  fontSize: 16,
+                  fontWeight: FontWeight.w400,
+                  height: 1.45,
+                  color: AppColors.iceTextSlate,
+                ),
+              ),
+              const SizedBox(height: 16),
+              SizedBox(
+                width: double.infinity,
+                height: 52,
+                child: OutlinedButton.icon(
+                  onPressed: state.isProcessing ? null : onChangePlanTap,
+                  icon: const Icon(Icons.swap_horiz_rounded, size: 22),
+                  label: const Text(
+                    'Đổi sang gói cước khác',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: AppColors.surfaceLight,
+                    foregroundColor: AppColors.primary,
+                    side: const BorderSide(
+                      color: AppColors.primary,
+                      width: 1.5,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
                 ),
               ),
               const SizedBox(height: 12),
-              Row(
-                children: [
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: state.isProcessing ? null : onChangePlanTap,
-                      icon: const Icon(Icons.swap_horiz_rounded, size: 16),
-                      label: const Text(
-                        'Đổi gói khác',
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
-                      ),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFF1E56A0),
-                        side: const BorderSide(color: Color(0xFFC7A87E)),
-                        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
+              SizedBox(
+                width: double.infinity,
+                height: 52,
+                child: OutlinedButton.icon(
+                  onPressed: state.isProcessing ? null : onResetForTesting,
+                  icon: const Icon(Icons.restart_alt_rounded, size: 22),
+                  label: const Text(
+                    'Reset về Free',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: AppColors.surfaceLight,
+                    foregroundColor: AppColors.error,
+                    side: const BorderSide(
+                      color: AppColors.error,
+                      width: 1.5,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: OutlinedButton.icon(
-                      onPressed: state.isProcessing ? null : onResetForTesting,
-                      icon: const Icon(Icons.restart_alt_rounded, size: 16),
-                      label: const Text(
-                        'Reset về Free',
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
-                      ),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFFB91C1C),
-                        side: const BorderSide(color: Color(0xFFFCA5A5)),
-                        backgroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
+                ),
               ),
             ],
           ),
@@ -413,52 +394,77 @@ class VaultProActiveDashboard extends StatelessWidget {
   }) {
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: Colors.white,
+      isScrollControlled: true,
+      backgroundColor: AppColors.iceBackground,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        side: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
       ),
       builder: (ctx) {
         return SafeArea(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFD8D3C8),
-                      borderRadius: BorderRadius.circular(999),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Expanded(
+                      child: Text(
+                        'Chi tiết gói đăng ký Vault Pro',
+                        textAlign: TextAlign.left,
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.iceTextNavy,
+                          height: 1.4,
+                        ),
+                      ),
                     ),
-                  ),
+                    const SizedBox(width: 12),
+                    OutlinedButton.icon(
+                      onPressed: () => Navigator.pop(ctx),
+                      icon: const Icon(Icons.close_rounded, size: 20),
+                      label: const Text(
+                        'Đóng',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        backgroundColor: AppColors.surfaceLight,
+                        foregroundColor: AppColors.iceTextNavy,
+                        minimumSize: const Size(92, 48),
+                        side: const BorderSide(
+                          color: AppColors.checkboxBorder,
+                          width: 1.5,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 16),
-                Text(
-                  'Chi tiết gói đăng ký Vault Pro',
-                  style: AppTypography.heading3.copyWith(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.iceTextNavy,
+                CleanCard(
+                  child: Column(
+                    children: [
+                      KeyValueRow(label: 'Gói kích hoạt', value: planTitle),
+                      KeyValueRow(label: 'Chủ thẻ', value: holder),
+                      KeyValueRow(label: 'Mã giao dịch', value: txCode),
+                      KeyValueRow(label: 'Phương thức', value: method),
+                      KeyValueRow(label: 'Ngày kích hoạt', value: activatedText),
+                      KeyValueRow(
+                        label: 'Hiệu lực đến',
+                        value: expiryText,
+                        valueColor: AppColors.primary,
+                      ),
+                    ],
                   ),
-                ),
-                const SizedBox(height: 16),
-                KeyValueRow(label: 'Gói kích hoạt', value: planTitle),
-                const SizedBox(height: 12),
-                KeyValueRow(label: 'Chủ thẻ', value: holder),
-                const SizedBox(height: 12),
-                KeyValueRow(label: 'Mã giao dịch', value: txCode),
-                const SizedBox(height: 12),
-                KeyValueRow(label: 'Phương thức', value: method),
-                const SizedBox(height: 12),
-                KeyValueRow(label: 'Ngày kích hoạt', value: activatedText),
-                const SizedBox(height: 12),
-                KeyValueRow(
-                  label: 'Hiệu lực đến',
-                  value: expiryText,
-                  valueColor: AppColors.primary,
                 ),
               ],
             ),
@@ -487,62 +493,79 @@ class _UnlockedPerkTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.only(bottom: isLast ? 0 : AppLayoutTokens.itemGap),
-      child: InkWell(
-        onTap: onTap,
+      padding: EdgeInsets.only(bottom: isLast ? 0 : 12),
+      child: Material(
+        color: AppColors.iceBackground,
         borderRadius: BorderRadius.circular(12),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
-          child: Row(
-            children: [
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFE8F5E9),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(
-                  icon,
-                  size: 20,
-                  color: const Color(0xFF2E7D32),
-                ),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(12),
+          child: Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: AppColors.checkboxBorder,
+                width: 1.5,
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.iceTextNavy,
-                      ),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: AppColors.reportTealSoft,
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: AppColors.reportTeal,
+                      width: 1.5,
                     ),
-                    const SizedBox(height: 2),
-                    Text(
-                      subtitle,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: AppColors.iceTextSlate,
-                      ),
-                    ),
-                  ],
+                  ),
+                  child: Icon(
+                    icon,
+                    size: 22,
+                    color: AppColors.reportTeal,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 6),
-              const Icon(
-                Icons.arrow_forward_ios_rounded,
-                size: 13,
-                color: AppColors.iceTextMuted,
-              ),
-            ],
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        textAlign: TextAlign.left,
+                        style: const TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.iceTextNavy,
+                          height: 1.4,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        subtitle,
+                        textAlign: TextAlign.left,
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w400,
+                          color: AppColors.iceTextSlate,
+                          height: 1.4,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                const Icon(
+                  Icons.chevron_right_rounded,
+                  size: 22,
+                  color: AppColors.primary,
+                ),
+              ],
+            ),
           ),
         ),
       ),

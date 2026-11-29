@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../../core/theme/app_colors.dart';
-import '../../../../../core/theme/app_typography.dart';
 
 class AuthTextField extends StatelessWidget {
   final String label;
@@ -33,18 +32,18 @@ class AuthTextField extends StatelessWidget {
     this.trailingLabelColor,
     required this.hintText,
     required this.prefixIconAsset,
-    this.prefixIconWidth = 16.67,
-    this.prefixIconHeight = 16.67,
+    this.prefixIconWidth = 18,
+    this.prefixIconHeight = 18,
     required this.controller,
     this.obscureText = false,
     this.onToggleObscure,
     this.suffixIconAsset,
-    this.suffixIconWidth = 18.33,
-    this.suffixIconHeight = 12.5,
+    this.suffixIconWidth = 20,
+    this.suffixIconHeight = 16,
     this.onChanged,
     this.validator,
     this.keyboardType = TextInputType.text,
-    this.hintColor = AppColors.textHint,
+    this.hintColor = AppColors.iceTextSlate,
     this.onTap,
     this.readOnly = false,
   });
@@ -54,111 +53,153 @@ class AuthTextField extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 8,
+          runSpacing: 4,
           children: [
-            Expanded(
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
+            RichText(
+              textAlign: TextAlign.left,
+              text: TextSpan(
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.iceTextNavy,
+                  height: 1.4,
+                ),
                 children: [
-                  Flexible(
-                    child: Text(
-                      label,
-                      style: AppTypography.labelSemiBold,
-                      overflow: TextOverflow.ellipsis,
-                    ),
-                  ),
-                  if (isRequired) ...[
-                    const SizedBox(width: 4),
-                    Text(
-                      '*',
-                      style: AppTypography.labelSemiBold.copyWith(
+                  TextSpan(text: label),
+                  if (isRequired)
+                    const TextSpan(
+                      text: ' *',
+                      style: TextStyle(
                         color: AppColors.error,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
-                  ],
                 ],
               ),
             ),
-            if (trailingLabel != null) ...[
-              const SizedBox(width: 8),
+            if (trailingLabel != null && trailingLabel!.isNotEmpty)
               Text(
                 trailingLabel!,
-                style: AppTypography.badge.copyWith(
-                  color: trailingLabelColor ?? AppColors.textMuted,
+                textAlign: TextAlign.left,
+                style: TextStyle(
+                  fontSize: 14,
                   fontWeight: FontWeight.w600,
+                  color: trailingLabelColor ?? AppColors.iceTextSlate,
+                  height: 1.4,
                 ),
               ),
-            ],
           ],
         ),
-        const SizedBox(height: 6),
-        Container(
-          decoration: BoxDecoration(
-            color: AppColors.surfaceLight,
-            borderRadius: BorderRadius.circular(8),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x0D000000),
-                blurRadius: 2,
-                offset: Offset(0, 1),
-              ),
-            ],
+        const SizedBox(height: 8),
+        TextFormField(
+          controller: controller,
+          obscureText: obscureText,
+          readOnly: readOnly,
+          onTap: onTap,
+          onChanged: onChanged,
+          validator: validator,
+          keyboardType: keyboardType,
+          style: const TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.w500,
+            color: AppColors.iceTextNavy,
+            height: 1.4,
           ),
-          child: TextFormField(
-            controller: controller,
-            obscureText: obscureText,
-            readOnly: readOnly,
-            onTap: onTap,
-            onChanged: onChanged,
-            validator: validator,
-            keyboardType: keyboardType,
-            style: AppTypography.bodyLarge.copyWith(
-              color: AppColors.textPrimaryLight,
+          decoration: InputDecoration(
+            filled: true,
+            fillColor: AppColors.surfaceLight,
+            hintText: hintText,
+            hintStyle: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w400,
+              color: hintColor,
             ),
-            decoration: InputDecoration(
-              hintText: hintText,
-              hintStyle: AppTypography.bodyLarge.copyWith(color: hintColor),
-              border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-                borderSide: BorderSide.none,
+            errorStyle: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+              color: AppColors.error,
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(
+                color: AppColors.checkboxBorder,
+                width: 1.5,
               ),
-              enabledBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-                borderSide: BorderSide.none,
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(
+                color: AppColors.checkboxBorder,
+                width: 1.5,
               ),
-              focusedBorder: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(8),
-                borderSide: const BorderSide(
-                  color: AppColors.primary,
-                  width: 1,
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(
+                color: AppColors.primary,
+                width: 1.5,
+              ),
+            ),
+            errorBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(
+                color: AppColors.error,
+                width: 1.5,
+              ),
+            ),
+            focusedErrorBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(
+                color: AppColors.error,
+                width: 1.5,
+              ),
+            ),
+            contentPadding: const EdgeInsets.symmetric(
+              vertical: 14,
+              horizontal: 16,
+            ),
+            prefixIcon: SizedBox(
+              width: 48,
+              child: Center(
+                child: SvgPicture.asset(
+                  prefixIconAsset,
+                  width: prefixIconWidth,
+                  height: prefixIconHeight,
                 ),
               ),
-              contentPadding: const EdgeInsets.symmetric(
-                vertical: 13,
-                horizontal: 16,
-              ),
-              prefixIcon: SizedBox(
-                width: 44,
-                child: Center(
-                  child: SvgPicture.asset(
-                    prefixIconAsset,
-                    width: prefixIconWidth,
-                    height: prefixIconHeight,
-                  ),
-                ),
-              ),
-              suffixIcon: onToggleObscure != null && suffixIconAsset != null
-                  ? IconButton(
+            ),
+            suffixIcon: onToggleObscure != null
+                ? Padding(
+                    padding: const EdgeInsets.only(right: 6),
+                    child: TextButton.icon(
                       onPressed: onToggleObscure,
-                      icon: SvgPicture.asset(
-                        suffixIconAsset!,
-                        width: suffixIconWidth,
-                        height: suffixIconHeight,
+                      style: TextButton.styleFrom(
+                        foregroundColor: AppColors.primary,
+                        minimumSize: const Size(72, 48),
+                        padding: const EdgeInsets.symmetric(horizontal: 8),
                       ),
-                    )
-                  : null,
-            ),
+                      icon: Icon(
+                        obscureText
+                            ? Icons.visibility_outlined
+                            : Icons.visibility_off_outlined,
+                        size: 20,
+                        color: AppColors.primary,
+                      ),
+                      label: Text(
+                        obscureText ? 'Hiện' : 'Ẩn',
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                    ),
+                  )
+                : null,
           ),
         ),
       ],

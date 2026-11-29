@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../../core/theme/app_colors.dart';
-import '../../../../../core/theme/app_typography.dart';
 import '../../viewmodel/register_state.dart';
 
 class PasswordStrengthMeter extends StatelessWidget {
@@ -15,10 +14,14 @@ class PasswordStrengthMeter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.surfaceCream,
-        borderRadius: BorderRadius.circular(8),
+        color: AppColors.iceBackground,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(
+          color: AppColors.checkboxBorder,
+          width: 1.5,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -28,29 +31,39 @@ class PasswordStrengthMeter extends StatelessWidget {
               final isActive = index < strength.level;
               return Expanded(
                 child: Container(
-                  height: 5,
-                  margin: EdgeInsets.only(right: index < 2 ? 6 : 0),
+                  height: 6,
+                  margin: EdgeInsets.only(right: index < 2 ? 8 : 0),
                   decoration: BoxDecoration(
                     color: isActive ? AppColors.primary : AppColors.divider,
-                    borderRadius: BorderRadius.circular(9999),
+                    borderRadius: BorderRadius.circular(999),
                   ),
                 ),
               );
             }),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              SvgPicture.asset(
-                'assets/icons/ic_check_circle.svg',
-                width: 11.67,
-                height: 11.67,
+              Padding(
+                padding: const EdgeInsets.only(top: 3),
+                child: SvgPicture.asset(
+                  'assets/icons/ic_check_circle.svg',
+                  width: 16,
+                  height: 16,
+                ),
               ),
-              const SizedBox(width: 6),
-              Expanded(
+              const SizedBox(width: 8),
+              const Expanded(
                 child: Text(
                   'Khuyên dùng mức “Mạnh” để bảo vệ hồ sơ bệnh án.',
-                  style: AppTypography.caption,
+                  textAlign: TextAlign.left,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w400,
+                    color: AppColors.iceTextSlate,
+                    height: 1.4,
+                  ),
                 ),
               ),
             ],
