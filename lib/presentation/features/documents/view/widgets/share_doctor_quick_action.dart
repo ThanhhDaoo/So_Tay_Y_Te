@@ -14,88 +14,109 @@ class ShareDoctorQuickAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFC),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFEAECF0)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0D000000),
-            blurRadius: 4,
-            offset: Offset(0, 1),
-          ),
-        ],
+        color: AppColors.surfaceLight,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: AppColors.checkboxBorder,
+          width: 1.5,
+        ),
       ),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: const BoxDecoration(
-              color: Color(0xFF99EFE5),
-              shape: BoxShape.circle,
-            ),
-            child: Center(
-              child: SvgPicture.asset(
-                'assets/icons/ic_doc_share_doctor.svg',
-                width: 16,
-                height: 16,
-                colorFilter: const ColorFilter.mode(
-                  Color(0xFF0E9F6E),
-                  BlendMode.srcIn,
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Chia sẻ hồ sơ an toàn cho Bác sĩ',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.labelSemiBold.copyWith(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.iceTextNavy,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: AppColors.iceAccentCream,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: AppColors.iceBorderCream,
+                    width: 1.5,
                   ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  'Tạo liên kết có mật khẩu & thời hạn 24h',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.body.copyWith(
-                    fontSize: 11.5,
-                    color: const Color(0xFF475467),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 10),
-          Material(
-            color: const Color(0xFF1E56A0),
-            borderRadius: BorderRadius.circular(8),
-            child: InkWell(
-              onTap: onCreateQr,
-              borderRadius: BorderRadius.circular(8),
-              child: Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 10,
                 ),
                 alignment: Alignment.center,
-                child: Text(
-                  'Tạo mã QR',
-                  style: AppTypography.labelSemiBold.copyWith(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.white,
+                child: SvgPicture.asset(
+                  'assets/icons/ic_doc_share_doctor.svg',
+                  width: 22,
+                  height: 22,
+                  colorFilter: const ColorFilter.mode(
+                    AppColors.primary,
+                    BlendMode.srcIn,
                   ),
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Chia sẻ hồ sơ an toàn cho Bác sĩ',
+                      textAlign: TextAlign.left,
+                      style: AppTypography.heading2.copyWith(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.iceTextNavy,
+                        height: 1.4,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      'Tạo liên kết có mật khẩu và thời hạn 24 giờ khi đi khám bệnh.',
+                      textAlign: TextAlign.left,
+                      style: AppTypography.body.copyWith(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w400,
+                        color: AppColors.iceTextSlate,
+                        height: 1.45,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: onCreateQr,
+              icon: const Icon(
+                Icons.qr_code_2_rounded,
+                size: 22,
+                color: AppColors.primary,
+              ),
+              label: const Text(
+                'Tạo mã QR',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.primary,
+                  height: 1.4,
+                ),
+              ),
+              style: OutlinedButton.styleFrom(
+                backgroundColor: AppColors.surfaceLight,
+                foregroundColor: AppColors.primary,
+                minimumSize: const Size(double.infinity, 52),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
+                side: const BorderSide(
+                  color: AppColors.primary,
+                  width: 1.5,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
                 ),
               ),
             ),
@@ -105,4 +126,3 @@ class ShareDoctorQuickAction extends StatelessWidget {
     );
   }
 }
-

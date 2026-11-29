@@ -1,5 +1,7 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../common_widgets/layout/app_layout.dart';
 
 class DocumentViewerModal extends StatelessWidget {
   final String title;
@@ -46,261 +48,406 @@ class DocumentViewerModal extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
+    final isLocalFile = !imageAsset.startsWith('assets/');
 
     return Container(
       height: MediaQuery.of(context).size.height * 0.88,
       decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        color: AppColors.iceBackground,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        border: Border(
+          top: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
+        ),
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Drag handle
-          Container(
-            margin: const EdgeInsets.only(top: 12, bottom: 8),
-            width: 40,
-            height: 4,
-            decoration: BoxDecoration(
-              color: Colors.grey[300],
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
-
           // Header
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: const BoxDecoration(
+              color: AppColors.surfaceLight,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+              border: Border(
+                bottom: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
+              ),
+            ),
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
                         decoration: BoxDecoration(
-                          color: AppColors.iceOlive.withValues(alpha: 0.1),
-                          borderRadius: BorderRadius.circular(6),
+                          color: AppColors.iceAccentCream,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: AppColors.iceBorderCream,
+                            width: 1.5,
+                          ),
                         ),
                         child: Text(
-                          category.toUpperCase(),
-                          style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: AppColors.iceOliveDark),
+                          category,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.primary,
+                            height: 1.4,
+                          ),
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 8),
                       Text(
                         title,
-                        style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.iceTextNavy),
-                        maxLines: 1,
+                        textAlign: TextAlign.left,
+                        maxLines: 2,
                         overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.iceTextNavy,
+                          height: 1.4,
+                        ),
                       ),
                     ],
                   ),
                 ),
-                IconButton(
-                  icon: const Icon(Icons.close, color: AppColors.iceTextMuted),
+                const SizedBox(width: 8),
+                OutlinedButton.icon(
                   onPressed: () => Navigator.pop(context),
+                  icon: const Icon(Icons.close_rounded, size: 20),
+                  label: const Text(
+                    'Đóng',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      height: 1.4,
+                    ),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: AppColors.surfaceLight,
+                    foregroundColor: AppColors.iceTextNavy,
+                    minimumSize: const Size(88, 48),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    side: const BorderSide(
+                      color: AppColors.checkboxBorder,
+                      width: 1.5,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
                 ),
               ],
             ),
           ),
-          const Divider(height: 1, color: AppColors.iceCardBorder),
 
           // Body
           Expanded(
             child: ListView(
-              padding: EdgeInsets.fromLTRB(16, 12, 16, 24 + bottomPadding),
+              padding: EdgeInsets.fromLTRB(16, 16, 16, 24 + bottomPadding),
               children: [
                 // Zoomable image frame
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(16),
-                  child: Container(
-                    height: 240,
-                    width: double.infinity,
-                    color: Colors.black,
-                    child: Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        InteractiveViewer(
-                          minScale: 1.0,
-                          maxScale: 3.5,
-                          child: Image.asset(
-                            imageAsset,
-                            fit: BoxFit.contain,
-                            errorBuilder: (context, error, stackTrace) => const Center(
-                              child: Icon(Icons.image_not_supported, size: 48, color: Colors.white54),
-                            ),
-                          ),
-                        ),
-                        Positioned(
-                          right: 12,
-                          bottom: 12,
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                            decoration: BoxDecoration(
-                              color: Colors.black54,
-                              borderRadius: BorderRadius.circular(6),
-                            ),
-                            child: const Row(
-                              children: [
-                                Icon(Icons.pinch, size: 14, color: Colors.white),
-                                SizedBox(width: 4),
-                                Text('Thu phóng 2 ngón', style: TextStyle(fontSize: 10, color: Colors.white)),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ],
+                Container(
+                  height: 240,
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceDark,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: AppColors.checkboxBorder,
+                      width: 1.5,
                     ),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      InteractiveViewer(
+                        minScale: 1.0,
+                        maxScale: 3.5,
+                        child: isLocalFile && File(imageAsset).existsSync()
+                            ? Image.file(
+                                File(imageAsset),
+                                fit: BoxFit.contain,
+                              )
+                            : Image.asset(
+                                imageAsset,
+                                fit: BoxFit.contain,
+                                errorBuilder: (context, error, stackTrace) =>
+                                    const Center(
+                                  child: Icon(
+                                    Icons.image_not_supported_outlined,
+                                    size: 48,
+                                    color: Colors.white,
+                                  ),
+                                ),
+                              ),
+                      ),
+                      Positioned(
+                        left: 16,
+                        bottom: 16,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 6,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.surfaceLight,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                              color: AppColors.checkboxBorder,
+                              width: 1.5,
+                            ),
+                          ),
+                          child: const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                Icons.pinch_outlined,
+                                size: 18,
+                                color: AppColors.iceTextNavy,
+                              ),
+                              SizedBox(width: 8),
+                              Text(
+                                'Thu phóng 2 ngón',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.iceTextNavy,
+                                  height: 1.4,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: 16),
 
                 // File metadata
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: AppColors.surfaceWarm,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.iceCardBorder),
-                  ),
-                  child: Row(
+                CleanCard(
+                  backgroundColor: AppColors.surfaceLight,
+                  borderColor: AppColors.checkboxBorder,
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const Text('Bệnh viện / Cơ sở', style: TextStyle(fontSize: 11, color: AppColors.iceTextMuted)),
-                            Text(hospital, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.iceTextNavy)),
-                          ],
-                        ),
+                      KeyValueRow(
+                        label: 'Bệnh viện / Cơ sở',
+                        value: hospital,
                       ),
-                      Container(width: 1, height: 30, color: AppColors.iceCardBorder),
-                      const SizedBox(width: 12),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text('Ngày thực hiện', style: TextStyle(fontSize: 11, color: AppColors.iceTextMuted)),
-                          Text(date, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.iceTextNavy)),
-                        ],
+                      const Divider(height: 16, color: AppColors.divider),
+                      KeyValueRow(
+                        label: 'Ngày thực hiện',
+                        value: date,
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 24),
 
                 // Key OCR Highlights
                 const Text(
                   'Dữ Liệu Trích Xuất AI OCR',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.iceTextNavy),
-                ),
-                const SizedBox(height: 8),
-                Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: AppColors.iceCardBorder),
+                  textAlign: TextAlign.left,
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.iceTextNavy,
+                    height: 1.4,
                   ),
+                ),
+                const SizedBox(height: 16),
+                CleanCard(
+                  backgroundColor: AppColors.surfaceLight,
+                  borderColor: AppColors.checkboxBorder,
+                  padding: const EdgeInsets.all(16),
                   child: Column(
-                    children: keyFindings.map((finding) {
-                      final label = finding['label'] ?? '';
-                      final value = finding['value'] ?? '';
-                      final status = finding['status'] ?? 'Bình thường';
-                      final isAlert = status != 'Bình thường';
-
-                      return Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                        decoration: BoxDecoration(
-                          border: Border(bottom: BorderSide(color: AppColors.iceCardBorder.withValues(alpha: 0.5))),
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(label, style: const TextStyle(fontSize: 13, color: AppColors.iceTextNavy)),
-                            Row(
-                              children: [
-                                Text(value, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: AppColors.iceTextNavy)),
-                                const SizedBox(width: 8),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                                  decoration: BoxDecoration(
-                                    color: isAlert ? const Color(0xFFFDE8E8) : const Color(0xFFDEF7EC),
-                                    borderRadius: BorderRadius.circular(4),
-                                  ),
-                                  child: Text(
-                                    status,
-                                    style: TextStyle(
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w700,
-                                      color: isAlert ? const Color(0xFF9B1C1C) : const Color(0xFF03543F),
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ],
-                        ),
-                      );
-                    }).toList(),
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (int i = 0; i < keyFindings.length; i++) ...[
+                        _buildFindingItem(keyFindings[i]),
+                        if (i < keyFindings.length - 1)
+                          const Divider(height: 24, color: AppColors.divider),
+                      ],
+                    ],
                   ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 24),
 
-                // Actions
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton.icon(
-                        onPressed: () {
-                          Navigator.pop(context);
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Đang tải tệp PDF gốc độ phân giải cao...'),
-                              backgroundColor: AppColors.iceOlive,
-                              behavior: SnackBarBehavior.floating,
-                            ),
-                          );
-                        },
-                        icon: const Icon(Icons.file_download_outlined, size: 18),
-                        label: const Text('Tải Tệp Gốc'),
-                        style: OutlinedButton.styleFrom(
-                          foregroundColor: AppColors.iceOliveDark,
-                          side: const BorderSide(color: AppColors.iceOlive),
-                          padding: const EdgeInsets.symmetric(vertical: 13),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                // Actions — xếp dọc 100% chiều ngang
+                ElevatedButton.icon(
+                  onPressed: () {
+                    Navigator.pop(context);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          'Đã mã hóa E2EE và tạo liên kết gửi bác sĩ',
+                          style: TextStyle(fontSize: 16, height: 1.4),
                         ),
+                        backgroundColor: AppColors.primary,
+                        behavior: SnackBarBehavior.floating,
                       ),
+                    );
+                  },
+                  icon: const Icon(
+                    Icons.share_outlined,
+                    size: 22,
+                    color: Colors.white,
+                  ),
+                  label: const Text(
+                    'Gửi Bác Sĩ',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                      height: 1.4,
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: ElevatedButton.icon(
-                        onPressed: () {
-                          Navigator.pop(context);
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(
-                              content: Text('Đã mã hóa E2EE và tạo liên kết gửi bác sĩ'),
-                              backgroundColor: AppColors.iceOlive,
-                              behavior: SnackBarBehavior.floating,
-                            ),
-                          );
-                        },
-                        icon: const Icon(Icons.share, size: 18),
-                        label: const Text('Gửi Bác Sĩ'),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.iceOlive,
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 13),
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    shadowColor: Colors.transparent,
+                    minimumSize: const Size(double.infinity, 52),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+                OutlinedButton.icon(
+                  onPressed: () {
+                    Navigator.pop(context);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          'Đang tải tệp PDF gốc độ phân giải cao...',
+                          style: TextStyle(fontSize: 16, height: 1.4),
                         ),
+                        backgroundColor: AppColors.primary,
+                        behavior: SnackBarBehavior.floating,
                       ),
+                    );
+                  },
+                  icon: const Icon(
+                    Icons.file_download_outlined,
+                    size: 22,
+                    color: AppColors.primary,
+                  ),
+                  label: const Text(
+                    'Tải Tệp Gốc',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.primary,
+                      height: 1.4,
                     ),
-                  ],
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: AppColors.surfaceLight,
+                    foregroundColor: AppColors.primary,
+                    minimumSize: const Size(double.infinity, 52),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                    side: const BorderSide(
+                      color: AppColors.primary,
+                      width: 1.5,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
                 ),
               ],
             ),
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildFindingItem(Map<String, String> finding) {
+    final label = finding['label'] ?? '';
+    final value = finding['value'] ?? '';
+    final status = finding['status'] ?? 'Bình thường';
+    final isAlert =
+        status != 'Bình thường' && status != 'Đã bóc tách' && status != 'Hoàn tất';
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          textAlign: TextAlign.left,
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w500,
+            color: AppColors.iceTextSlate,
+            height: 1.4,
+          ),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          children: [
+            Text(
+              value,
+              textAlign: TextAlign.left,
+              style: const TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w600,
+                color: AppColors.iceTextNavy,
+                height: 1.4,
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color: isAlert
+                    ? AppColors.iceDangerBg
+                    : AppColors.reportTealSoft,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: isAlert ? AppColors.error : AppColors.success,
+                  width: 1.5,
+                ),
+              ),
+              child: Text(
+                status,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: isAlert ? AppColors.error : AppColors.success,
+                  height: 1.4,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

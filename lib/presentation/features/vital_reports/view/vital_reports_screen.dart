@@ -44,12 +44,20 @@ class _VitalReportsScreenState extends State<VitalReportsScreen> {
         ScaffoldMessenger.of(context).hideCurrentSnackBar();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(msg),
+            content: Text(
+              msg,
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+                color: Colors.white,
+                height: 1.4,
+              ),
+            ),
             duration: const Duration(seconds: 3),
-            backgroundColor: AppColors.reportOliveDark,
+            backgroundColor: AppColors.primary,
             behavior: SnackBarBehavior.floating,
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(8),
+              borderRadius: BorderRadius.circular(12),
             ),
           ),
         );
@@ -67,22 +75,22 @@ class _VitalReportsScreenState extends State<VitalReportsScreen> {
         _listenForNotifications(context, state);
 
         return Scaffold(
-          backgroundColor: AppColors.reportBackground,
+          backgroundColor: AppColors.iceBackground,
           appBar: VitalReportsHeader(
             onProfileTap: () {},
           ),
           body: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.only(
+            padding: EdgeInsets.only(
               left: AppLayoutTokens.screenPadding,
               right: AppLayoutTokens.screenPadding,
               top: 16,
-              bottom: 96,
+              bottom: widget.showBottomNav ? 96 : 32,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Cụm 1: Ngữ cảnh báo cáo & Bộ chọn chỉ số sinh hiệu
+                // Cụm 1: Ngữ cảnh báo cáo & Bộ chọn chỉ số sinh hiệu lưới 2x2
                 ClinicalContextHeaderCard(
                   selectedMetric: state.selectedMetric,
                   onSelectMetric: _viewModel.selectMetric,
@@ -96,16 +104,16 @@ class _VitalReportsScreenState extends State<VitalReportsScreen> {
                 ),
                 const SizedBox(height: AppLayoutTokens.sectionGap),
 
-                // Cụm 3: Thẻ tóm tắt Xuất Bệnh Án A4 (bấm mở Modal phóng to toàn trang) & Nút Xuất/In
+                // Cụm 3: Thẻ tóm tắt Xuất Bệnh Án A4 & Cụm nút Xuất/In xếp dọc
                 A4MedicalSummaryPreview(state: state),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppLayoutTokens.cardGap),
                 VitalReportActionButtons(
                   exportingAction: state.exportingAction,
                   onExportPdf: _viewModel.exportPdf,
                   onPrintAirPrint: _viewModel.printAirPrint,
                   onSendDoctor: _viewModel.sendDoctor,
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: AppLayoutTokens.sectionGap),
 
                 // Cụm 4: Ghi chú bảo mật HIPAA/GDPR
                 const VitalConfidentialityNotice(),

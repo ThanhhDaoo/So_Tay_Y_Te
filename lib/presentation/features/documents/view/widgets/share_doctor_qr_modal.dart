@@ -79,7 +79,6 @@ class _ShareDoctorQrModalState extends State<ShareDoctorQrModal> {
     final userId = _activeUserId ?? 'local_guest';
     final scopes = _scopesCsv;
 
-    // 1. Lưu / cập nhật trong SQLite cục bộ (doctor_share_tokens)
     if (sl.isRegistered<DatabaseHelper>()) {
       try {
         final db = await sl<DatabaseHelper>().database;
@@ -108,7 +107,6 @@ class _ShareDoctorQrModalState extends State<ShareDoctorQrModal> {
       } catch (_) {}
     }
 
-    // 2. Đồng bộ token/thu hồi lên Supabase nếu đã đăng nhập Cloud
     final client = SupabaseConfig.client;
     final supaUid = client?.auth.currentUser?.id;
     if (client != null && supaUid != null) {
@@ -135,7 +133,6 @@ class _ShareDoctorQrModalState extends State<ShareDoctorQrModal> {
 
   String get _qrPayload {
     final patientName = AppSessionNotifier.instance.fullName ?? 'BenhNhan';
-    // Không nhúng PIN thô vào mã QR để đảm bảo xác thực 2 yếu tố (QR Token + PIN đọc trực tiếp cho Bác sĩ)
     return 'STYT://SHARE?code=$_patientCode&name=${Uri.encodeComponent(patientName)}&scopes=$_scopesCsv&token=$_shareToken';
   }
 
@@ -149,186 +146,376 @@ class _ShareDoctorQrModalState extends State<ShareDoctorQrModal> {
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
 
     return Container(
-      height: MediaQuery.of(context).size.height * 0.85,
+      height: MediaQuery.of(context).size.height * 0.88,
       decoration: const BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        color: AppColors.iceBackground,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        border: Border(
+          top: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
+        ),
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Drag handle
-          Container(
-            margin: const EdgeInsets.only(top: 12, bottom: 8),
-            width: 40,
-            height: 4,
-            decoration: BoxDecoration(
-              color: Colors.grey[300],
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
-
           // Header
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: const BoxDecoration(
+              color: AppColors.surfaceLight,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+              border: Border(
+                bottom: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
+              ),
+            ),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                const Row(
-                  children: [
-                    Icon(Icons.qr_code_2, color: AppColors.iceOlive, size: 24),
-                    SizedBox(width: 8),
-                    Text(
-                      'Chia Sẻ Hồ Sơ Cho Bác Sĩ',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.iceTextNavy),
-                    ),
-                  ],
+                const Icon(
+                  Icons.qr_code_2_rounded,
+                  color: AppColors.primary,
+                  size: 24,
                 ),
-                IconButton(
-                  icon: const Icon(Icons.close, color: AppColors.iceTextMuted),
+                const SizedBox(width: 8),
+                const Expanded(
+                  child: Text(
+                    'Chia Sẻ Hồ Sơ Cho Bác Sĩ',
+                    textAlign: TextAlign.left,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.iceTextNavy,
+                      height: 1.4,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                OutlinedButton.icon(
                   onPressed: () => Navigator.pop(context),
+                  icon: const Icon(Icons.close_rounded, size: 20),
+                  label: const Text(
+                    'Đóng',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      height: 1.4,
+                    ),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: AppColors.surfaceLight,
+                    foregroundColor: AppColors.iceTextNavy,
+                    minimumSize: const Size(88, 48),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    side: const BorderSide(
+                      color: AppColors.checkboxBorder,
+                      width: 1.5,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
                 ),
               ],
             ),
           ),
-          const Divider(height: 1, color: AppColors.iceCardBorder),
 
           // Body
           Expanded(
             child: ListView(
-              padding: EdgeInsets.fromLTRB(20, 16, 20, 24 + bottomPadding),
+              padding: EdgeInsets.fromLTRB(16, 16, 16, 24 + bottomPadding),
               children: [
-                // QR Box
-                Center(
-                  child: Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: AppColors.iceOlive.withValues(alpha: 0.3), width: 1.5),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.iceOlive.withValues(alpha: 0.08),
-                          blurRadius: 20,
-                          offset: const Offset(0, 6),
-                        ),
-                      ],
-                    ),
-                    child: Column(
-                      children: [
-                        Container(
-                          width: 180,
-                          height: 180,
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Center(
-                            child: ClinicalQrCodeWidget(
-                              data: _qrPayload,
-                              size: 168,
-                              foregroundColor: AppColors.iceOliveDark,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFFEF3C7),
-                            borderRadius: BorderRadius.circular(20),
-                          ),
-                          child: const Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.timer_outlined, size: 14, color: Color(0xFF92400E)),
-                              SizedBox(width: 6),
-                              Text(
-                                'Hiệu lực còn: 23 giờ 59 phút',
-                                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: Color(0xFF92400E)),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 20),
-
-                // PIN Access code
+                // QR Box (căn giữa riêng cho mã QR để bác sĩ quét)
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceWarm,
-                    borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: AppColors.iceCardBorder),
+                    color: AppColors.surfaceLight,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: AppColors.checkboxBorder,
+                      width: 1.5,
+                    ),
                   ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  child: Column(
                     children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Text('Mã PIN xác thực bác sĩ:', style: TextStyle(fontSize: 12, color: AppColors.iceTextMuted)),
-                          const SizedBox(height: 2),
-                          Text(
-                            _pinFormatted,
-                            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800, letterSpacing: 1.5, color: AppColors.iceOliveDark),
+                      Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: AppColors.surfaceLight,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: AppColors.iceCardBorder,
+                            width: 1.5,
                           ),
-                        ],
+                        ),
+                        child: ClinicalQrCodeWidget(
+                          data: _qrPayload,
+                          size: 176,
+                          foregroundColor: AppColors.primaryDark,
+                        ),
                       ),
-                      TextButton.icon(
-                        onPressed: () {
-                          Clipboard.setData(ClipboardData(text: _qrPayload));
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            SnackBar(
-                              content: Text('Đã sao chép liên kết chia sẻ bảo mật (PIN: $_pinFormatted)!'),
-                              backgroundColor: AppColors.iceOlive,
-                              duration: const Duration(seconds: 1),
+                      const SizedBox(height: 16),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppColors.iceAllergyBg,
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: AppColors.iceAllergyBorder,
+                            width: 1.5,
+                          ),
+                        ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.timer_outlined,
+                              size: 18,
+                              color: AppColors.iceCriticalBadge,
                             ),
-                          );
-                        },
-                        icon: const Icon(Icons.copy, size: 16, color: AppColors.iceOlive),
-                        label: const Text('Sao chép link', style: TextStyle(color: AppColors.iceOlive, fontWeight: FontWeight.w600)),
+                            SizedBox(width: 8),
+                            Flexible(
+                              child: Text(
+                                'Hiệu lực còn: 23 giờ 59 phút',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.iceCriticalBadge,
+                                  height: 1.4,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 16),
+
+                // PIN Access code — chữ số 28px Bold
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceLight,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: AppColors.checkboxBorder,
+                      width: 1.5,
+                    ),
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'Mã PIN xác thực đọc trực tiếp cho bác sĩ:',
+                        textAlign: TextAlign.left,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.iceTextSlate,
+                          height: 1.4,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        _pinFormatted,
+                        textAlign: TextAlign.left,
+                        style: const TextStyle(
+                          fontSize: 28,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 1.5,
+                          color: AppColors.primaryDark,
+                          height: 1.3,
+                          fontFeatures: [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton.icon(
+                          onPressed: () {
+                            Clipboard.setData(ClipboardData(text: _qrPayload));
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(
+                                  'Đã sao chép liên kết chia sẻ bảo mật (PIN: $_pinFormatted)!',
+                                  style: const TextStyle(
+                                    fontSize: 16,
+                                    height: 1.4,
+                                  ),
+                                ),
+                                backgroundColor: AppColors.primary,
+                                duration: const Duration(seconds: 2),
+                              ),
+                            );
+                          },
+                          icon: const Icon(
+                            Icons.copy_rounded,
+                            size: 20,
+                            color: Colors.white,
+                          ),
+                          label: const Text(
+                            'Sao chép liên kết chia sẻ',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 17,
+                              fontWeight: FontWeight.w600,
+                              height: 1.4,
+                            ),
+                          ),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: AppColors.primary,
+                            foregroundColor: Colors.white,
+                            elevation: 0,
+                            shadowColor: Colors.transparent,
+                            minimumSize: const Size(double.infinity, 52),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 12,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 24),
 
                 // Scopes
                 const Text(
                   'Phạm Vi Dữ Liệu Được Chia Sẻ',
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: AppColors.iceTextNavy),
+                  textAlign: TextAlign.left,
+                  style: TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.iceTextNavy,
+                    height: 1.4,
+                  ),
                 ),
-                const SizedBox(height: 8),
-                CheckboxListTile(
-                  title: const Text('Toa thuốc & Lịch uống hiện hành', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-                  subtitle: const Text('Bao gồm liều dùng và chống chỉ định dị ứng', style: TextStyle(fontSize: 11, color: AppColors.iceTextSlate)),
-                  value: _shareRx,
-                  activeColor: AppColors.iceOlive,
-                  contentPadding: EdgeInsets.zero,
-                  onChanged: (v) => _onScopeChanged(() => _shareRx = v ?? true),
+                const SizedBox(height: 16),
+                Container(
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceLight,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: AppColors.checkboxBorder,
+                      width: 1.5,
+                    ),
+                  ),
+                  child: Column(
+                    children: [
+                      CheckboxListTile(
+                        title: const Text(
+                          'Toa thuốc & Lịch uống hiện hành',
+                          textAlign: TextAlign.left,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.iceTextNavy,
+                            height: 1.4,
+                          ),
+                        ),
+                        subtitle: const Text(
+                          'Bao gồm liều dùng và chống chỉ định dị ứng',
+                          textAlign: TextAlign.left,
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w400,
+                            color: AppColors.iceTextSlate,
+                            height: 1.45,
+                          ),
+                        ),
+                        value: _shareRx,
+                        activeColor: AppColors.primary,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 8,
+                        ),
+                        onChanged: (v) =>
+                            _onScopeChanged(() => _shareRx = v ?? true),
+                      ),
+                      const Divider(height: 1, color: AppColors.divider),
+                      CheckboxListTile(
+                        title: const Text(
+                          'Kết quả xét nghiệm máu (CBC)',
+                          textAlign: TextAlign.left,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.iceTextNavy,
+                            height: 1.4,
+                          ),
+                        ),
+                        subtitle: const Text(
+                          '32 chỉ số huyết học đợt khám gần nhất',
+                          textAlign: TextAlign.left,
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w400,
+                            color: AppColors.iceTextSlate,
+                            height: 1.45,
+                          ),
+                        ),
+                        value: _shareBlood,
+                        activeColor: AppColors.primary,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 8,
+                        ),
+                        onChanged: (v) =>
+                            _onScopeChanged(() => _shareBlood = v ?? true),
+                      ),
+                      const Divider(height: 1, color: AppColors.divider),
+                      CheckboxListTile(
+                        title: const Text(
+                          'Hình ảnh chẩn đoán (Nội soi & X-Quang)',
+                          textAlign: TextAlign.left,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.iceTextNavy,
+                            height: 1.4,
+                          ),
+                        ),
+                        subtitle: const Text(
+                          'Ảnh độ phân giải cao và kết luận của bác sĩ',
+                          textAlign: TextAlign.left,
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w400,
+                            color: AppColors.iceTextSlate,
+                            height: 1.45,
+                          ),
+                        ),
+                        value: _shareXray,
+                        activeColor: AppColors.primary,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 8,
+                        ),
+                        onChanged: (v) =>
+                            _onScopeChanged(() => _shareXray = v ?? true),
+                      ),
+                    ],
+                  ),
                 ),
-                CheckboxListTile(
-                  title: const Text('Kết quả xét nghiệm máu (CBC)', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-                  subtitle: const Text('32 chỉ số huyết học đợt khám gần nhất', style: TextStyle(fontSize: 11, color: AppColors.iceTextSlate)),
-                  value: _shareBlood,
-                  activeColor: AppColors.iceOlive,
-                  contentPadding: EdgeInsets.zero,
-                  onChanged: (v) => _onScopeChanged(() => _shareBlood = v ?? true),
-                ),
-                CheckboxListTile(
-                  title: const Text('Hình ảnh chẩn đoán (Nội soi & X-Quang)', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-                  subtitle: const Text('Ảnh độ phân giải cao và kết luận của bác sĩ', style: TextStyle(fontSize: 11, color: AppColors.iceTextSlate)),
-                  value: _shareXray,
-                  activeColor: AppColors.iceOlive,
-                  contentPadding: EdgeInsets.zero,
-                  onChanged: (v) => _onScopeChanged(() => _shareXray = v ?? true),
-                ),
-                const SizedBox(height: 20),
+                const SizedBox(height: 24),
 
-                // Danger revoke button
+                // Danger revoke button — Outlined 52px
                 OutlinedButton.icon(
                   onPressed: () async {
                     await _persistOrUpdateToken(isRevoked: true);
@@ -336,18 +523,45 @@ class _ShareDoctorQrModalState extends State<ShareDoctorQrModal> {
                     Navigator.pop(context);
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
-                        content: Text('Đã thu hồi quyền truy cập mã QR thành công!'),
-                        backgroundColor: Colors.redAccent,
+                        content: Text(
+                          'Đã thu hồi quyền truy cập mã QR thành công!',
+                          style: TextStyle(fontSize: 16, height: 1.4),
+                        ),
+                        backgroundColor: AppColors.error,
                         behavior: SnackBarBehavior.floating,
                       ),
                     );
                   },
-                  icon: const Icon(Icons.block, size: 18, color: Colors.redAccent),
-                  label: const Text('Thu Hồi Quyền Truy Cập Ngay', style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.w700)),
+                  icon: const Icon(
+                    Icons.block_rounded,
+                    size: 22,
+                    color: AppColors.error,
+                  ),
+                  label: const Text(
+                    'Thu Hồi Quyền Truy Cập Ngay',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: AppColors.error,
+                      fontSize: 17,
+                      fontWeight: FontWeight.w600,
+                      height: 1.4,
+                    ),
+                  ),
                   style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: Colors.redAccent),
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                    backgroundColor: AppColors.surfaceLight,
+                    foregroundColor: AppColors.error,
+                    minimumSize: const Size(double.infinity, 52),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                    side: const BorderSide(
+                      color: AppColors.error,
+                      width: 1.5,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
                 ),
               ],

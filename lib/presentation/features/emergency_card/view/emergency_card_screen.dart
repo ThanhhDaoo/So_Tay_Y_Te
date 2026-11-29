@@ -15,7 +15,7 @@ import 'widgets/ice_lockscreen_widget_card.dart';
 import 'widgets/ice_patient_snapshot_card.dart';
 import 'widgets/ice_qr_module_card.dart';
 
-/// Màn hình Thẻ Cấp Cứu Khẩn Cấp (ICE) theo kiến trúc MVVM.
+/// Màn hình Thẻ Cấp Cứu Khẩn Cấp (ICE) chuẩn Trợ năng cho người 45-70 tuổi.
 class EmergencyCardScreen extends StatefulWidget {
   final bool showBottomNav;
   final bool readOnlyLockMode;
@@ -55,9 +55,20 @@ class _EmergencyCardScreenState extends State<EmergencyCardScreen> {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text(message),
-          backgroundColor: AppColors.iceOlive,
+          content: Text(
+            message,
+            style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w500,
+              color: Colors.white,
+              height: 1.4,
+            ),
+          ),
+          backgroundColor: AppColors.primary,
           behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
         ),
       );
     _viewModel.clearActionMessage();
@@ -70,8 +81,8 @@ class _EmergencyCardScreenState extends State<EmergencyCardScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final topPadding = MediaQuery.paddingOf(context).top;
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
+    final showBottomBar = widget.showBottomNav && !widget.readOnlyLockMode;
 
     return ListenableBuilder(
       listenable: _viewModel,
@@ -80,123 +91,122 @@ class _EmergencyCardScreenState extends State<EmergencyCardScreen> {
 
         return Scaffold(
           backgroundColor: AppColors.iceBackground,
-          extendBody: true,
-          extendBodyBehindAppBar: true,
-          body: Stack(
+          bottomNavigationBar: showBottomBar
+              ? IceBottomNavBar(
+                  selectedIndex: state.selectedNavIndex,
+                  onSelectTab: (index) {
+                    if (index == 2) return;
+                    Navigator.pushReplacement(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => MainShellScreen(initialIndex: index),
+                      ),
+                    );
+                  },
+                )
+              : null,
+          body: Column(
             children: [
-              ListView(
-                padding: EdgeInsets.only(
-                  top: topPadding + 78,
-                  bottom: bottomPadding + 96,
-                  left: AppLayoutTokens.screenPadding,
-                  right: AppLayoutTokens.screenPadding,
-                ),
-                children: [
-                  // Cụm 1: Hành động gọi cấp cứu 1 chạm
-                  const IceEmergencyBanner(),
-                  const SizedBox(height: AppLayoutTokens.cardGap),
-                  IceCallActionsSection(
-                    primaryContact: state.primaryContact,
-                    doctorContact: state.doctorContact,
-                    hotline115: state.hotline115,
-                    onCallPrimary: _viewModel.callPrimaryContact,
-                    onCallDoctor: _viewModel.callDoctor,
-                    onCall115: _viewModel.callEmergency115,
+              IceHeader(
+                readOnlyLockMode: widget.readOnlyLockMode,
+                onBackToLock: () => Navigator.of(context).maybePop(),
+              ),
+              Expanded(
+                child: ListView(
+                  padding: EdgeInsets.fromLTRB(
+                    AppLayoutTokens.screenPadding,
+                    16,
+                    AppLayoutTokens.screenPadding,
+                    32 + (showBottomBar ? 0 : bottomPadding),
                   ),
-                  const SizedBox(height: AppLayoutTokens.sectionGap),
-
-                  // Cụm 2: Dữ liệu sinh tồn cốt lõi (Định danh + Nhóm máu + Dị ứng + Bệnh nền)
-                  SectionContainer(
-                    title: 'Thông tin lâm sàng sống còn',
-                    icon: Icons.medical_information_outlined,
-                    bottomSpacing: AppLayoutTokens.sectionGap,
-                    child: Column(
-                      children: [
-                        IcePatientSnapshotCard(patient: state.patient),
-                        const SizedBox(height: AppLayoutTokens.cardGap),
-                        IceAllergyWarningCard(warning: state.allergyWarning),
-                        const SizedBox(height: AppLayoutTokens.cardGap),
-                        IceChronicConditionsCard(
-                          conditions: state.chronicConditions,
-                        ),
-                      ],
+                  children: [
+                    // Cụm 1: Banner thông báo & Hành động gọi cấp cứu 1 chạm
+                    const IceEmergencyBanner(),
+                    const SizedBox(height: AppLayoutTokens.cardGap),
+                    IceCallActionsSection(
+                      primaryContact: state.primaryContact,
+                      doctorContact: state.doctorContact,
+                      hotline115: state.hotline115,
+                      onCallPrimary: _viewModel.callPrimaryContact,
+                      onCallDoctor: _viewModel.callDoctor,
+                      onCall115: _viewModel.callEmergency115,
                     ),
-                  ),
+                    const SizedBox(height: AppLayoutTokens.sectionGap),
 
-                  // Cụm 3: Mã QR Bác sĩ & Hiển thị màn hình khóa
-                  SectionContainer(
-                    title: 'Chia sẻ nhanh & Tiện ích',
-                    icon: Icons.qr_code_scanner_rounded,
-                    bottomSpacing: 20,
-                    child: Column(
-                      children: [
-                        IceQrModuleCard(
-                          qrPayload: _buildEmergencyQrPayload(state),
-                          onExpandQr: () => showFullScreenEmergencyQrDialog(
-                            context,
-                            qrPayload: _buildEmergencyQrPayload(state),
-                          ),
-                        ),
-                        if (!widget.readOnlyLockMode) ...[
+                    // Cụm 2: Dữ liệu sinh tồn cốt lõi
+                    SectionContainer(
+                      title: 'Thông tin lâm sàng sống còn',
+                      icon: Icons.medical_information_outlined,
+                      bottomSpacing: AppLayoutTokens.sectionGap,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          IcePatientSnapshotCard(patient: state.patient),
                           const SizedBox(height: AppLayoutTokens.cardGap),
-                          IceLockScreenWidgetCard(
-                            isEnabled: state.isLockScreenWidgetEnabled,
-                            onToggle: _viewModel.toggleLockScreenWidget,
+                          IceAllergyWarningCard(warning: state.allergyWarning),
+                          const SizedBox(height: AppLayoutTokens.cardGap),
+                          IceChronicConditionsCard(
+                            conditions: state.chronicConditions,
                           ),
                         ],
-                      ],
-                    ),
-                  ),
-
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      SvgPicture.asset(
-                        'assets/icons/ic_verified_shield.svg',
-                        width: 10,
-                        height: 12.5,
                       ),
-                      const SizedBox(width: 6),
-                      Flexible(
-                        child: Text(
-                          state.verifiedFooterText,
-                          style: const TextStyle(
-                            fontSize: 11,
-                            color: AppColors.iceTextMuted,
+                    ),
+
+                    // Cụm 3: Mã QR Bác sĩ & Hiển thị màn hình khóa
+                    SectionContainer(
+                      title: 'Chia sẻ nhanh & Tiện ích',
+                      icon: Icons.qr_code_scanner_rounded,
+                      bottomSpacing: AppLayoutTokens.sectionGap,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          IceQrModuleCard(
+                            qrPayload: _buildEmergencyQrPayload(state),
+                            onExpandQr: () => showFullScreenEmergencyQrDialog(
+                              context,
+                              qrPayload: _buildEmergencyQrPayload(state),
+                            ),
+                          ),
+                          if (!widget.readOnlyLockMode) ...[
+                            const SizedBox(height: AppLayoutTokens.cardGap),
+                            IceLockScreenWidgetCard(
+                              isEnabled: state.isLockScreenWidgetEnabled,
+                              onToggle: _viewModel.toggleLockScreenWidget,
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(top: 4),
+                          child: SvgPicture.asset(
+                            'assets/icons/ic_verified_shield.svg',
+                            width: 16,
+                            height: 18,
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-              Positioned(
-                top: 0,
-                left: 0,
-                right: 0,
-                child: IceHeader(
-                  readOnlyLockMode: widget.readOnlyLockMode,
-                  onBackToLock: () => Navigator.of(context).maybePop(),
-                ),
-              ),
-              if (widget.showBottomNav && !widget.readOnlyLockMode)
-                Positioned(
-                  bottom: 0,
-                  left: 0,
-                  right: 0,
-                  child: IceBottomNavBar(
-                    selectedIndex: state.selectedNavIndex,
-                    onSelectTab: (index) {
-                      if (index == 2) return;
-                      Navigator.pushReplacement(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => MainShellScreen(initialIndex: index),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            state.verifiedFooterText,
+                            textAlign: TextAlign.left,
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w400,
+                              color: AppColors.iceTextSlate,
+                              height: 1.45,
+                            ),
+                          ),
                         ),
-                      );
-                    },
-                  ),
+                      ],
+                    ),
+                  ],
                 ),
+              ),
             ],
           ),
         );

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../../../../core/theme/app_colors.dart';
 import '../../viewmodel/vital_reports_state.dart';
 
 class VitalChartPainter extends CustomPainter {
@@ -18,10 +19,10 @@ class VitalChartPainter extends CustomPainter {
 
     final double width = size.width;
     final double height = size.height;
-    final double topPad = 24.0;
-    final double botPad = 28.0;
+    const double topPad = 28.0;
+    const double botPad = 16.0;
     final double chartHeight = height - topPad - botPad;
-    final double rightMargin = 78.0; // Space for threshold labels
+    const double rightMargin = 44.0;
     final double chartWidth = width - rightMargin;
 
     double getY(double val) {
@@ -33,44 +34,50 @@ class VitalChartPainter extends CustomPainter {
     final double y120 = getY(120);
     final double y80 = getY(80);
 
-    // 1. Subtle background zones
-    final zoneRedPaint = Paint()..color = const Color(0x0DBB0112);
-    final zoneYellowPaint = Paint()..color = const Color(0x0DFBBF24);
-    final zoneGreenPaint = Paint()..color = const Color(0x0D10B981);
+    // 1. Vùng màu nền sinh lý nhẹ nhàng
+    final zoneRedPaint = Paint()
+      ..color = AppColors.reportZoneRed.withValues(alpha: 0.06);
+    final zoneYellowPaint = Paint()
+      ..color = AppColors.reportZoneYellow.withValues(alpha: 0.07);
+    final zoneGreenPaint = Paint()
+      ..color = AppColors.reportZoneGreen.withValues(alpha: 0.06);
 
     canvas.drawRect(Rect.fromLTRB(0, topPad, chartWidth, y140), zoneRedPaint);
     canvas.drawRect(Rect.fromLTRB(0, y140, chartWidth, y120), zoneYellowPaint);
-    canvas.drawRect(Rect.fromLTRB(0, y120, chartWidth, height - botPad), zoneGreenPaint);
+    canvas.drawRect(
+      Rect.fromLTRB(0, y120, chartWidth, height - botPad),
+      zoneGreenPaint,
+    );
 
-    // 2. Threshold dashed lines and labels
+    // 2. Đường ngưỡng đứt nét và chỉ số >= 14px rõ nét
     _drawThresholdLine(
       canvas: canvas,
       y: y140,
       width: chartWidth,
-      label: '140 THA',
-      color: const Color(0xFFBA1A1A),
-      labelX: chartWidth + 6,
+      label: '140',
+      color: AppColors.reportZoneRed,
+      labelX: chartWidth + 8,
     );
 
     _drawThresholdLine(
       canvas: canvas,
       y: y120,
       width: chartWidth,
-      label: '120 Ngưỡng',
-      color: const Color(0xFF2563EB),
-      labelX: chartWidth + 6,
+      label: '120',
+      color: AppColors.accent,
+      labelX: chartWidth + 8,
     );
 
     _drawThresholdLine(
       canvas: canvas,
       y: y80,
       width: chartWidth,
-      label: '80 Tâm trương',
-      color: const Color(0xFF163E75),
-      labelX: chartWidth + 6,
+      label: '80',
+      color: AppColors.primaryDark,
+      labelX: chartWidth + 8,
     );
 
-    // 3. Compute point coordinates
+    // 3. Tọa độ điểm đo
     final int count = points.length;
     final double stepX = chartWidth / (count > 1 ? count - 1 : 1);
 
@@ -85,58 +92,56 @@ class VitalChartPainter extends CustomPainter {
       diastolicOffsets.add(Offset(x, yDia));
     }
 
-    // 4. Draw smooth bezier curve for Systolic (Tâm thu)
+    // 4. Đường biểu diễn Tâm thu
     _drawSmoothCurve(
       canvas: canvas,
       offsets: systolicOffsets,
-      strokeColor: const Color(0xFF0E9F6E),
-      strokeWidth: 2.5,
+      strokeColor: AppColors.reportTeal,
+      strokeWidth: 3.0,
     );
 
-    // 5. Draw smooth bezier curve for Diastolic (Tâm trương)
+    // 5. Đường biểu diễn Tâm trương
     _drawSmoothCurve(
       canvas: canvas,
       offsets: diastolicOffsets,
-      strokeColor: const Color(0xFF1E56A0),
-      strokeWidth: 2.0,
+      strokeColor: AppColors.primary,
+      strokeWidth: 2.5,
     );
 
-    // 6. Draw dots on points
+    // 6. Các nút điểm đo rõ nét cho người lớn tuổi
     for (int i = 0; i < count; i++) {
       final isLast = points[i].isLatest;
 
-      // Systolic dot
       final sysCenter = systolicOffsets[i];
       canvas.drawCircle(
         sysCenter,
-        isLast ? 5.0 : 4.0,
-        Paint()..color = Colors.white,
+        isLast ? 6.5 : 5.0,
+        Paint()..color = AppColors.surfaceLight,
       );
       canvas.drawCircle(
         sysCenter,
-        isLast ? 4.0 : 3.0,
-        Paint()..color = const Color(0xFF0E9F6E),
+        isLast ? 5.0 : 3.5,
+        Paint()..color = AppColors.reportTeal,
       );
 
-      // Diastolic dot
       final diaCenter = diastolicOffsets[i];
       canvas.drawCircle(
         diaCenter,
-        isLast ? 4.5 : 3.5,
-        Paint()..color = Colors.white,
+        isLast ? 6.0 : 4.5,
+        Paint()..color = AppColors.surfaceLight,
       );
       canvas.drawCircle(
         diaCenter,
-        isLast ? 3.5 : 2.5,
-        Paint()..color = const Color(0xFF1E56A0),
+        isLast ? 4.5 : 3.0,
+        Paint()..color = AppColors.primary,
       );
 
-      // Callout tooltip on the latest point
       if (isLast) {
         _drawCalloutBadge(
           canvas: canvas,
           anchor: sysCenter,
-          text: '118/78',
+          maxWidth: chartWidth,
+          text: '${points[i].systolic}/${points[i].diastolic}',
         );
       }
     }
@@ -151,12 +156,11 @@ class VitalChartPainter extends CustomPainter {
     required double labelX,
   }) {
     final linePaint = Paint()
-      ..color = color.withValues(alpha: 0.5)
-      ..strokeWidth = 1.0
+      ..color = color.withValues(alpha: 0.55)
+      ..strokeWidth = 1.5
       ..style = PaintingStyle.stroke;
 
-    // Draw dashed line
-    const dashWidth = 4.0;
+    const dashWidth = 5.0;
     const dashSpace = 4.0;
     double startX = 0;
     while (startX < width) {
@@ -168,15 +172,14 @@ class VitalChartPainter extends CustomPainter {
       startX += dashWidth + dashSpace;
     }
 
-    // Draw label
     final textPainter = TextPainter(
       text: TextSpan(
         text: label,
         style: TextStyle(
-          fontFamily: 'Courier',
-          fontSize: 9.0,
-          fontWeight: FontWeight.w700,
+          fontSize: 14,
+          fontWeight: FontWeight.w600,
           color: color,
+          height: 1.2,
         ),
       ),
       textDirection: TextDirection.ltr,
@@ -216,6 +219,7 @@ class VitalChartPainter extends CustomPainter {
   void _drawCalloutBadge({
     required Canvas canvas,
     required Offset anchor,
+    required double maxWidth,
     required String text,
   }) {
     final textPainter = TextPainter(
@@ -223,44 +227,36 @@ class VitalChartPainter extends CustomPainter {
         text: text,
         style: const TextStyle(
           color: Colors.white,
-          fontSize: 10,
+          fontSize: 14,
           fontWeight: FontWeight.w700,
-          letterSpacing: 0.3,
+          height: 1.2,
         ),
       ),
       textDirection: TextDirection.ltr,
     );
     textPainter.layout();
 
-    final badgeWidth = textPainter.width + 12;
-    final badgeHeight = textPainter.height + 6;
+    final badgeWidth = textPainter.width + 16;
+    final badgeHeight = textPainter.height + 8;
+    final rawLeft = anchor.dx - badgeWidth + 8;
+    final clampedLeft = rawLeft.clamp(0.0, (maxWidth - badgeWidth).clamp(0.0, maxWidth));
+    final top = (anchor.dy - badgeHeight - 10).clamp(0.0, 200.0);
+
     final badgeRect = RRect.fromRectAndRadius(
-      Rect.fromCenter(
-        center: Offset(anchor.dx - 14, anchor.dy - 18),
-        width: badgeWidth,
-        height: badgeHeight,
-      ),
-      const Radius.circular(6),
+      Rect.fromLTWH(clampedLeft, top, badgeWidth, badgeHeight),
+      const Radius.circular(8),
     );
 
-    // Shadow
-    canvas.drawRRect(
-      badgeRect.shift(const Offset(0, 2)),
-      Paint()..color = const Color(0x26000000),
-    );
-
-    // Pill background
     canvas.drawRRect(
       badgeRect,
-      Paint()..color = const Color(0xFF1E56A0),
+      Paint()..color = AppColors.primary,
     );
 
-    // Text inside
     textPainter.paint(
       canvas,
       Offset(
-        badgeRect.left + 6,
-        badgeRect.top + 3,
+        badgeRect.left + 8,
+        badgeRect.top + 4,
       ),
     );
   }
@@ -270,4 +266,3 @@ class VitalChartPainter extends CustomPainter {
     return oldDelegate.points != points;
   }
 }
-

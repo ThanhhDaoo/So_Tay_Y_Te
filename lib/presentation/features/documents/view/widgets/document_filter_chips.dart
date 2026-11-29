@@ -21,54 +21,76 @@ class DocumentFilterChips extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
             Text(
               'PHÂN LOẠI TÀI LIỆU',
-              style: AppTypography.caption.copyWith(
-                fontSize: 11,
-                fontWeight: FontWeight.w700,
-                letterSpacing: 0.55,
-                color: const Color(0xFF475467),
+              textAlign: TextAlign.left,
+              style: AppTypography.heading2.copyWith(
+                fontSize: 20,
+                fontWeight: FontWeight.w600,
+                color: AppColors.iceTextNavy,
+                height: 1.4,
               ),
             ),
-            InkWell(
-              onTap: onFilterTap,
-              borderRadius: BorderRadius.circular(6),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    SvgPicture.asset(
-                      'assets/icons/ic_doc_filter.svg',
-                      width: 12,
-                      height: 12,
-                      colorFilter: const ColorFilter.mode(
-                        Color(0xFF0E9F6E),
-                        BlendMode.srcIn,
+            if (onFilterTap != null)
+              Material(
+                color: AppColors.surfaceLight,
+                borderRadius: BorderRadius.circular(12),
+                child: InkWell(
+                  onTap: onFilterTap,
+                  borderRadius: BorderRadius.circular(12),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 48),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 16,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: AppColors.checkboxBorder,
+                          width: 1.5,
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          SvgPicture.asset(
+                            'assets/icons/ic_doc_filter.svg',
+                            width: 18,
+                            height: 18,
+                            colorFilter: const ColorFilter.mode(
+                              AppColors.primary,
+                              BlendMode.srcIn,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          const Text(
+                            'Bộ lọc',
+                            style: TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.primary,
+                              height: 1.4,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(width: 4),
-                    Text(
-                      'Bộ lọc',
-                      style: AppTypography.caption.copyWith(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.44,
-                        color: const Color(0xFF0E9F6E),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
-            ),
           ],
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 16),
         SizedBox(
-          height: 38,
+          height: 52,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: DocumentCategory.values.length,
@@ -78,26 +100,28 @@ class DocumentFilterChips extends StatelessWidget {
               final isSelected = cat == selectedCategory;
 
               return Material(
-                color: isSelected ? AppColors.iceAccentCream : Colors.white,
-                borderRadius: BorderRadius.circular(999),
-                elevation: 1,
-                shadowColor: const Color(0x0D000000),
+                color: isSelected
+                    ? AppColors.iceAccentCream
+                    : AppColors.surfaceLight,
+                borderRadius: BorderRadius.circular(12),
                 child: InkWell(
                   onTap: () => onSelectCategory(cat),
-                  borderRadius: BorderRadius.circular(999),
+                  borderRadius: BorderRadius.circular(12),
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 14,
-                      vertical: 6,
+                      horizontal: 16,
+                      vertical: 8,
                     ),
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(999),
+                      borderRadius: BorderRadius.circular(12),
                       border: Border.all(
                         color: isSelected
-                            ? AppColors.iceAccentCream
-                            : const Color(0xFFEAECF0),
+                            ? AppColors.primary
+                            : AppColors.checkboxBorder,
+                        width: 1.5,
                       ),
                     ),
+                    alignment: Alignment.center,
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -106,32 +130,40 @@ class DocumentFilterChips extends StatelessWidget {
                               ? '${cat.label} (${cat.count})'
                               : cat.label,
                           style: AppTypography.body.copyWith(
-                            fontSize: 13,
+                            fontSize: 16,
                             fontWeight: isSelected
-                                ? FontWeight.w700
+                                ? FontWeight.w600
                                 : FontWeight.w500,
                             color: isSelected
-                                ? const Color(0xFF101828)
+                                ? AppColors.primary
                                 : AppColors.iceTextNavy,
+                            height: 1.4,
                           ),
                         ),
                         if (cat != DocumentCategory.all) ...[
-                          const SizedBox(width: 6),
+                          const SizedBox(width: 8),
                           Container(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 6,
+                              horizontal: 8,
                               vertical: 2,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFDCE9FF),
-                              borderRadius: BorderRadius.circular(999),
+                              color: isSelected
+                                  ? AppColors.surfaceLight
+                                  : AppColors.surfaceWarm,
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(
+                                color: AppColors.checkboxBorder,
+                                width: 1.5,
+                              ),
                             ),
                             child: Text(
                               '${cat.count}',
-                              style: AppTypography.caption.copyWith(
-                                fontSize: 10,
-                                fontWeight: FontWeight.w700,
-                                color: const Color(0xFF475467),
+                              style: const TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.iceTextNavy,
+                                height: 1.4,
                               ),
                             ),
                           ),
@@ -148,4 +180,3 @@ class DocumentFilterChips extends StatelessWidget {
     );
   }
 }
-

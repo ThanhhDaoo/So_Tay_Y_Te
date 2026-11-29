@@ -17,7 +17,7 @@ class DocumentPrescriptionOcrCard extends StatelessWidget {
   static const List<ExtractedDrugItem> _drugs = [
     ExtractedDrugItem(
       name: 'Esomeprazole 40mg',
-      dosage: '1 viên • Trước ăn 30p',
+      dosage: '1 viên • Trước ăn 30 phút',
     ),
     ExtractedDrugItem(
       name: 'Amoxicillin 500mg',
@@ -36,18 +36,15 @@ class DocumentPrescriptionOcrCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFC),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFEAECF0)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0D000000),
-            blurRadius: 4,
-            offset: Offset(0, 1),
-          ),
-        ],
+        color: AppColors.surfaceLight,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: AppColors.checkboxBorder,
+          width: 1.5,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -56,75 +53,96 @@ class DocumentPrescriptionOcrCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                width: 46,
-                height: 46,
+                width: 48,
+                height: 48,
                 decoration: BoxDecoration(
-                  color: const Color(0x8099EFE5),
-                  borderRadius: BorderRadius.circular(8),
+                  color: AppColors.reportTealSoft,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: AppColors.reportTeal,
+                    width: 1.5,
+                  ),
                 ),
-                child: Center(
-                  child: SvgPicture.asset(
-                    'assets/icons/ic_doc_prescription.svg',
-                    width: 22,
-                    height: 24,
-                    colorFilter: const ColorFilter.mode(
-                      Color(0xFF0E9F6E),
-                      BlendMode.srcIn,
-                    ),
+                alignment: Alignment.center,
+                child: SvgPicture.asset(
+                  'assets/icons/ic_doc_prescription.svg',
+                  width: 22,
+                  height: 24,
+                  colorFilter: const ColorFilter.mode(
+                    AppColors.reportTeal,
+                    BlendMode.srcIn,
                   ),
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       'Đơn thuốc điều trị HP 14 ngày',
-                      style: AppTypography.heading3.copyWith(
-                        fontSize: 15.5,
-                        fontWeight: FontWeight.w700,
+                      textAlign: TextAlign.left,
+                      style: AppTypography.heading2.copyWith(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w600,
                         color: AppColors.iceTextNavy,
-                        height: 1.25,
+                        height: 1.4,
                       ),
                     ),
-                    const SizedBox(height: 3),
+                    const SizedBox(height: 8),
                     Text(
                       'BS.CKII Nguyễn Văn Bình • BV ĐH Y Dược',
+                      textAlign: TextAlign.left,
                       style: AppTypography.body.copyWith(
-                        fontSize: 12,
-                        color: const Color(0xFF475467),
+                        fontSize: 16,
+                        fontWeight: FontWeight.w400,
+                        color: AppColors.iceTextSlate,
+                        height: 1.45,
                       ),
                     ),
                   ],
                 ),
               ),
-              const SizedBox(width: 6),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
-                  color: const Color(0x1A0E9F6E),
-                  borderRadius: BorderRadius.circular(6),
+                  color: AppColors.reportTealSoft,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: AppColors.reportTeal,
+                    width: 1.5,
+                  ),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     SvgPicture.asset(
                       'assets/icons/ic_doc_ocr_success.svg',
-                      width: 13,
-                      height: 13,
+                      width: 16,
+                      height: 16,
                       colorFilter: const ColorFilter.mode(
-                        Color(0xFF0E9F6E),
+                        AppColors.reportTeal,
                         BlendMode.srcIn,
                       ),
                     ),
-                    const SizedBox(width: 4),
-                    Text(
-                      'OCR 100%',
-                      style: AppTypography.caption.copyWith(
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w700,
-                        color: const Color(0xFF0E9F6E),
+                    const SizedBox(width: 6),
+                    const Text(
+                      'OCR 100% • Đã lên lịch nhắc',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.reportTeal,
+                        height: 1.4,
                       ),
                     ),
                   ],
@@ -132,161 +150,134 @@ class DocumentPrescriptionOcrCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
           Container(
-            padding: const EdgeInsets.all(10),
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: const Color(0xFFEFF4FF),
-              borderRadius: BorderRadius.circular(8),
+              color: AppColors.iceBackground,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: AppColors.checkboxBorder,
+                width: 1.5,
+              ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      'ĐÃ BÓC TÁCH TỰ ĐỘNG (4 THUỐC)',
-                      style: AppTypography.caption.copyWith(
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 0.5,
-                        color: const Color(0xFF475467),
-                      ),
-                    ),
-                    Text(
-                      'Đã lên lịch nhắc',
-                      style: AppTypography.caption.copyWith(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: const Color(0xFF0E9F6E),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                GridView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: 6,
-                    mainAxisSpacing: 6,
-                    mainAxisExtent: 58,
+                const Text(
+                  'ĐÃ BÓC TÁCH TỰ ĐỘNG (4 THUỐC)',
+                  textAlign: TextAlign.left,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.iceTextSlate,
+                    height: 1.4,
                   ),
-                  itemCount: _drugs.length,
-                  itemBuilder: (context, index) {
-                    final drug = _drugs[index];
-                    return Material(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(4),
-                      child: InkWell(
-                        onTap: () => onDrugTap?.call(drug.name),
-                        borderRadius: BorderRadius.circular(4),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 6,
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Text(
-                                drug.name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTypography.labelSemiBold.copyWith(
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.iceTextNavy,
-                                ),
-                              ),
-                              const SizedBox(height: 2),
-                              Text(
-                                drug.dosage,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTypography.caption.copyWith(
-                                  fontSize: 10.5,
-                                  fontWeight: FontWeight.w600,
-                                  color: const Color(0xFF475467),
-                                ),
-                              ),
-                            ],
+                ),
+                const SizedBox(height: 16),
+                for (int i = 0; i < _drugs.length; i++) ...[
+                  Material(
+                    color: AppColors.surfaceLight,
+                    borderRadius: BorderRadius.circular(12),
+                    child: InkWell(
+                      onTap: () => onDrugTap?.call(_drugs[i].name),
+                      borderRadius: BorderRadius.circular(12),
+                      child: Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: AppColors.checkboxBorder,
+                            width: 1.5,
                           ),
                         ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              _drugs[i].name,
+                              textAlign: TextAlign.left,
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.iceTextNavy,
+                                height: 1.4,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              _drugs[i].dosage,
+                              textAlign: TextAlign.left,
+                              style: const TextStyle(
+                                fontSize: 15,
+                                fontWeight: FontWeight.w400,
+                                color: AppColors.iceTextSlate,
+                                height: 1.4,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    );
-                  },
-                ),
+                    ),
+                  ),
+                  if (i < _drugs.length - 1) const SizedBox(height: 8),
+                ],
               ],
             ),
           ),
-          const SizedBox(height: 12),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                children: [
-                  SvgPicture.asset(
-                    'assets/icons/ic_doc_archive.svg',
-                    width: 11,
-                    height: 14,
-                    colorFilter: const ColorFilter.mode(
-                      Color(0xFF475467),
-                      BlendMode.srcIn,
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                  Text(
-                    'Bản gốc đã lưu trữ (WebP • 210 KB)',
-                    style: AppTypography.caption.copyWith(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w600,
-                      color: const Color(0xFF475467),
-                    ),
-                  ),
-                ],
+          const SizedBox(height: 16),
+          Text(
+            'Bản gốc đã lưu trữ (WebP • 210 KB)',
+            textAlign: TextAlign.left,
+            style: AppTypography.caption.copyWith(
+              fontSize: 15,
+              fontWeight: FontWeight.w500,
+              color: AppColors.iceTextSlate,
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: onViewScannedRx,
+              icon: const Icon(
+                Icons.receipt_long_outlined,
+                size: 20,
+                color: AppColors.primary,
               ),
-              InkWell(
-                onTap: onViewScannedRx,
-                borderRadius: BorderRadius.circular(6),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 4,
-                    vertical: 2,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        'Xem toa quét',
-                        style: AppTypography.labelSemiBold.copyWith(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: const Color(0xFF0E9F6E),
-                        ),
-                      ),
-                      const SizedBox(width: 4),
-                      SvgPicture.asset(
-                        'assets/icons/ic_doc_arrow_right.svg',
-                        width: 6,
-                        height: 9,
-                        colorFilter: const ColorFilter.mode(
-                          Color(0xFF0E9F6E),
-                          BlendMode.srcIn,
-                        ),
-                      ),
-                    ],
-                  ),
+              label: const Text(
+                'Xem toa quét',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.primary,
+                  height: 1.4,
                 ),
               ),
-            ],
+              style: OutlinedButton.styleFrom(
+                backgroundColor: AppColors.surfaceLight,
+                foregroundColor: AppColors.primary,
+                minimumSize: const Size(double.infinity, 48),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 10,
+                ),
+                side: const BorderSide(
+                  color: AppColors.primary,
+                  width: 1.5,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+            ),
           ),
         ],
       ),
     );
   }
 }
-

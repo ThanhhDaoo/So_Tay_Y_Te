@@ -15,85 +15,101 @@ class IceLockScreenWidgetCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(17),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceLight,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.iceCardBorder),
-      ),
-      child: Row(
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: AppColors.textWarmBrown.withValues(alpha: 0.12),
-              shape: BoxShape.circle,
-            ),
-            alignment: Alignment.center,
-            child: SvgPicture.asset(
-              'assets/icons/ic_lockscreen_phone.svg',
-              width: 13.75,
-              height: 20.17,
+    return Material(
+      color: AppColors.surfaceLight,
+      borderRadius: BorderRadius.circular(16),
+      child: InkWell(
+        onTap: onToggle,
+        borderRadius: BorderRadius.circular(16),
+        child: Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: AppColors.checkboxBorder,
+              width: 1.5,
             ),
           ),
-          const SizedBox(width: 12),
-          const Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Widget Màn Hình Khóa',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.iceTextNavy,
-                  ),
-                ),
-                SizedBox(height: 2),
-                Text(
-                  'Hiển thị thẻ ICE ngoài màn hình khóa 24/7',
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: AppColors.iceTextSlate,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 12),
-          Semantics(
-            toggled: isEnabled,
-            label: 'Bật tắt Widget Màn Hình Khóa',
-            child: GestureDetector(
-              onTap: onToggle,
-              child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
                 width: 48,
-                height: 24,
-                padding: const EdgeInsets.all(2),
+                height: 48,
                 decoration: BoxDecoration(
-                  color: isEnabled ? AppColors.iceOlive : AppColors.divider,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: AnimatedAlign(
-                  duration: const Duration(milliseconds: 200),
-                  alignment:
-                      isEnabled ? Alignment.centerRight : Alignment.centerLeft,
-                  child: Container(
-                    width: 20,
-                    height: 20,
-                    decoration: const BoxDecoration(
-                      color: Colors.white,
-                      shape: BoxShape.circle,
-                    ),
+                  color: AppColors.iceAccentCream,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: AppColors.iceBorderCream,
+                    width: 1.5,
                   ),
+                ),
+                alignment: Alignment.center,
+                child: SvgPicture.asset(
+                  'assets/icons/ic_lockscreen_phone.svg',
+                  width: 18,
+                  height: 24,
                 ),
               ),
-            ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Widget Màn Hình Khóa',
+                      textAlign: TextAlign.left,
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.iceTextNavy,
+                        height: 1.4,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    const Text(
+                      'Hiển thị thẻ ICE ngoài màn hình khóa 24/7',
+                      textAlign: TextAlign.left,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w400,
+                        color: AppColors.iceTextSlate,
+                        height: 1.45,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      isEnabled ? 'Trạng thái: Đang bật' : 'Trạng thái: Đang tắt',
+                      textAlign: TextAlign.left,
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: isEnabled
+                            ? AppColors.reportTeal
+                            : AppColors.iceTextSlate,
+                        height: 1.4,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Semantics(
+                toggled: isEnabled,
+                label: 'Bật tắt Widget Màn Hình Khóa',
+                child: Switch(
+                  value: isEnabled,
+                  activeThumbColor: Colors.white,
+                  activeTrackColor: AppColors.primary,
+                  inactiveThumbColor: AppColors.iceTextSlate,
+                  inactiveTrackColor: AppColors.surfaceWarm,
+                  onChanged: (_) => onToggle(),
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }

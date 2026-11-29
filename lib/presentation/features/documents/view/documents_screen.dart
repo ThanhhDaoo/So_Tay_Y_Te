@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../common_widgets/layout/app_layout.dart';
+import '../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 import '../../emergency_card/view/widgets/ice_bottom_nav_bar.dart';
 import '../../main_shell/view/main_shell_screen.dart';
 import '../viewmodel/documents_state.dart';
@@ -48,9 +49,20 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text(message),
-          backgroundColor: AppColors.iceOlive,
+          content: Text(
+            message,
+            style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w500,
+              color: Colors.white,
+              height: 1.4,
+            ),
+          ),
+          backgroundColor: AppColors.primary,
           behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
         ),
       );
   }
@@ -69,7 +81,6 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.iceBackground,
-      extendBody: true,
       bottomNavigationBar: widget.showBottomNav
           ? IceBottomNavBar(
               selectedIndex: 1,
@@ -93,18 +104,11 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                   AppLayoutTokens.screenPadding,
                   16,
                   AppLayoutTokens.screenPadding,
-                  (widget.showBottomNav ? 104 : 36) + bottomPadding,
+                  32 + bottomPadding,
                 ),
                 sliver: SliverList.list(
                   children: [
-                    // Cụm 1: Trạng thái E2EE mảnh gọn + Công cụ Quét AI
-                    SecurityStorageBanner(
-                      usedStorageMb: state.usedStorageMb,
-                      savedStorageMb: state.savedStorageMb,
-                      totalStorageGb: state.totalStorageGb,
-                      docCount: state.totalDocCount,
-                    ),
-                    const SizedBox(height: AppLayoutTokens.cardGap),
+                    // Cụm 1: Công cụ Quét AI chính yếu đặt lên đầu màn hình
                     AiOcrScannerCard(
                       onScanCamera: () => AiOcrScannerModal.show(
                         context,
@@ -127,36 +131,37 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                     ),
                     const SizedBox(height: AppLayoutTokens.sectionGap),
 
-                    // Cụm 2: Phân loại & Danh sách Tài liệu gần đây
+                    // Cụm 2: Phân loại & Danh sách Tài liệu gần đây ngay trong tầm mắt
                     DocumentFilterChips(
                       selectedCategory: state.selectedCategory,
                       onSelectCategory: _viewModel.selectCategory,
                       onFilterTap: () =>
                           _showSnack('Tùy chọn bộ lọc nâng cao'),
                     ),
-                    if (state.showViewerTip) ...[
-                      const SizedBox(height: 12),
-                      DocumentViewerTipBadge(
-                        onDismiss: _viewModel.dismissViewerTip,
-                      ),
-                    ],
                     const SizedBox(height: AppLayoutTokens.sectionGap),
 
                     SectionContainer(
                       title: 'Tài Liệu Gần Đây',
+                      subtitle: 'Sắp xếp theo thời gian mới nhất',
                       bottomSpacing: AppLayoutTokens.sectionGap,
-                      trailing: const Text(
-                        'Mới nhất',
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w600,
-                          color: Color(0xFF475467),
-                        ),
-                      ),
                       child: _buildDocumentsList(state),
                     ),
 
-                    // Cụm 3: Chia sẻ QR an toàn cho Bác sĩ
+                    if (state.showViewerTip) ...[
+                      DocumentViewerTipBadge(
+                        onDismiss: _viewModel.dismissViewerTip,
+                      ),
+                      const SizedBox(height: AppLayoutTokens.cardGap),
+                    ],
+
+                    // Cụm 3: Trạng thái lưu trữ mã hóa & Chia sẻ QR cho Bác sĩ
+                    SecurityStorageBanner(
+                      usedStorageMb: state.usedStorageMb,
+                      savedStorageMb: state.savedStorageMb,
+                      totalStorageGb: state.totalStorageGb,
+                      docCount: state.totalDocCount,
+                    ),
+                    const SizedBox(height: AppLayoutTokens.cardGap),
                     ShareDoctorQuickAction(
                       onCreateQr: () => ShareDoctorQrModal.show(context),
                     ),
@@ -173,42 +178,50 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
   Widget _buildDocumentsList(DocumentsState state) {
     if (state.totalDocCount == 0) {
       return CleanCard(
-        borderColor: const Color(0xFFEAECF0),
-        padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 24),
+        backgroundColor: AppColors.surfaceLight,
+        borderColor: AppColors.checkboxBorder,
+        padding: const EdgeInsets.all(20),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
               width: 56,
               height: 56,
-              decoration: const BoxDecoration(
-                color: AppColors.surfaceWarm,
-                shape: BoxShape.circle,
-              ),
-              child: const Center(
-                child: Icon(
-                  Icons.folder_open_outlined,
-                  size: 28,
-                  color: AppColors.iceOlive,
+              decoration: BoxDecoration(
+                color: AppColors.iceAccentCream,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: AppColors.iceBorderCream,
+                  width: 1.5,
                 ),
               ),
-            ),
-            const SizedBox(height: 14),
-            const Text(
-              'Chưa Có Tài Liệu Nào',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
-                color: AppColors.iceTextNavy,
+              alignment: Alignment.center,
+              child: const Icon(
+                Icons.folder_open_outlined,
+                size: 28,
+                color: AppColors.primary,
               ),
             ),
-            const SizedBox(height: 6),
+            const SizedBox(height: 16),
+            const Text(
+              'Chưa Có Tài Liệu Nào',
+              textAlign: TextAlign.left,
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w600,
+                color: AppColors.iceTextNavy,
+                height: 1.4,
+              ),
+            ),
+            const SizedBox(height: 8),
             const Text(
               'Sử dụng chức năng chụp quét ở trên hoặc đính kèm ảnh khi thêm đợt khám mới.',
-              textAlign: TextAlign.center,
+              textAlign: TextAlign.left,
               style: TextStyle(
-                fontSize: 13,
+                fontSize: 16,
+                fontWeight: FontWeight.w400,
                 color: AppColors.iceTextSlate,
-                height: 1.4,
+                height: 1.45,
               ),
             ),
           ],
@@ -226,32 +239,60 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
 
     if (filteredDocs.isEmpty) {
       return CleanCard(
-        borderColor: const Color(0xFFEAECF0),
-        padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 20),
+        backgroundColor: AppColors.surfaceLight,
+        borderColor: AppColors.checkboxBorder,
+        padding: const EdgeInsets.all(20),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Icon(
               Icons.filter_alt_off_outlined,
               size: 32,
-              color: AppColors.iceOlive,
+              color: AppColors.primary,
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 16),
             Text(
               'Chưa có tài liệu thuộc danh mục "${state.selectedCategory.label}"',
-              textAlign: TextAlign.center,
+              textAlign: TextAlign.left,
               style: const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
+                fontSize: 18,
+                fontWeight: FontWeight.w600,
                 color: AppColors.iceTextNavy,
+                height: 1.4,
               ),
             ),
-            const SizedBox(height: 8),
-            TextButton.icon(
-              onPressed: () => _viewModel.selectCategory(DocumentCategory.all),
-              icon: const Icon(Icons.clear_all, size: 18),
-              label: const Text('Xem tất cả tài liệu'),
-              style: TextButton.styleFrom(
-                foregroundColor: AppColors.iceOlive,
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: () =>
+                    _viewModel.selectCategory(DocumentCategory.all),
+                icon: const Icon(Icons.clear_all_rounded, size: 22),
+                label: const Text(
+                  'Xem tất cả tài liệu',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                    height: 1.4,
+                  ),
+                ),
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: AppColors.surfaceLight,
+                  foregroundColor: AppColors.primary,
+                  minimumSize: const Size(double.infinity, 52),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  side: const BorderSide(
+                    color: AppColors.primary,
+                    width: 1.5,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
               ),
             ),
           ],
@@ -275,36 +316,15 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
             ),
             onDelete: () async {
               final doc = filteredDocs[i];
-              final confirm = await showDialog<bool>(
-                context: context,
-                builder: (ctx) => AlertDialog(
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  title: const Text(
-                    'Xác nhận xóa tài liệu',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
-                  ),
-                  content: Text(
+              final confirm = await SeniorConfirmDialog.show(
+                context,
+                title: 'Xác nhận xóa tài liệu',
+                message:
                     'Bạn có chắc chắn muốn xóa tài liệu "${doc.title}" khỏi kho lưu trữ không?',
-                  ),
-                  actions: [
-                    TextButton(
-                      onPressed: () => Navigator.pop(ctx, false),
-                      child: const Text('Hủy'),
-                    ),
-                    ElevatedButton(
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.redAccent,
-                        foregroundColor: Colors.white,
-                      ),
-                      onPressed: () => Navigator.pop(ctx, true),
-                      child: const Text('Xóa'),
-                    ),
-                  ],
-                ),
+                cancelLabel: 'Không, giữ lại',
+                confirmLabel: 'Có, xóa đi',
               );
-              if (confirm == true) {
+              if (confirm) {
                 await _viewModel.deleteDocument(doc.id);
                 if (mounted) {
                   _showSnack('Đã xóa tài liệu: ${doc.title}');
@@ -320,8 +340,8 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
   }
 }
 
-/// Thẻ tài liệu y tế chuẩn 3-Point Rule:
-/// (1) Danh mục & Ngày, (2) Tên tài liệu đậm rõ, (3) Cơ sở y tế 1 dòng.
+/// Thẻ tài liệu y tế chuẩn Trợ năng:
+/// Căn lề trái rõ ràng, cỡ chữ 16px - 20px, kèm nút vật lý Xem và Xóa an toàn.
 class _DynamicDocumentCard extends StatelessWidget {
   final MedicalDocumentItem doc;
   final VoidCallback onTap;
@@ -338,92 +358,190 @@ class _DynamicDocumentCard extends StatelessWidget {
     final isLocalFile = !doc.imagePath.startsWith('assets/');
     return CleanCard(
       onTap: onTap,
-      borderColor: const Color(0xFFEAECF0),
+      backgroundColor: AppColors.surfaceLight,
+      borderColor: AppColors.checkboxBorder,
       padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
-      child: Row(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(10),
-            child: Container(
-              width: 56,
-              height: 56,
-              color: AppColors.surfaceWarm,
-              child: isLocalFile && File(doc.imagePath).existsSync()
-                  ? Image.file(File(doc.imagePath), fit: BoxFit.cover)
-                  : Image.asset(
-                      doc.imagePath.startsWith('assets/')
-                          ? doc.imagePath
-                          : 'assets/images/img_doc_blood_test.png',
-                      fit: BoxFit.cover,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ClipRRect(
+                borderRadius: BorderRadius.circular(12),
+                child: Container(
+                  width: 64,
+                  height: 64,
+                  decoration: BoxDecoration(
+                    color: AppColors.surfaceWarm,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: AppColors.checkboxBorder,
+                      width: 1.5,
                     ),
-            ),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 2.5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.iceOlive.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Text(
-                        doc.category.label,
-                        style: const TextStyle(
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.iceOlive,
+                  ),
+                  child: isLocalFile && File(doc.imagePath).existsSync()
+                      ? Image.file(File(doc.imagePath), fit: BoxFit.cover)
+                      : Image.asset(
+                          doc.imagePath.startsWith('assets/')
+                              ? doc.imagePath
+                              : 'assets/images/img_doc_blood_test.png',
+                          fit: BoxFit.cover,
                         ),
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 4,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.iceAccentCream,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                              color: AppColors.iceBorderCream,
+                              width: 1.5,
+                            ),
+                          ),
+                          child: Text(
+                            doc.category.label,
+                            style: const TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.primary,
+                              height: 1.4,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          doc.date,
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.iceTextSlate,
+                            height: 1.4,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      doc.title,
+                      textAlign: TextAlign.left,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.iceTextNavy,
+                        height: 1.4,
                       ),
                     ),
+                    const SizedBox(height: 4),
                     Text(
-                      doc.date,
+                      doc.hospital,
+                      textAlign: TextAlign.left,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontSize: 11.5,
-                        color: AppColors.iceTextMuted,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w400,
+                        color: AppColors.iceTextSlate,
+                        height: 1.45,
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 6),
-                Text(
-                  doc.title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.iceTextNavy,
-                  ),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  doc.hospital,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 12,
-                    color: AppColors.iceTextSlate,
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
-          IconButton(
-            icon: const Icon(
-              Icons.delete_outline,
-              size: 20,
-              color: Colors.black38,
-            ),
-            onPressed: onDelete,
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: onTap,
+                  icon: const Icon(
+                    Icons.visibility_outlined,
+                    size: 20,
+                    color: AppColors.primary,
+                  ),
+                  label: const Text(
+                    'Xem chi tiết',
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.primary,
+                      height: 1.4,
+                    ),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: AppColors.surfaceLight,
+                    foregroundColor: AppColors.primary,
+                    minimumSize: const Size(0, 48),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
+                    side: const BorderSide(
+                      color: AppColors.primary,
+                      width: 1.5,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              OutlinedButton.icon(
+                onPressed: onDelete,
+                icon: const Icon(
+                  Icons.delete_outline_rounded,
+                  size: 20,
+                  color: AppColors.error,
+                ),
+                label: const Text(
+                  'Xóa',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.error,
+                    height: 1.4,
+                  ),
+                ),
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: AppColors.surfaceLight,
+                  foregroundColor: AppColors.error,
+                  minimumSize: const Size(96, 48),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 10,
+                  ),
+                  side: const BorderSide(
+                    color: AppColors.error,
+                    width: 1.5,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),

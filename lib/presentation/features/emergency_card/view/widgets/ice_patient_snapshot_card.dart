@@ -5,10 +5,9 @@ import '../../../../../core/widgets/safe_avatar_image.dart';
 import '../../../../common_widgets/layout/app_layout.dart';
 import '../../viewmodel/emergency_card_state.dart';
 
-/// Thẻ định danh bệnh nhân cấp cứu tuân thủ 3-Point Rule:
-/// 1. Ảnh & Họ tên bệnh nhân + Tuổi/Giới
-/// 2. Nhóm máu & Yếu tố Rh nổi bật lớn
-/// 3. Dòng tóm tắt thể trạng 1 dòng (chạm để mở chi tiết Chiều cao, Cân nặng, Hiến tạng).
+/// Thẻ định danh bệnh nhân cấp cứu:
+/// Căn lề trái toàn bộ, Nhóm máu Cấp 1 (30px Bold), Tên bệnh nhân Cấp 2 (20px SemiBold),
+/// nội dung >= 16px, không tràn viền 360px.
 class IcePatientSnapshotCard extends StatelessWidget {
   final PatientSnapshotInfo patient;
 
@@ -18,11 +17,14 @@ class IcePatientSnapshotCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return CleanCard(
       onTap: () => _showPatientBiometricsSheet(context),
+      backgroundColor: AppColors.surfaceLight,
+      borderColor: AppColors.checkboxBorder,
       padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Stack(
                 clipBehavior: Clip.none,
@@ -40,89 +42,52 @@ class IcePatientSnapshotCard extends StatelessWidget {
                     right: -2,
                     bottom: -2,
                     child: Container(
-                      width: 18,
-                      height: 18,
+                      width: 20,
+                      height: 20,
                       decoration: BoxDecoration(
-                        color: AppColors.iceOlive,
+                        color: AppColors.primary,
                         shape: BoxShape.circle,
-                        border: Border.all(color: Colors.white, width: 1.5),
+                        border: Border.all(
+                          color: AppColors.surfaceLight,
+                          width: 1.5,
+                        ),
                       ),
                       alignment: Alignment.center,
                       child: SvgPicture.asset(
                         'assets/icons/ic_patient_verified.svg',
-                        width: 10.5,
-                        height: 10.5,
+                        width: 12,
+                        height: 12,
                       ),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(width: 14),
+              const SizedBox(width: 16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       patient.fullName,
+                      textAlign: TextAlign.left,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontSize: 18.5,
-                        fontWeight: FontWeight.w700,
+                        fontSize: 20,
+                        fontWeight: FontWeight.w600,
                         color: AppColors.iceTextNavy,
-                        height: 1.2,
+                        height: 1.4,
                       ),
                     ),
                     const SizedBox(height: 4),
                     Text(
                       patient.demographics,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      textAlign: TextAlign.left,
                       style: const TextStyle(
-                        fontSize: 12.5,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w400,
                         color: AppColors.iceTextSlate,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 10),
-              Container(
-                constraints: const BoxConstraints(minWidth: 78),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 8,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.iceAccentCream,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.iceBorderCream),
-                ),
-                child: Column(
-                  children: [
-                    const Text(
-                      'NHÓM MÁU',
-                      style: TextStyle(
-                        fontSize: 9.5,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.textWarmBrown,
-                      ),
-                    ),
-                    Text(
-                      patient.bloodType,
-                      style: const TextStyle(
-                        fontSize: 23,
-                        fontWeight: FontWeight.w800,
-                        color: AppColors.iceTextBrownDark,
-                        height: 1.15,
-                      ),
-                    ),
-                    Text(
-                      patient.rhFactor,
-                      style: const TextStyle(
-                        fontSize: 9.5,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.iceOlive,
+                        height: 1.45,
                       ),
                     ),
                   ],
@@ -130,35 +95,101 @@ class IcePatientSnapshotCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
+
+          // Ô nổi bật Nhóm máu (30px Bold) căn lề trái
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: AppColors.iceMetricBox,
-              borderRadius: BorderRadius.circular(10),
+              color: AppColors.iceAccentCream,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: AppColors.iceBorderCream,
+                width: 1.5,
+              ),
             ),
-            child: Row(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Expanded(
-                  child: Text(
-                    'Cao ${patient.height} • Nặng ${patient.weight} • Hiến tạng: ${patient.organDonorStatus}',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.iceTextSlate,
-                    ),
+                const Text(
+                  'NHÓM MÁU & YẾU TỐ RH',
+                  textAlign: TextAlign.left,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.primary,
+                    height: 1.4,
                   ),
                 ),
-                const SizedBox(width: 6),
-                const Icon(
-                  Icons.chevron_right_rounded,
-                  size: 16,
-                  color: AppColors.iceOlive,
+                const SizedBox(height: 4),
+                Wrap(
+                  spacing: 12,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.end,
+                  children: [
+                    Text(
+                      patient.bloodType,
+                      textAlign: TextAlign.left,
+                      style: const TextStyle(
+                        fontSize: 30,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.primaryDark,
+                        height: 1.2,
+                      ),
+                    ),
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 4),
+                      child: Text(
+                        patient.rhFactor,
+                        textAlign: TextAlign.left,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.iceTextNavy,
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
+          ),
+          const SizedBox(height: 16),
+
+          Text(
+            'Cao ${patient.height} • Nặng ${patient.weight} • Hiến tạng: ${patient.organDonorStatus}',
+            textAlign: TextAlign.left,
+            style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w500,
+              color: AppColors.iceTextSlate,
+              height: 1.45,
+            ),
+          ),
+          const SizedBox(height: 12),
+          const Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Flexible(
+                child: Text(
+                  'Xem chi tiết thể trạng',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.primary,
+                    height: 1.4,
+                  ),
+                ),
+              ),
+              SizedBox(width: 4),
+              Icon(
+                Icons.chevron_right_rounded,
+                size: 22,
+                color: AppColors.primary,
+              ),
+            ],
           ),
         ],
       ),
@@ -169,47 +200,99 @@ class IcePatientSnapshotCard extends StatelessWidget {
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
     showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (ctx) => Container(
         padding: EdgeInsets.fromLTRB(
           AppLayoutTokens.screenPadding,
-          12,
+          16,
           AppLayoutTokens.screenPadding,
           bottomPadding + 24,
         ),
         decoration: const BoxDecoration(
           color: AppColors.iceBackground,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+          border: Border(
+            top: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
+          ),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: AppColors.iceCardBorder,
-                borderRadius: BorderRadius.circular(999),
-              ),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        patient.fullName,
+                        textAlign: TextAlign.left,
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.iceTextNavy,
+                          height: 1.4,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      const Text(
+                        'Thông số sinh trắc & Hiến tạng cấp cứu',
+                        textAlign: TextAlign.left,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w400,
+                          color: AppColors.iceTextSlate,
+                          height: 1.45,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                OutlinedButton.icon(
+                  onPressed: () => Navigator.pop(ctx),
+                  icon: const Icon(Icons.close_rounded, size: 20),
+                  label: const Text(
+                    'Đóng',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      height: 1.4,
+                    ),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: AppColors.surfaceLight,
+                    foregroundColor: AppColors.iceTextNavy,
+                    minimumSize: const Size(88, 48),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    side: const BorderSide(
+                      color: AppColors.checkboxBorder,
+                      width: 1.5,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 16),
-            SectionHeader(
-              title: patient.fullName,
-              subtitle: 'Thông số sinh trắc & Hiến tạng cấp cứu',
-              icon: Icons.person_outline_rounded,
-              trailing: IconButton(
-                onPressed: () => Navigator.pop(ctx),
-                icon: const Icon(
-                  Icons.close_rounded,
-                  color: AppColors.iceTextMuted,
-                ),
-              ),
-            ),
-            const SizedBox(height: 12),
             CleanCard(
+              backgroundColor: AppColors.surfaceLight,
+              borderColor: AppColors.checkboxBorder,
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  KeyValueRow(label: 'Nhân khẩu học', value: patient.demographics),
+                  KeyValueRow(
+                    label: 'Nhân khẩu học',
+                    value: patient.demographics,
+                  ),
                   KeyValueRow(
                     label: 'Nhóm máu',
                     value: '${patient.bloodType} (${patient.rhFactor})',

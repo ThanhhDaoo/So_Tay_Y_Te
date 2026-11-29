@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../../core/theme/app_colors.dart';
@@ -7,8 +6,8 @@ import '../../../../common_widgets/layout/app_layout.dart';
 import '../../viewmodel/vital_reports_state.dart';
 
 /// Thẻ tóm tắt Xuất Bệnh Án A4 Chuẩn Y Tế:
-/// Mặt ngoài hiển thị bản tóm tắt gọn (Quốc hiệu, Chủ hồ sơ, Cảnh báo dị ứng 1 dòng, nút Phóng to),
-/// đẩy toàn bộ trang giấy A4 chi tiết (Đơn thuốc, 3 đợt khám, Chữ ký số) vào Modal xem trước hỗ trợ zoom.
+/// Toàn bộ cỡ chữ >= 14px - 20px dễ đọc cho người 45-70 tuổi,
+/// căn lề trái nội dung lâm sàng (chỉ căn giữa quốc hiệu hành chính), viền 1.5px rõ nét.
 class A4MedicalSummaryPreview extends StatelessWidget {
   final VitalReportsState state;
 
@@ -21,88 +20,57 @@ class A4MedicalSummaryPreview extends StatelessWidget {
   Widget build(BuildContext context) {
     return CleanCard(
       onTap: () => _showFullA4Modal(context),
-      borderColor: AppColors.reportBorderLight,
+      backgroundColor: AppColors.surfaceLight,
+      borderColor: AppColors.checkboxBorder,
       padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Header Row
           Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Expanded(
-                child: Row(
-                  children: [
-                    Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        color: AppColors.reportZoneRed.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      alignment: Alignment.center,
-                      child: SvgPicture.asset(
-                        'assets/icons/ic_report_pdf_export_header.svg',
-                        width: 20,
-                        height: 20,
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'Xuất Bệnh Án A4 Chuẩn Y Tế',
-                            style: AppTypography.heading3.copyWith(
-                              fontSize: 16.5,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.reportTextDark,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            'Hồ sơ ${state.dossierCode} • Chuẩn HL7 / FHIR',
-                            style: const TextStyle(
-                              fontSize: 11.5,
-                              color: AppColors.reportTextMuted,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: AppColors.iceDangerBg,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: AppColors.error,
+                    width: 1.5,
+                  ),
+                ),
+                alignment: Alignment.center,
+                child: SvgPicture.asset(
+                  'assets/icons/ic_report_pdf_export_header.svg',
+                  width: 24,
+                  height: 24,
                 ),
               ),
-              const SizedBox(width: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 5,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.reportCream,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: const Row(
-                  mainAxisSize: MainAxisSize.min,
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(
-                      Icons.zoom_in_rounded,
-                      size: 14,
-                      color: AppColors.reportCreamDark,
-                    ),
-                    SizedBox(width: 4),
                     Text(
-                      'Xem bản A4',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.reportCreamDark,
+                      'Xuất Bệnh Án A4 Chuẩn Y Tế',
+                      textAlign: TextAlign.left,
+                      style: AppTypography.heading2.copyWith(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.iceTextNavy,
+                        height: 1.4,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Hồ sơ ${state.dossierCode} • Chuẩn HL7 / FHIR',
+                      textAlign: TextAlign.left,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w400,
+                        color: AppColors.iceTextSlate,
+                        height: 1.45,
                       ),
                     ),
                   ],
@@ -110,127 +78,152 @@ class A4MedicalSummaryPreview extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 16),
 
-          // Tóm tắt gọn đầu tờ A4 (3 điểm dữ liệu, không nhồi bảng dài chữ siêu nhỏ)
+          // Tóm tắt đầu tờ A4 cỡ chữ lớn >= 14px - 18px, không tràn 360px
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: const Color(0xFFF9FAFE),
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.reportBorderLight),
+              color: AppColors.iceBackground,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: AppColors.checkboxBorder,
+                width: 1.5,
+              ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                const Center(
+                  child: Text(
+                    'CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.iceTextNavy,
+                      height: 1.4,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                const Divider(height: 1, color: AppColors.divider),
+                const SizedBox(height: 12),
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Flexible(
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          SvgPicture.asset(
-                            'assets/icons/ic_report_medvault_seal.svg',
-                            width: 15,
-                            height: 15,
-                          ),
-                          const SizedBox(width: 5),
-                          const Flexible(
-                            child: Text(
-                              'HỆ THỐNG MEDVAULT EHR',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.reportTeal,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
+                    SvgPicture.asset(
+                      'assets/icons/ic_report_medvault_seal.svg',
+                      width: 18,
+                      height: 18,
                     ),
                     const SizedBox(width: 8),
-                    const Flexible(
+                    const Expanded(
                       child: Text(
-                        'CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        'HỆ THỐNG MEDVAULT EHR',
+                        textAlign: TextAlign.left,
                         style: TextStyle(
-                          fontSize: 9.5,
+                          fontSize: 15,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.reportTextMuted,
+                          color: AppColors.reportTeal,
+                          height: 1.4,
                         ),
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 8),
                 Text(
                   '${state.patientName} • Máu ${state.patientBloodGroup}',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.left,
                   style: const TextStyle(
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.reportTextDark,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.iceTextNavy,
+                    height: 1.4,
                   ),
                 ),
-                const SizedBox(height: 6),
+                const SizedBox(height: 12),
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 7,
-                  ),
+                  padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
                     color: state.hasSevereAllergy
                         ? AppColors.reportAllergyBannerBg
-                        : const Color(0xFFEEF4FF),
-                    borderRadius: BorderRadius.circular(8),
+                        : AppColors.iceAccentCream,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: state.hasSevereAllergy
+                          ? AppColors.error
+                          : AppColors.iceBorderCream,
+                      width: 1.5,
+                    ),
                   ),
                   child: Text(
                     state.allergyBannerText,
-                    maxLines: 1,
+                    textAlign: TextAlign.left,
+                    maxLines: 3,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w700,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
                       color: state.hasSevereAllergy
                           ? AppColors.reportAllergyTextRed
-                          : AppColors.iceTextSlate,
+                          : AppColors.iceTextNavy,
+                      height: 1.45,
                     ),
                   ),
                 ),
-                const SizedBox(height: 10),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        'Gồm ${state.activePrescriptions.length} đơn thuốc & ${state.recentEncounters.length} đợt khám gần nhất',
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: AppColors.reportTextSlate,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    const Text(
-                      'Chạm để phóng to ›',
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.reportTeal,
-                      ),
-                    ),
-                  ],
+                const SizedBox(height: 12),
+                Text(
+                  'Gồm ${state.activePrescriptions.length} đơn thuốc & ${state.recentEncounters.length} đợt khám gần nhất',
+                  textAlign: TextAlign.left,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w400,
+                    color: AppColors.iceTextSlate,
+                    height: 1.45,
+                  ),
                 ),
               ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            child: OutlinedButton.icon(
+              onPressed: () => _showFullA4Modal(context),
+              icon: const Icon(
+                Icons.zoom_in_rounded,
+                size: 22,
+                color: AppColors.primary,
+              ),
+              label: const Text(
+                'Xem bản A4',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.primary,
+                  height: 1.4,
+                ),
+              ),
+              style: OutlinedButton.styleFrom(
+                backgroundColor: AppColors.surfaceLight,
+                foregroundColor: AppColors.primary,
+                minimumSize: const Size(double.infinity, 52),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
+                side: const BorderSide(
+                  color: AppColors.primary,
+                  width: 1.5,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
             ),
           ),
         ],
@@ -246,46 +239,102 @@ class A4MedicalSummaryPreview extends StatelessWidget {
       backgroundColor: Colors.transparent,
       builder: (ctx) => Container(
         height: MediaQuery.sizeOf(ctx).height * 0.88,
-        padding: EdgeInsets.fromLTRB(
-          AppLayoutTokens.screenPadding,
-          12,
-          AppLayoutTokens.screenPadding,
-          bottomPadding + 20,
-        ),
         decoration: const BoxDecoration(
-          color: AppColors.reportBackground,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          color: AppColors.iceBackground,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+          border: Border(
+            top: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
+          ),
         ),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              width: 40,
-              height: 4,
-              decoration: BoxDecoration(
-                color: AppColors.reportBorderLight,
-                borderRadius: BorderRadius.circular(999),
-              ),
-            ),
-            const SizedBox(height: 14),
-            SectionHeader(
-              title: 'Bản Xem Trước Bệnh Án A4',
-              subtitle: 'Vuốt hoặc chụm 2 ngón tay để phóng to trang in',
-              icon: Icons.description_outlined,
-              iconColor: AppColors.reportTeal,
-              trailing: IconButton(
-                onPressed: () => Navigator.pop(ctx),
-                icon: const Icon(
-                  Icons.close_rounded,
-                  color: AppColors.reportTextMuted,
+              padding: const EdgeInsets.all(16),
+              decoration: const BoxDecoration(
+                color: AppColors.surfaceLight,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+                border: Border(
+                  bottom: BorderSide(
+                    color: AppColors.checkboxBorder,
+                    width: 1.5,
+                  ),
                 ),
               ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Bản Xem Trước Bệnh Án A4',
+                          textAlign: TextAlign.left,
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.iceTextNavy,
+                            height: 1.4,
+                          ),
+                        ),
+                        SizedBox(height: 4),
+                        Text(
+                          'Vuốt hoặc chụm 2 ngón tay để phóng to trang in',
+                          textAlign: TextAlign.left,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w400,
+                            color: AppColors.iceTextSlate,
+                            height: 1.45,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  OutlinedButton.icon(
+                    onPressed: () => Navigator.pop(ctx),
+                    icon: const Icon(Icons.close_rounded, size: 20),
+                    label: const Text(
+                      'Đóng',
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        height: 1.4,
+                      ),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor: AppColors.surfaceLight,
+                      foregroundColor: AppColors.iceTextNavy,
+                      minimumSize: const Size(88, 48),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      side: const BorderSide(
+                        color: AppColors.checkboxBorder,
+                        width: 1.5,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
-            const SizedBox(height: 12),
             Expanded(
               child: InteractiveViewer(
                 minScale: 0.9,
                 maxScale: 2.8,
                 child: SingleChildScrollView(
+                  padding: EdgeInsets.fromLTRB(
+                    AppLayoutTokens.screenPadding,
+                    16,
+                    AppLayoutTokens.screenPadding,
+                    24 + bottomPadding,
+                  ),
                   child: _FullA4SheetDocument(state: state),
                 ),
               ),
@@ -306,259 +355,262 @@ class _FullA4SheetDocument extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.reportCream,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Container(
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(10),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x1A000000),
-              blurRadius: 8,
-              offset: Offset(0, 3),
-            ),
-          ],
+        color: AppColors.surfaceLight,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: AppColors.checkboxBorder,
+          width: 1.5,
         ),
-        clipBehavior: Clip.antiAlias,
-        child: Stack(
-          children: [
-            Positioned(
-              right: 16,
-              top: 100,
-              child: Transform.rotate(
-                angle: -25 * (math.pi / 180),
-                child: Opacity(
-                  opacity: 0.07,
-                  child: Text(
-                    'MEDVAULT',
-                    style: AppTypography.heading1.copyWith(
-                      fontSize: 36,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: 2.0,
-                      color: AppColors.reportTeal,
-                    ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Quốc hiệu hành chính căn giữa
+          const Center(
+            child: Column(
+              children: [
+                Text(
+                  'CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM',
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.iceTextNavy,
+                    height: 1.4,
                   ),
+                  textAlign: TextAlign.center,
                 ),
-              ),
+                SizedBox(height: 4),
+                Text(
+                  'Độc lập - Tự do - Hạnh phúc',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.iceTextSlate,
+                    height: 1.4,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+              ],
             ),
-            Padding(
-              padding: const EdgeInsets.all(18),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
+          ),
+          const SizedBox(height: 16),
+          const Divider(height: 1, color: AppColors.divider),
+          const SizedBox(height: 16),
+
+          Wrap(
+            spacing: 12,
+            runSpacing: 8,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
+                  SvgPicture.asset(
+                    'assets/icons/ic_report_medvault_seal.svg',
+                    width: 18,
+                    height: 18,
+                  ),
+                  const SizedBox(width: 8),
                   const Text(
-                    'CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM',
+                    'HỆ THỐNG MEDVAULT EHR',
+                    textAlign: TextAlign.left,
                     style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      letterSpacing: 0.4,
-                      color: AppColors.reportTextDark,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.reportTeal,
+                      height: 1.4,
                     ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 2),
-                  const Text(
-                    'Độc lập - Tự do - Hạnh phúc',
-                    style: TextStyle(
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w500,
-                      color: AppColors.reportTextSlate,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 6),
-                  Container(
-                    width: 72,
-                    height: 1.5,
-                    color: AppColors.reportDividerGray,
-                  ),
-                  const SizedBox(height: 12),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Row(
-                        children: [
-                          SvgPicture.asset(
-                            'assets/icons/ic_report_medvault_seal.svg',
-                            width: 16,
-                            height: 16,
-                          ),
-                          const SizedBox(width: 6),
-                          const Text(
-                            'HỆ THỐNG MEDVAULT EHR',
-                            style: TextStyle(
-                              fontSize: 10.5,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.reportTeal,
-                            ),
-                          ),
-                        ],
-                      ),
-                      Text(
-                        'Mã hồ sơ: ${state.dossierCode}',
-                        style: const TextStyle(
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.reportCreamDark,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  const Text(
-                    'TỔNG HỢP HỒ SƠ Y TẾ & SINH HIỆU LÂM SÀNG',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.reportTextDark,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 14),
-                  Container(
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFEFF4FF).withValues(alpha: 0.6),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Column(
-                      children: [
-                        KeyValueRow(
-                          label: 'Họ và tên',
-                          value: state.patientName,
-                          valueColor: AppColors.reportTextDark,
-                        ),
-                        KeyValueRow(
-                          label: 'Ngày sinh',
-                          value: state.patientDob,
-                          valueColor: AppColors.reportTextDark,
-                        ),
-                        KeyValueRow(
-                          label: 'Nhóm máu',
-                          value: state.patientBloodGroup,
-                          valueColor: AppColors.reportZoneRed,
-                        ),
-                        KeyValueRow(
-                          label: 'CCCD / BHYT',
-                          value: state.patientNationalId,
-                          valueColor: AppColors.reportTextDark,
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(
-                      color: state.hasSevereAllergy
-                          ? AppColors.reportAllergyBannerBg
-                          : const Color(0xFFEEF4FF),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          state.hasSevereAllergy
-                              ? 'CẢNH BÁO DỊ ỨNG THUỐC NGHIÊM TRỌNG (HIGH RISK)'
-                              : 'GHI NHẬN TIỀN SỬ DỊ ỨNG THUỐC / DỊ NGUYÊN',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w700,
-                            color: state.hasSevereAllergy
-                                ? AppColors.reportZoneRed
-                                : AppColors.iceOlive,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          state.allergyBannerText,
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: state.hasSevereAllergy
-                                ? AppColors.reportAllergyTextRed
-                                : AppColors.iceTextSlate,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      'ĐƠN THUỐC ĐANG DÙNG (${state.activePrescriptions.length})',
-                      style: const TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.reportCreamDark,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  for (final rx in state.activePrescriptions)
-                    KeyValueRow(
-                      label: '${rx.order} ${rx.name}',
-                      value: rx.dosage,
-                      labelColor: AppColors.reportTextDark,
-                      valueColor: AppColors.reportTextMuted,
-                    ),
-                  const SizedBox(height: 14),
-                  const Align(
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      'TÓM TẮT ĐỢT KHÁM GẦN NHẤT',
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.reportTextDark,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  for (final enc in state.recentEncounters)
-                    KeyValueRow(
-                      label: '${enc.date} • ${enc.diagnosis}',
-                      value: '${enc.facility} (${enc.resultBadge})',
-                      labelColor: AppColors.reportTextDark,
-                      valueColor: AppColors.reportCreamDark,
-                    ),
-                  const SizedBox(height: 16),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Flexible(
-                        child: Text(
-                          state.signatureSha256,
-                          style: const TextStyle(
-                            fontSize: 10.5,
-                            fontFamily: 'Courier',
-                            color: AppColors.reportTextMuted,
-                          ),
-                        ),
-                      ),
-                      Text(
-                        state.doctorName,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          fontWeight: FontWeight.w700,
-                          fontStyle: FontStyle.italic,
-                          color: AppColors.reportTeal,
-                        ),
-                      ),
-                    ],
                   ),
                 ],
               ),
+              Text(
+                'Mã hồ sơ: ${state.dossierCode}',
+                textAlign: TextAlign.left,
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.primary,
+                  height: 1.4,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          const Text(
+            'TỔNG HỢP HỒ SƠ Y TẾ & SINH HIỆU LÂM SÀNG',
+            textAlign: TextAlign.left,
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w600,
+              color: AppColors.iceTextNavy,
+              height: 1.4,
             ),
-          ],
-        ),
+          ),
+          const SizedBox(height: 16),
+
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: AppColors.iceBackground,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: AppColors.checkboxBorder,
+                width: 1.5,
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                KeyValueRow(
+                  label: 'Họ và tên',
+                  value: state.patientName,
+                  valueColor: AppColors.iceTextNavy,
+                ),
+                KeyValueRow(
+                  label: 'Ngày sinh',
+                  value: state.patientDob,
+                  valueColor: AppColors.iceTextNavy,
+                ),
+                KeyValueRow(
+                  label: 'Nhóm máu',
+                  valueWidget: Text(
+                    state.patientBloodGroup,
+                    textAlign: TextAlign.left,
+                    style: const TextStyle(
+                      fontSize: 28,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.reportZoneRed,
+                      height: 1.3,
+                    ),
+                  ),
+                ),
+                KeyValueRow(
+                  label: 'CCCD / BHYT',
+                  value: state.patientNationalId,
+                  valueColor: AppColors.iceTextNavy,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(16),
+            decoration: BoxDecoration(
+              color: state.hasSevereAllergy
+                  ? AppColors.reportAllergyBannerBg
+                  : AppColors.iceAccentCream,
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(
+                color: state.hasSevereAllergy
+                    ? AppColors.error
+                    : AppColors.iceBorderCream,
+                width: 1.5,
+              ),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  state.hasSevereAllergy
+                      ? 'CẢNH BÁO DỊ ỨNG THUỐC NGHIÊM TRỌNG'
+                      : 'GHI NHẬN TIỀN SỬ DỊ ỨNG THUỐC / DỊ NGUYÊN',
+                  textAlign: TextAlign.left,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: state.hasSevereAllergy
+                        ? AppColors.reportZoneRed
+                        : AppColors.primary,
+                    height: 1.4,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  state.allergyBannerText,
+                  textAlign: TextAlign.left,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
+                    color: state.hasSevereAllergy
+                        ? AppColors.reportAllergyTextRed
+                        : AppColors.iceTextNavy,
+                    height: 1.45,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 24),
+
+          Text(
+            'ĐƠN THUỐC ĐANG DÙNG (${state.activePrescriptions.length})',
+            textAlign: TextAlign.left,
+            style: const TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
+              color: AppColors.primary,
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: 8),
+          for (final rx in state.activePrescriptions)
+            KeyValueRow(
+              label: '${rx.order} ${rx.name}',
+              value: rx.dosage,
+              labelColor: AppColors.iceTextNavy,
+              valueColor: AppColors.iceTextSlate,
+            ),
+          const SizedBox(height: 24),
+
+          const Text(
+            'TÓM TẮT ĐỢT KHÁM GẦN NHẤT',
+            textAlign: TextAlign.left,
+            style: TextStyle(
+              fontSize: 18,
+              fontWeight: FontWeight.w600,
+              color: AppColors.iceTextNavy,
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: 8),
+          for (final enc in state.recentEncounters)
+            KeyValueRow(
+              label: '${enc.date} • ${enc.diagnosis}',
+              value: '${enc.facility} (${enc.resultBadge})',
+              labelColor: AppColors.iceTextNavy,
+              valueColor: AppColors.primary,
+            ),
+          const SizedBox(height: 24),
+          const Divider(height: 1, color: AppColors.divider),
+          const SizedBox(height: 16),
+
+          Text(
+            'Bác sĩ xác nhận: ${state.doctorName}',
+            textAlign: TextAlign.left,
+            style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              color: AppColors.reportTeal,
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            state.signatureSha256,
+            textAlign: TextAlign.left,
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+              color: AppColors.iceTextSlate,
+              height: 1.4,
+            ),
+          ),
+        ],
       ),
     );
   }

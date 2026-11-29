@@ -1,11 +1,11 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../../core/services/user_session_manager.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/widgets/safe_avatar_image.dart';
+import '../../../../common_widgets/layout/app_layout.dart';
+import '../../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 
-/// Thanh tiêu đề kính mờ cố định phía trên của màn hình Thẻ Cấp Cứu ICE.
+/// Thanh tiêu đề nền trắng đặc rõ nét của màn hình Thẻ Cấp Cứu ICE (bỏ hiệu ứng kính mờ).
 class IceHeader extends StatelessWidget {
   final VoidCallback? onProfileTap;
   final bool readOnlyLockMode;
@@ -21,58 +21,118 @@ class IceHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final topPadding = MediaQuery.paddingOf(context).top;
+    final canPop = Navigator.of(context).canPop();
 
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-        child: Container(
-          padding: EdgeInsets.only(
-            top: topPadding + 10,
-            bottom: 10,
-            left: 20,
-            right: 20,
+    return Container(
+      padding: EdgeInsets.fromLTRB(
+        AppLayoutTokens.screenPadding,
+        topPadding + 8,
+        AppLayoutTokens.screenPadding,
+        12,
+      ),
+      decoration: const BoxDecoration(
+        color: AppColors.surfaceLight,
+        border: Border(
+          bottom: BorderSide(
+            color: AppColors.checkboxBorder,
+            width: 1.5,
           ),
-          decoration: BoxDecoration(
-            color: AppColors.iceGlassSurface,
-            border: Border(
-              bottom: BorderSide(
-                color: AppColors.iceCardBorder.withValues(alpha: 0.7),
-                width: 1,
-              ),
-            ),
-          ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Flexible(
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    if (!readOnlyLockMode && Navigator.of(context).canPop()) ...[
-                      Material(
-                        color: AppColors.iceBackground,
-                        borderRadius: BorderRadius.circular(10),
-                        child: InkWell(
-                          onTap: () => Navigator.of(context).pop(),
-                          borderRadius: BorderRadius.circular(10),
-                          child: Container(
-                            width: 36,
-                            height: 36,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(color: AppColors.iceCardBorder),
-                            ),
-                            alignment: Alignment.center,
-                            child: const Icon(
-                              Icons.arrow_back_rounded,
-                              size: 19,
-                              color: AppColors.iceTextNavy,
-                            ),
+        ),
+      ),
+      child: readOnlyLockMode
+          ? Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Material(
+                  color: AppColors.surfaceLight,
+                  borderRadius: BorderRadius.circular(12),
+                  child: InkWell(
+                    onTap:
+                        onBackToLock ?? () => Navigator.of(context).maybePop(),
+                    borderRadius: BorderRadius.circular(12),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 48),
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 10,
+                        ),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(12),
+                          border: Border.all(
+                            color: AppColors.error,
+                            width: 1.5,
                           ),
                         ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.lock_outline_rounded,
+                              size: 20,
+                              color: AppColors.error,
+                            ),
+                            SizedBox(width: 8),
+                            Text(
+                              'Quay lại khóa',
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.error,
+                                height: 1.4,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                      const SizedBox(width: 10),
-                    ],
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                const Expanded(
+                  child: Text(
+                    'Cấp Cứu ICE',
+                    textAlign: TextAlign.left,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.iceTextNavy,
+                      height: 1.4,
+                    ),
+                  ),
+                ),
+              ],
+            )
+          : canPop
+              ? Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    SeniorBackButton(
+                      onTap: () => Navigator.of(context).pop(),
+                      label: 'Quay lại',
+                    ),
+                    const SizedBox(width: 16),
+                    const Expanded(
+                      child: Text(
+                        'Cấp Cứu ICE',
+                        textAlign: TextAlign.left,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.iceTextNavy,
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
+                  ],
+                )
+              : Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
                     Image.asset(
                       'assets/images/img_sotayyte_logo.png',
                       width: 32,
@@ -80,125 +140,97 @@ class IceHeader extends StatelessWidget {
                       fit: BoxFit.contain,
                     ),
                     const SizedBox(width: 8),
-                    const Flexible(
+                    const Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
                             'SỔ TAY Y TẾ',
+                            textAlign: TextAlign.left,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: 11,
+                              fontSize: 14,
                               fontWeight: FontWeight.w600,
-                              letterSpacing: 0.55,
-                              color: AppColors.iceOlive,
-                              height: 1.2,
+                              color: AppColors.primary,
+                              height: 1.35,
                             ),
                           ),
                           Text(
                             'Cấp Cứu ICE',
+                            textAlign: TextAlign.left,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: 18,
+                              fontSize: 22,
                               fontWeight: FontWeight.w600,
                               color: AppColors.iceTextNavy,
-                              height: 1.2,
+                              height: 1.35,
                             ),
                           ),
                         ],
                       ),
                     ),
-                  ],
-                ),
-              ),
-              if (readOnlyLockMode)
-                InkWell(
-                  onTap: onBackToLock ?? () => Navigator.of(context).maybePop(),
-                  borderRadius: BorderRadius.circular(999),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 7,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.error.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(999),
-                      border: Border.all(
-                        color: AppColors.error.withValues(alpha: 0.35),
-                      ),
-                    ),
-                    child: const Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.lock_outline_rounded,
-                          size: 15,
-                          color: AppColors.error,
-                        ),
-                        SizedBox(width: 5),
-                        Text(
-                          'Quay lại khóa',
-                          style: TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.error,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                )
-              else
-                InkWell(
-                  onTap: onProfileTap,
-                  borderRadius: BorderRadius.circular(999),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 5,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.iceMetricBox,
-                      borderRadius: BorderRadius.circular(999),
-                      border: Border.all(
-                        color: AppColors.iceCardBorder.withValues(alpha: 0.6),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        ListenableBuilder(
-                          listenable: AppSessionNotifier.instance,
-                          builder: (context, _) => ClipOval(
-                            child: buildSafeAvatarImage(
-                              imageSource: AppSessionNotifier.instance.avatarUrl ?? '',
-                              fallbackAsset: 'assets/images/img_profile_avatar.png',
-                              width: 32,
-                              height: 32,
-                              fit: BoxFit.cover,
+                    if (onProfileTap != null) ...[
+                      const SizedBox(width: 8),
+                      Material(
+                        color: AppColors.surfaceLight,
+                        borderRadius: BorderRadius.circular(12),
+                        child: InkWell(
+                          onTap: onProfileTap,
+                          borderRadius: BorderRadius.circular(12),
+                          child: ConstrainedBox(
+                            constraints: const BoxConstraints(minHeight: 48),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 8,
+                              ),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(12),
+                                border: Border.all(
+                                  color: AppColors.checkboxBorder,
+                                  width: 1.5,
+                                ),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  ListenableBuilder(
+                                    listenable: AppSessionNotifier.instance,
+                                    builder: (context, _) => ClipOval(
+                                      child: buildSafeAvatarImage(
+                                        imageSource: AppSessionNotifier
+                                                .instance.avatarUrl ??
+                                            '',
+                                        fallbackAsset:
+                                            'assets/images/img_profile_avatar.png',
+                                        width: 28,
+                                        height: 28,
+                                        fit: BoxFit.cover,
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  const Text(
+                                    'Hồ sơ',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.iceTextNavy,
+                                      height: 1.4,
+                                    ),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
                         ),
-                        const SizedBox(width: 6),
-                        Padding(
-                          padding: const EdgeInsets.only(right: 4),
-                          child: SvgPicture.asset(
-                            'assets/icons/ic_chevron_down.svg',
-                            width: 9,
-                            height: 5.55,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+                      ),
+                    ],
+                  ],
                 ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

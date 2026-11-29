@@ -16,18 +16,15 @@ class DocumentBloodTestCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
+      width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFC),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFEAECF0)),
-        boxShadow: const [
-          BoxShadow(
-            color: Color(0x0D000000),
-            blurRadius: 4,
-            offset: Offset(0, 1),
-          ),
-        ],
+        color: AppColors.surfaceLight,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: AppColors.checkboxBorder,
+          width: 1.5,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -36,253 +33,224 @@ class DocumentBloodTestCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Container(
-                width: 46,
-                height: 46,
+                width: 48,
+                height: 48,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFDCE9FF),
-                  borderRadius: BorderRadius.circular(8),
+                  color: AppColors.iceAccentCream,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: AppColors.iceBorderCream,
+                    width: 1.5,
+                  ),
                 ),
-                child: Center(
-                  child: SvgPicture.asset(
-                    'assets/icons/ic_doc_blood_test.svg',
-                    width: 24,
-                    height: 18,
-                    colorFilter: const ColorFilter.mode(
-                      Color(0xFF0E9F6E),
-                      BlendMode.srcIn,
-                    ),
+                alignment: Alignment.center,
+                child: SvgPicture.asset(
+                  'assets/icons/ic_doc_blood_test.svg',
+                  width: 24,
+                  height: 20,
+                  colorFilter: const ColorFilter.mode(
+                    AppColors.primary,
+                    BlendMode.srcIn,
                   ),
                 ),
               ),
-              const SizedBox(width: 10),
+              const SizedBox(width: 16),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       'Phiếu kết quả xét nghiệm sinh hóa máu 18 chỉ số',
-                      style: AppTypography.heading3.copyWith(
-                        fontSize: 15.5,
-                        fontWeight: FontWeight.w700,
+                      textAlign: TextAlign.left,
+                      style: AppTypography.heading2.copyWith(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w600,
                         color: AppColors.iceTextNavy,
-                        height: 1.25,
+                        height: 1.4,
                       ),
                     ),
-                    const SizedBox(height: 3),
+                    const SizedBox(height: 8),
                     Text(
                       'Bệnh viện Chợ Rẫy • Khoa Sinh Hóa',
+                      textAlign: TextAlign.left,
                       style: AppTypography.body.copyWith(
-                        fontSize: 12,
-                        color: const Color(0xFF475467),
+                        fontSize: 16,
+                        fontWeight: FontWeight.w400,
+                        color: AppColors.iceTextSlate,
+                        height: 1.45,
                       ),
                     ),
                   ],
                 ),
               ),
-              InkWell(
-                onTap: onMoreTap,
-                borderRadius: BorderRadius.circular(999),
-                child: Padding(
-                  padding: const EdgeInsets.all(6),
-                  child: SvgPicture.asset(
-                    'assets/icons/ic_doc_more_dots.svg',
-                    width: 4,
-                    height: 14,
-                    colorFilter: const ColorFilter.mode(
-                      Color(0xFF475467),
-                      BlendMode.srcIn,
-                    ),
-                  ),
-                ),
-              ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
           ClipRRect(
-            borderRadius: BorderRadius.circular(8),
-            child: Stack(
-              children: [
-                SizedBox(
-                  height: 176,
-                  width: double.infinity,
-                  child: Image.asset(
-                    'assets/images/img_doc_blood_test.png',
-                    fit: BoxFit.cover,
-                  ),
+            borderRadius: BorderRadius.circular(12),
+            child: Container(
+              height: 176,
+              width: double.infinity,
+              decoration: BoxDecoration(
+                color: AppColors.surfaceWarm,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: AppColors.checkboxBorder,
+                  width: 1.5,
                 ),
-                Positioned(
-                  top: 10,
-                  left: 10,
-                  child: Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 3,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.92),
-                          borderRadius: BorderRadius.circular(4),
-                          boxShadow: const [
-                            BoxShadow(
-                              color: Color(0x0D000000),
-                              blurRadius: 2,
-                            ),
-                          ],
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            SvgPicture.asset(
-                              'assets/icons/ic_doc_compress.svg',
-                              width: 9,
-                              height: 12,
-                              colorFilter: const ColorFilter.mode(
-                                Color(0xFF0E9F6E),
-                                BlendMode.srcIn,
-                              ),
-                            ),
-                            const SizedBox(width: 4),
-                            Text(
-                              'WebP • -78%',
-                              style: AppTypography.caption.copyWith(
-                                fontSize: 10.5,
-                                fontWeight: FontWeight.w700,
-                                color: const Color(0xFF0E9F6E),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 3,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.92),
-                          borderRadius: BorderRadius.circular(4),
-                        ),
-                        child: Text(
-                          '420 KB',
-                          style: AppTypography.caption.copyWith(
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w600,
-                            color: const Color(0xFF475467),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Positioned(
-                  bottom: 10,
-                  right: 10,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xD9213145),
-                      borderRadius: BorderRadius.circular(6),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        SvgPicture.asset(
-                          'assets/icons/ic_doc_calendar.svg',
-                          width: 11,
-                          height: 12,
-                          colorFilter: const ColorFilter.mode(
-                            Color(0xFFEAF1FF),
-                            BlendMode.srcIn,
-                          ),
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          '18/04/2024',
-                          style: AppTypography.caption.copyWith(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            color: const Color(0xFFEAF1FF),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
+              ),
+              child: Image.asset(
+                'assets/images/img_doc_blood_test.png',
+                fit: BoxFit.cover,
+              ),
             ),
           ),
-          const SizedBox(height: 12),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          const SizedBox(height: 16),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
                 decoration: BoxDecoration(
-                  color: const Color(0x1A0E9F6E),
-                  borderRadius: BorderRadius.circular(999),
+                  color: AppColors.reportTealSoft,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: AppColors.reportTeal,
+                    width: 1.5,
+                  ),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     SvgPicture.asset(
                       'assets/icons/ic_doc_check_normal.svg',
-                      width: 11,
-                      height: 11,
+                      width: 16,
+                      height: 16,
                       colorFilter: const ColorFilter.mode(
-                        Color(0xFF0E9F6E),
+                        AppColors.reportTeal,
                         BlendMode.srcIn,
                       ),
                     ),
-                    const SizedBox(width: 4),
-                    Text(
+                    const SizedBox(width: 6),
+                    const Text(
                       '18/18 Bình thường',
-                      style: AppTypography.caption.copyWith(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w700,
-                        color: const Color(0xFF0E9F6E),
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.reportTeal,
+                        height: 1.4,
                       ),
                     ),
                   ],
                 ),
               ),
-              InkWell(
-                onTap: onTapDetail,
-                borderRadius: BorderRadius.circular(6),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 4,
-                    vertical: 2,
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 6,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceWarm,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: AppColors.checkboxBorder,
+                    width: 1.5,
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        'Xem chi tiết',
-                        style: AppTypography.labelSemiBold.copyWith(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: const Color(0xFF0E9F6E),
-                        ),
-                      ),
-                      const SizedBox(width: 4),
-                      SvgPicture.asset(
-                        'assets/icons/ic_doc_arrow_right.svg',
-                        width: 6,
-                        height: 9,
-                        colorFilter: const ColorFilter.mode(
-                          Color(0xFF0E9F6E),
-                          BlendMode.srcIn,
-                        ),
-                      ),
-                    ],
+                ),
+                child: const Text(
+                  '18/04/2024 • 420 KB',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.iceTextSlate,
+                    height: 1.4,
                   ),
                 ),
               ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: onTapDetail,
+                  icon: const Icon(
+                    Icons.visibility_outlined,
+                    size: 20,
+                    color: AppColors.primary,
+                  ),
+                  label: const Text(
+                    'Xem chi tiết',
+                    textAlign: TextAlign.center,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.primary,
+                      height: 1.4,
+                    ),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: AppColors.surfaceLight,
+                    foregroundColor: AppColors.primary,
+                    minimumSize: const Size(0, 48),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
+                    side: const BorderSide(
+                      color: AppColors.primary,
+                      width: 1.5,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
+              ),
+              if (onMoreTap != null) ...[
+                const SizedBox(width: 12),
+                OutlinedButton.icon(
+                  onPressed: onMoreTap,
+                  icon: const Icon(
+                    Icons.more_horiz_rounded,
+                    size: 20,
+                    color: AppColors.iceTextNavy,
+                  ),
+                  label: const Text(
+                    'Tùy chọn',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.iceTextNavy,
+                      height: 1.4,
+                    ),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: AppColors.surfaceLight,
+                    foregroundColor: AppColors.iceTextNavy,
+                    minimumSize: const Size(112, 48),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 10,
+                    ),
+                    side: const BorderSide(
+                      color: AppColors.checkboxBorder,
+                      width: 1.5,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
         ],
@@ -290,4 +258,3 @@ class DocumentBloodTestCard extends StatelessWidget {
     );
   }
 }
-

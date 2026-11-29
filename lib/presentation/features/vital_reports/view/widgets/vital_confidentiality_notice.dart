@@ -10,30 +10,37 @@ class VitalConfidentialityNotice extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(10),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: AppColors.reportNoticeBg,
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: AppColors.reportBorderLight),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: AppColors.iceAllergyBorder,
+          width: 1.5,
+        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SvgPicture.asset(
-            'assets/icons/ic_report_shield_notice.svg',
-            width: 16,
-            height: 22,
-            fit: BoxFit.contain,
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: SvgPicture.asset(
+              'assets/icons/ic_report_shield_notice.svg',
+              width: 22,
+              height: 26,
+              fit: BoxFit.contain,
+            ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 16),
           Expanded(
             child: Text(
               'Dữ liệu xuất được mã hóa 256-bit chuẩn HIPAA/GDPR y tế. Bản in PDF có mã QR xác minh trực tiếp với cơ sở khám chữa bệnh.',
-              style: AppTypography.caption.copyWith(
-                fontSize: 11.5,
+              textAlign: TextAlign.left,
+              style: AppTypography.body.copyWith(
+                fontSize: 16,
                 fontWeight: FontWeight.w400,
-                height: 1.4,
-                color: AppColors.reportTextMuted,
+                height: 1.45,
+                color: AppColors.iceTextNavy,
               ),
             ),
           ),
@@ -42,4 +49,3 @@ class VitalConfidentialityNotice extends StatelessWidget {
     );
   }
 }
-

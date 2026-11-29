@@ -1,10 +1,10 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../../core/services/user_session_manager.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_typography.dart';
 import '../../../../../core/widgets/safe_avatar_image.dart';
+import '../../../../common_widgets/layout/app_layout.dart';
+import '../../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 
 class DocumentsHeader extends StatelessWidget {
   const DocumentsHeader({
@@ -17,151 +17,155 @@ class DocumentsHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final topPadding = MediaQuery.paddingOf(context).top;
+    final canPop = Navigator.of(context).canPop();
 
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
-        child: Container(
-          padding: EdgeInsets.fromLTRB(20, topPadding + 10, 20, 12),
-          decoration: BoxDecoration(
-            color: const Color(0xCCF8F9FF),
-            border: const Border(
-              bottom: BorderSide(
-                color: Color(0xFFEAECF0),
-                width: 1,
-              ),
-            ),
-            boxShadow: const [
-              BoxShadow(
-                color: Color(0x0A000000),
-                blurRadius: 8,
-                offset: Offset(0, 1),
-              ),
-            ],
+    return Container(
+      padding: EdgeInsets.fromLTRB(
+        AppLayoutTokens.screenPadding,
+        topPadding + 8,
+        AppLayoutTokens.screenPadding,
+        16,
+      ),
+      decoration: const BoxDecoration(
+        color: AppColors.surfaceLight,
+        border: Border(
+          bottom: BorderSide(
+            color: AppColors.checkboxBorder,
+            width: 1.5,
           ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                children: [
-                  if (Navigator.of(context).canPop())
-                    Padding(
-                      padding: const EdgeInsets.only(right: 10),
-                      child: Material(
-                        color: Colors.transparent,
-                        child: InkWell(
-                          onTap: () => Navigator.of(context).pop(),
-                          borderRadius: BorderRadius.circular(999),
-                          child: Container(
-                            width: 32,
-                            height: 32,
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(
-                                color: const Color(0xFFEAECF0),
-                              ),
-                            ),
-                            child: const Center(
-                              child: Icon(
-                                Icons.arrow_back_ios_new_rounded,
-                                size: 14,
-                                color: AppColors.iceTextNavy,
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
+        ),
+      ),
+      child: canPop
+          ? Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    SeniorBackButton(
+                      onTap: () => Navigator.of(context).pop(),
+                      label: 'Quay lại',
                     ),
-                  Image.asset(
-                    'assets/images/img_sotayyte_logo.png',
-                    width: 32,
-                    height: 32,
-                    fit: BoxFit.contain,
+                    const SizedBox(width: 8),
+                    Flexible(child: _buildProfileButton()),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Text(
+                  'Kho Tài Liệu',
+                  textAlign: TextAlign.left,
+                  style: AppTypography.headerTitle.copyWith(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.iceTextNavy,
+                    height: 1.4,
                   ),
-                  const SizedBox(width: 8),
-                  Column(
+                ),
+              ],
+            )
+          : Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                Image.asset(
+                  'assets/images/img_sotayyte_logo.png',
+                  width: 32,
+                  height: 32,
+                  fit: BoxFit.contain,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
                         'SỔ TAY Y TẾ',
-                        style: AppTypography.caption.copyWith(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 0.55,
-                          color: const Color(0xFF0E9F6E),
-                          height: 1.0,
+                        textAlign: TextAlign.left,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.badge.copyWith(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.primary,
+                          height: 1.4,
                         ),
                       ),
-                      const SizedBox(height: 2),
                       Text(
                         'Kho Tài Liệu',
+                        textAlign: TextAlign.left,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
                         style: AppTypography.headerTitle.copyWith(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.36,
+                          fontSize: 22,
+                          fontWeight: FontWeight.w600,
                           color: AppColors.iceTextNavy,
-                          height: 1.2,
+                          height: 1.4,
                         ),
                       ),
                     ],
                   ),
-                ],
-              ),
-              Material(
-                color: const Color(0xFFEFF4FF),
-                borderRadius: BorderRadius.circular(999),
-                child: InkWell(
-                  onTap: onProfileTap,
-                  borderRadius: BorderRadius.circular(999),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(999),
-                      border: Border.all(
-                        color: const Color(0x66DCE9FF),
-                      ),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        ListenableBuilder(
-                          listenable: AppSessionNotifier.instance,
-                          builder: (context, _) => ClipOval(
-                            child: buildSafeAvatarImage(
-                              imageSource: AppSessionNotifier.instance.avatarUrl ?? '',
-                              fallbackAsset: 'assets/images/img_profile_avatar.png',
-                              width: 30,
-                              height: 30,
-                              fit: BoxFit.cover,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(width: 5),
-                        SvgPicture.asset(
-                          'assets/icons/ic_doc_chevron_down.svg',
-                          width: 9,
-                          height: 6,
-                          colorFilter: const ColorFilter.mode(
-                            Color(0xFF475467),
-                            BlendMode.srcIn,
-                          ),
-                        ),
-                        const SizedBox(width: 2),
-                      ],
-                    ),
-                  ),
+                ),
+                const SizedBox(width: 8),
+                _buildProfileButton(),
+              ],
+            ),
+    );
+  }
+
+  Widget _buildProfileButton() {
+    return Semantics(
+      button: true,
+      label: 'Hồ sơ cá nhân',
+      child: Material(
+        color: AppColors.surfaceLight,
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          onTap: onProfileTap,
+          borderRadius: BorderRadius.circular(12),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: AppColors.checkboxBorder,
+                  width: 1.5,
                 ),
               ),
-            ],
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  ListenableBuilder(
+                    listenable: AppSessionNotifier.instance,
+                    builder: (context, _) => ClipOval(
+                      child: buildSafeAvatarImage(
+                        imageSource:
+                            AppSessionNotifier.instance.avatarUrl ?? '',
+                        fallbackAsset: 'assets/images/img_profile_avatar.png',
+                        width: 28,
+                        height: 28,
+                        fit: BoxFit.cover,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  const Text(
+                    'Hồ sơ',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.iceTextNavy,
+                      height: 1.4,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
         ),
       ),
     );
   }
 }
-

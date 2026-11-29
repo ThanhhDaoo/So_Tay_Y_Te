@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 import '../../../../../core/di/injection_container.dart';
 import '../../../../../core/services/ocr_service.dart';
 import '../../../../../core/services/user_session_manager.dart';
+import '../../../../../core/theme/app_colors.dart';
 import '../../../../../domain/entities/medical_event.dart';
 import '../../../../../domain/entities/medicine.dart';
 import '../../../../../domain/entities/prescription.dart';
@@ -47,7 +48,8 @@ class AiOcrScannerModal extends StatefulWidget {
   State<AiOcrScannerModal> createState() => _AiOcrScannerModalState();
 }
 
-class _AiOcrScannerModalState extends State<AiOcrScannerModal> with SingleTickerProviderStateMixin {
+class _AiOcrScannerModalState extends State<AiOcrScannerModal>
+    with SingleTickerProviderStateMixin {
   late final AnimationController _animController;
   late final OcrService _ocrService;
   bool _ownsOcrService = false;
@@ -86,7 +88,9 @@ class _AiOcrScannerModalState extends State<AiOcrScannerModal> with SingleTicker
     super.dispose();
   }
 
-  Future<void> _triggerCapture({ImageSource source = ImageSource.camera}) async {
+  Future<void> _triggerCapture({
+    ImageSource source = ImageSource.camera,
+  }) async {
     setState(() => _isProcessing = true);
 
     try {
@@ -117,7 +121,12 @@ class _AiOcrScannerModalState extends State<AiOcrScannerModal> with SingleTicker
       if (mounted) {
         setState(() => _isProcessing = false);
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Không thể phân tích ảnh: $e')),
+          SnackBar(
+            content: Text(
+              'Không thể phân tích ảnh: $e',
+              style: const TextStyle(fontSize: 16, height: 1.4),
+            ),
+          ),
         );
       }
     }
@@ -132,8 +141,6 @@ class _AiOcrScannerModalState extends State<AiOcrScannerModal> with SingleTicker
       const uuid = Uuid();
       bool savedAsMedicalEvent = false;
 
-      // Nếu bóc tách được danh sách thuốc thực tế và có MedicalRecordRepository,
-      // lưu trực tiếp dưới dạng MedicalEvent (kèm attachments) để tránh lưu trùng 2 bản ghi ở Kho Tài Liệu.
       if (res != null &&
           res.medicines.isNotEmpty &&
           _scannedImagePath != null &&
@@ -183,11 +190,13 @@ class _AiOcrScannerModalState extends State<AiOcrScannerModal> with SingleTicker
           _scannedImagePath != null) {
         final findings = (res != null && res.medicines.isNotEmpty)
             ? res.medicines
-                .map((m) => {
-                      'label': m.name,
-                      'value': '${m.dosage} • ${m.instruction}',
-                      'status': 'Đã bóc tách',
-                    })
+                .map(
+                  (m) => {
+                    'label': m.name,
+                    'value': '${m.dosage} • ${m.instruction}',
+                    'status': 'Đã bóc tách',
+                  },
+                )
                 .toList()
             : <Map<String, String>>[
                 {
@@ -207,7 +216,8 @@ class _AiOcrScannerModalState extends State<AiOcrScannerModal> with SingleTicker
               : 'Toa thuốc quét bằng AI OCR',
           category: DocumentCategory.prescriptions,
           filePath: _scannedImagePath!,
-          hospital: res?.hospital?.isNotEmpty == true ? res!.hospital : 'Cơ sở y tế',
+          hospital:
+              res?.hospital?.isNotEmpty == true ? res!.hospital : 'Cơ sở y tế',
           findings: findings,
         );
       }
@@ -249,7 +259,9 @@ class _AiOcrScannerModalState extends State<AiOcrScannerModal> with SingleTicker
           .join('\n');
       lines.add('• Nội dung đọc được:\n$preview');
     } else {
-      lines.add('• Không phát hiện chữ rõ nét trên ảnh. Hãy bấm "Quét lại" và chụp thẳng góc, đủ ánh sáng.');
+      lines.add(
+        '• Không phát hiện chữ rõ nét trên ảnh. Hãy bấm "Quét lại" và chụp thẳng góc, đủ ánh sáng.',
+      );
     }
     return lines.join('\n');
   }
@@ -259,266 +271,400 @@ class _AiOcrScannerModalState extends State<AiOcrScannerModal> with SingleTicker
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
 
     return Container(
-      height: MediaQuery.of(context).size.height * 0.84,
+      height: MediaQuery.of(context).size.height * 0.88,
       decoration: const BoxDecoration(
-        color: Color(0xFF1E293B),
-        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+        color: AppColors.iceBackground,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+        border: Border(
+          top: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
+        ),
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            margin: const EdgeInsets.only(top: 12, bottom: 8),
-            width: 40,
-            height: 4,
-            decoration: BoxDecoration(
-              color: Colors.white24,
-              borderRadius: BorderRadius.circular(2),
-            ),
-          ),
-
           // Header
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          Container(
+            padding: const EdgeInsets.all(16),
+            decoration: const BoxDecoration(
+              color: AppColors.surfaceLight,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+              border: Border(
+                bottom: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
+              ),
+            ),
             child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
+                const Icon(
+                  Icons.document_scanner_outlined,
+                  color: AppColors.primary,
+                  size: 24,
+                ),
+                const SizedBox(width: 8),
                 const Expanded(
-                  child: Row(
-                    children: [
-                      Icon(Icons.document_scanner, color: Color(0xFF5CE1E6), size: 20),
-                      SizedBox(width: 8),
-                      Flexible(
-                        child: Text(
-                          'AI OCR Scanner Pro',
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Colors.white),
-                        ),
-                      ),
-                    ],
+                  child: Text(
+                    'AI OCR Scanner Pro',
+                    textAlign: TextAlign.left,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.iceTextNavy,
+                      height: 1.4,
+                    ),
                   ),
                 ),
-                IconButton(
-                  icon: const Icon(Icons.close, color: Colors.white70),
+                const SizedBox(width: 8),
+                OutlinedButton.icon(
                   onPressed: () => Navigator.pop(context),
+                  icon: const Icon(Icons.close_rounded, size: 20),
+                  label: const Text(
+                    'Đóng',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      height: 1.4,
+                    ),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: AppColors.surfaceLight,
+                    foregroundColor: AppColors.iceTextNavy,
+                    minimumSize: const Size(88, 48),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    side: const BorderSide(
+                      color: AppColors.checkboxBorder,
+                      width: 1.5,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
                 ),
               ],
             ),
           ),
 
-          // Scanner Viewport
+          // Scanner Viewport / Extracted Result
           Expanded(
             child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  Container(
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF0F172A),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: const Color(0xFF5CE1E6).withValues(alpha: 0.5), width: 1.5),
-                    ),
-                    child: ClipRRect(
-                      borderRadius: BorderRadius.circular(20),
-                      child: Stack(
-                        alignment: Alignment.center,
-                        children: [
-                          if (_scannedImagePath != null && File(_scannedImagePath!).existsSync())
-                            Image.file(
-                              File(_scannedImagePath!),
-                              fit: BoxFit.cover,
-                              width: double.infinity,
-                              height: double.infinity,
-                            )
-                          else
-                            Image.asset(
-                              'assets/images/img_doc_blood_test.png',
-                              fit: BoxFit.cover,
-                              width: double.infinity,
-                              height: double.infinity,
-                            ),
-                          Container(
-                            color: Colors.black.withValues(alpha: 0.45),
+              padding: const EdgeInsets.all(16),
+              child: Container(
+                width: double.infinity,
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceLight,
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(
+                    color: _isDone ? AppColors.success : AppColors.checkboxBorder,
+                    width: 1.5,
+                  ),
+                ),
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(14),
+                  child: _isDone
+                      ? SingleChildScrollView(
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Container(
+                                width: double.infinity,
+                                padding: const EdgeInsets.all(16),
+                                decoration: BoxDecoration(
+                                  color: AppColors.reportTealSoft,
+                                  borderRadius: BorderRadius.circular(12),
+                                  border: Border.all(
+                                    color: AppColors.success,
+                                    width: 1.5,
+                                  ),
+                                ),
+                                child: const Row(
+                                  children: [
+                                    Icon(
+                                      Icons.check_circle_rounded,
+                                      color: AppColors.success,
+                                      size: 24,
+                                    ),
+                                    SizedBox(width: 8),
+                                    Expanded(
+                                      child: Text(
+                                        'Trích Xuất Thành Công (100%)',
+                                        textAlign: TextAlign.left,
+                                        style: TextStyle(
+                                          color: AppColors.success,
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 18,
+                                          height: 1.4,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              const SizedBox(height: 16),
+                              Text(
+                                _buildExtractedSummaryText(),
+                                textAlign: TextAlign.left,
+                                style: const TextStyle(
+                                  color: AppColors.iceTextNavy,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w400,
+                                  height: 1.5,
+                                ),
+                              ),
+                            ],
                           ),
-                          if (!_isDone)
-                            Positioned(
-                              top: 0,
-                              left: 0,
-                              right: 0,
-                              bottom: 0,
+                        )
+                      : Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            if (_scannedImagePath != null &&
+                                File(_scannedImagePath!).existsSync())
+                              Image.file(
+                                File(_scannedImagePath!),
+                                fit: BoxFit.cover,
+                                width: double.infinity,
+                                height: double.infinity,
+                              )
+                            else
+                              Image.asset(
+                                'assets/images/img_doc_blood_test.png',
+                                fit: BoxFit.cover,
+                                width: double.infinity,
+                                height: double.infinity,
+                              ),
+                            Container(
+                              color: AppColors.surfaceDark.withValues(
+                                alpha: 0.45,
+                              ),
+                            ),
+                            Positioned.fill(
                               child: AnimatedBuilder(
                                 animation: _animController,
                                 builder: (context, _) {
                                   return Align(
-                                    alignment: Alignment(0, (_animController.value * 2) - 1.0),
+                                    alignment: Alignment(
+                                      0,
+                                      (_animController.value * 2) - 1.0,
+                                    ),
                                     child: Container(
                                       height: 3,
-                                      decoration: BoxDecoration(
-                                        color: const Color(0xFF5CE1E6),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: const Color(0xFF5CE1E6).withValues(alpha: 0.8),
-                                            blurRadius: 12,
-                                            spreadRadius: 2,
-                                          ),
-                                        ],
-                                      ),
+                                      color: AppColors.primaryLight,
                                     ),
                                   );
                                 },
                               ),
                             ),
-                          if (_isDone)
                             Container(
-                              constraints: const BoxConstraints(maxHeight: 340),
-                              padding: const EdgeInsets.all(16),
                               margin: const EdgeInsets.all(16),
+                              padding: const EdgeInsets.all(16),
                               decoration: BoxDecoration(
-                                color: Colors.black.withValues(alpha: 0.88),
-                                borderRadius: BorderRadius.circular(14),
-                                border: Border.all(color: const Color(0xFF00C48C)),
+                                color: AppColors.surfaceLight,
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(
+                                  color: AppColors.checkboxBorder,
+                                  width: 1.5,
+                                ),
                               ),
-                              child: SingleChildScrollView(
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const Row(
-                                      children: [
-                                        Icon(Icons.check_circle, color: Color(0xFF00C48C), size: 18),
-                                        SizedBox(width: 8),
-                                        Flexible(
-                                          child: Text(
-                                            'Trích Xuất Thành Công (100%)',
-                                            overflow: TextOverflow.ellipsis,
-                                            style: TextStyle(
-                                              color: Color(0xFF00C48C),
-                                              fontWeight: FontWeight.w700,
-                                              fontSize: 13,
-                                            ),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    const SizedBox(height: 8),
-                                    Text(
-                                      _buildExtractedSummaryText(),
-                                      style: const TextStyle(color: Colors.white, fontSize: 12.5, height: 1.45),
-                                    ),
-                                  ],
+                              child: const Text(
+                                'Đặt thẳng toa thuốc hoặc phiếu xét nghiệm ở nơi đủ ánh sáng rồi bấm nút bên dưới.',
+                                textAlign: TextAlign.left,
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w500,
+                                  color: AppColors.iceTextNavy,
+                                  height: 1.45,
                                 ),
                               ),
                             ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ],
+                          ],
+                        ),
+                ),
               ),
             ),
           ),
 
-          // Control footer
-          Padding(
-            padding: EdgeInsets.fromLTRB(20, 8, 20, 20 + bottomPadding),
+          // Control footer — xếp dọc 100% chiều ngang chống tràn trên màn 360px
+          Container(
+            padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottomPadding),
+            decoration: const BoxDecoration(
+              color: AppColors.surfaceLight,
+              border: Border(
+                top: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
+              ),
+            ),
             child: _isDone
-                ? Row(
+                ? Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      OutlinedButton(
+                      ElevatedButton.icon(
+                        onPressed: _isSaving ? null : _saveAndClose,
+                        icon: _isSaving
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  color: Colors.white,
+                                  strokeWidth: 2,
+                                ),
+                              )
+                            : const Icon(
+                                Icons.archive_outlined,
+                                size: 22,
+                                color: Colors.white,
+                              ),
+                        label: Text(
+                          _isSaving ? 'Đang lưu...' : 'Lưu Vào Kho Tài Liệu',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white,
+                            height: 1.4,
+                          ),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          foregroundColor: Colors.white,
+                          elevation: 0,
+                          shadowColor: Colors.transparent,
+                          minimumSize: const Size(double.infinity, 52),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 12,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      OutlinedButton.icon(
                         onPressed: () => setState(() {
                           _isDone = false;
                           _scannedResult = null;
                           _scannedImagePath = null;
                         }),
-                        style: OutlinedButton.styleFrom(
-                          side: const BorderSide(color: Colors.white38),
-                          minimumSize: const Size(88, 50),
-                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                        icon: const Icon(
+                          Icons.refresh_rounded,
+                          size: 22,
+                          color: AppColors.iceTextNavy,
                         ),
-                        child: const Text('Quét lại', style: TextStyle(color: Colors.white)),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: ElevatedButton.icon(
-                          onPressed: _isSaving ? null : _saveAndClose,
-                          icon: _isSaving
-                              ? const SizedBox(
-                                  width: 16,
-                                  height: 16,
-                                  child: CircularProgressIndicator(
-                                    color: Colors.white,
-                                    strokeWidth: 2,
-                                  ),
-                                )
-                              : const Icon(Icons.archive_outlined),
-                          label: Text(_isSaving ? 'Đang lưu...' : 'Lưu Vào Kho Tài Liệu'),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF00C48C),
-                            foregroundColor: Colors.white,
-                            minimumSize: const Size.fromHeight(50),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                        label: const Text(
+                          'Quét lại',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.iceTextNavy,
+                            height: 1.4,
+                          ),
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          backgroundColor: AppColors.surfaceLight,
+                          foregroundColor: AppColors.iceTextNavy,
+                          minimumSize: const Size(double.infinity, 52),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 12,
+                          ),
+                          side: const BorderSide(
+                            color: AppColors.checkboxBorder,
+                            width: 1.5,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
                           ),
                         ),
                       ),
                     ],
                   )
-                : Row(
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Expanded(
-                        child: OutlinedButton(
-                          onPressed: _isProcessing ? null : () => _triggerCapture(source: ImageSource.gallery),
-                          style: OutlinedButton.styleFrom(
-                            side: const BorderSide(color: Colors.white30),
-                            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                          ),
-                          child: const Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(Icons.photo_library_outlined, color: Colors.white70, size: 16),
-                              SizedBox(width: 4),
-                              Flexible(
-                                child: Text(
-                                  'Chọn từ album',
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(color: Colors.white, fontSize: 12),
+                      ElevatedButton.icon(
+                        onPressed: _isProcessing
+                            ? null
+                            : () => _triggerCapture(source: ImageSource.camera),
+                        icon: _isProcessing
+                            ? const SizedBox(
+                                width: 20,
+                                height: 20,
+                                child: CircularProgressIndicator(
+                                  color: Colors.white,
+                                  strokeWidth: 2,
                                 ),
+                              )
+                            : const Icon(
+                                Icons.camera_alt_outlined,
+                                size: 22,
+                                color: Colors.white,
                               ),
-                            ],
+                        label: Text(
+                          _isProcessing ? 'Đang quét...' : 'Chụp Quét',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white,
+                            height: 1.4,
+                          ),
+                        ),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.primary,
+                          foregroundColor: Colors.white,
+                          elevation: 0,
+                          shadowColor: Colors.transparent,
+                          minimumSize: const Size(double.infinity, 52),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 12,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
                           ),
                         ),
                       ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: ElevatedButton(
-                          onPressed: _isProcessing ? null : () => _triggerCapture(source: ImageSource.camera),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: const Color(0xFF5CE1E6),
-                            foregroundColor: Colors.black,
-                            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      const SizedBox(height: 12),
+                      OutlinedButton.icon(
+                        onPressed: _isProcessing
+                            ? null
+                            : () =>
+                                _triggerCapture(source: ImageSource.gallery),
+                        icon: const Icon(
+                          Icons.photo_library_outlined,
+                          size: 22,
+                          color: AppColors.primary,
+                        ),
+                        label: const Text(
+                          'Chọn từ album',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.primary,
+                            height: 1.4,
                           ),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              if (_isProcessing)
-                                const SizedBox(
-                                  width: 14,
-                                  height: 14,
-                                  child: CircularProgressIndicator(color: Colors.black, strokeWidth: 2),
-                                )
-                              else
-                                const Icon(Icons.camera_alt, size: 16),
-                              const SizedBox(width: 4),
-                              Flexible(
-                                child: Text(
-                                  _isProcessing ? 'Đang quét...' : 'Chụp Quét',
-                                  overflow: TextOverflow.ellipsis,
-                                  style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 12),
-                                ),
-                              ),
-                            ],
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          backgroundColor: AppColors.surfaceLight,
+                          foregroundColor: AppColors.primary,
+                          minimumSize: const Size(double.infinity, 52),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 12,
+                          ),
+                          side: const BorderSide(
+                            color: AppColors.primary,
+                            width: 1.5,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
                           ),
                         ),
                       ),
