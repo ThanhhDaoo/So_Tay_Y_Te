@@ -5,11 +5,8 @@ import '../../../../../core/theme/app_colors.dart';
 import '../../../../common_widgets/layout/app_layout.dart';
 import '../../viewmodel/timeline_state.dart';
 
-/// Thẻ hiển thị một đợt khám / tiêm chủng trên trục Dòng Thời Gian Bệnh Án.
-/// Tuân thủ Quy tắc 3 điểm dữ liệu (3-Point Rule):
-/// 1. Thời gian & Trạng thái (Header)
-/// 2. Tên đợt khám / Chẩn đoán chính & Cơ sở y tế (Visual Anchor, không lồng hộp)
-/// 3. Dải chỉ báo nhanh (Toa thuốc / Tài liệu / Tóm tắt nhanh) — đẩy chi tiết dài sang BottomSheet & Trang Chi tiết.
+/// Thẻ hiển thị một đợt khám / tiêm chủng trên Dòng Thời Gian Bệnh Án:
+/// Bo góc 16px, viền 1.5px rõ nét, không đổ bóng mờ, cỡ chữ >= 16px, nút bấm >= 48px có nhãn chữ.
 class TimelineRecordCard extends StatelessWidget {
   final TimelineRecordItem record;
   final VoidCallback onOpenDetail;
@@ -34,76 +31,80 @@ class TimelineRecordCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        CleanCard(
-          onTap: onOpenDetail,
-          padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Điểm 1: Thời gian + Trạng thái đợt khám
-              _buildDateAndStatusRow(),
-              const SizedBox(height: 10),
-
-              // Điểm 2: Tiêu đề đợt khám cân đối + Cơ sở khám gọn gàng
-              Text(
-                record.title,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: AppColors.iceTextNavy,
-                  height: 1.28,
-                ),
-              ),
-              const SizedBox(height: 5),
-              _buildFacilityLine(),
-
-              if (record.diagnosis != null &&
-                  record.diagnosis!.title.trim().isNotEmpty &&
-                  record.diagnosis!.title.trim() != record.title.trim()) ...[
-                const SizedBox(height: 6),
-                Text(
-                  record.diagnosis!.title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.iceTextSlate,
-                    height: 1.35,
-                  ),
-                ),
-              ],
-
-              // Điểm 3: Dải chip tóm tắt & hành động nhanh (Progressive Disclosure)
-              const SizedBox(height: 12),
-              _buildCompactFooter(context),
-            ],
-          ),
-        ),
-        Positioned(
-          left: -21,
-          top: 20,
-          child: Container(
-            width: 16,
-            height: 16,
-            decoration: BoxDecoration(
-              color: AppColors.timelineCardBg,
-              shape: BoxShape.circle,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.05),
-                  blurRadius: 1,
-                  offset: const Offset(0, 1),
-                ),
-              ],
+    return CleanCard(
+      onTap: onOpenDetail,
+      padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _buildDateAndStatusRow(),
+          const SizedBox(height: 8),
+          Text(
+            record.title,
+            textAlign: TextAlign.left,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w600,
+              color: AppColors.iceTextNavy,
+              height: 1.4,
             ),
-            alignment: Alignment.center,
-            child: Container(
+          ),
+          const SizedBox(height: 8),
+          _buildFacilityLine(),
+          if (record.diagnosis != null &&
+              record.diagnosis!.title.trim().isNotEmpty &&
+              record.diagnosis!.title.trim() != record.title.trim()) ...[
+            const SizedBox(height: 8),
+            Text(
+              record.diagnosis!.title,
+              textAlign: TextAlign.left,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+                color: AppColors.iceTextNavy,
+                height: 1.45,
+              ),
+            ),
+          ],
+          const SizedBox(height: 16),
+          _buildActionButtons(context),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildDateAndStatusRow() {
+    final (badgeBg, badgeBorder, badgeText) = switch (record.statusStyle) {
+      TimelineStatusStyle.highlightCream => (
+        AppColors.iceAccentCream,
+        AppColors.iceBorderCream,
+        AppColors.primary,
+      ),
+      TimelineStatusStyle.neutralSoft => (
+        AppColors.iceBackground,
+        AppColors.checkboxBorder,
+        AppColors.iceTextSlate,
+      ),
+      TimelineStatusStyle.mutedChip => (
+        AppColors.iceAccentCream,
+        AppColors.iceBorderCream,
+        AppColors.iceTextNavy,
+      ),
+    };
+
+    return Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
               width: 10,
               height: 10,
               decoration: BoxDecoration(
@@ -111,58 +112,38 @@ class TimelineRecordCard extends StatelessWidget {
                 shape: BoxShape.circle,
               ),
             ),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildDateAndStatusRow() {
-    final (badgeBg, badgeText) = switch (record.statusStyle) {
-      TimelineStatusStyle.highlightCream => (
-        AppColors.iceAccentCream,
-        AppColors.timelineBadgeBrown,
-      ),
-      TimelineStatusStyle.neutralSoft => (
-        AppColors.timelineInputBg,
-        AppColors.iceTextSlate,
-      ),
-      TimelineStatusStyle.mutedChip => (
-        AppColors.timelineChipBg,
-        AppColors.iceTextSlate,
-      ),
-    };
-
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        Flexible(
-          child: Text(
-            record.dateLabel,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w600,
-              color: record.statusStyle == TimelineStatusStyle.highlightCream
-                  ? AppColors.timelineOlive
-                  : AppColors.timelineTextWarm,
+            const SizedBox(width: 8),
+            Flexible(
+              child: Text(
+                record.dateLabel,
+                textAlign: TextAlign.left,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.primary,
+                  height: 1.4,
+                ),
+              ),
             ),
-          ),
+          ],
         ),
-        const SizedBox(width: 8),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
           decoration: BoxDecoration(
             color: badgeBg,
-            borderRadius: BorderRadius.circular(999),
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: badgeBorder, width: 1.5),
           ),
           child: Text(
             record.statusLabel,
+            textAlign: TextAlign.left,
             style: TextStyle(
-              fontSize: 12,
+              fontSize: 14,
               fontWeight: FontWeight.w600,
               color: badgeText,
+              height: 1.4,
             ),
           ),
         ),
@@ -177,26 +158,32 @@ class TimelineRecordCard extends StatelessWidget {
         : record.facilityName;
 
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SvgPicture.asset(
-          record.facilityIconAsset,
-          width: 15,
-          height: 15,
-          colorFilter: const ColorFilter.mode(
-            AppColors.iceTextMuted,
-            BlendMode.srcIn,
+        Padding(
+          padding: const EdgeInsets.only(top: 3),
+          child: SvgPicture.asset(
+            record.facilityIconAsset,
+            width: 18,
+            height: 18,
+            colorFilter: const ColorFilter.mode(
+              AppColors.iceTextSlate,
+              BlendMode.srcIn,
+            ),
           ),
         ),
-        const SizedBox(width: 6),
+        const SizedBox(width: 8),
         Expanded(
           child: Text(
             displayText,
-            maxLines: 1,
+            textAlign: TextAlign.left,
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-              fontSize: 13.5,
+              fontSize: 16,
               fontWeight: FontWeight.w400,
-              color: AppColors.iceTextMuted,
+              color: AppColors.iceTextSlate,
+              height: 1.45,
             ),
           ),
         ),
@@ -204,91 +191,78 @@ class TimelineRecordCard extends StatelessWidget {
     );
   }
 
-  Widget _buildCompactFooter(BuildContext context) {
-    return Row(
+  Widget _buildActionButtons(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(
-          child: Wrap(
+        if (record.prescription != null ||
+            record.attachedDocs.isNotEmpty ||
+            record.vaccines.isNotEmpty ||
+            _hasSecondaryDetails) ...[
+          Wrap(
             spacing: 8,
-            runSpacing: 6,
+            runSpacing: 8,
             children: [
               if (record.prescription != null)
-                _CompactMetaPill(
+                _RecordActionOutlineButton(
                   icon: Icons.medication_outlined,
                   label: 'Toa thuốc',
                   onTap: onViewPrescription ?? onOpenDetail,
                 ),
               if (record.attachedDocs.isNotEmpty)
-                _CompactMetaPill(
+                _RecordActionOutlineButton(
                   icon: Icons.attach_file_rounded,
                   label: '${record.attachedDocs.length} tài liệu',
                   onTap: onViewAllDocs ?? onOpenDetail,
                 ),
               if (record.vaccines.isNotEmpty)
-                _CompactMetaPill(
+                _RecordActionOutlineButton(
                   icon: Icons.vaccines_outlined,
                   label: '${record.vaccines.length} mũi tiêm',
                   onTap: () => _showQuickSummarySheet(context),
                 ),
-              if (_hasSecondaryDetails &&
-                  record.prescription == null &&
-                  record.attachedDocs.isEmpty &&
-                  record.vaccines.isEmpty)
-                _CompactMetaPill(
-                  icon: Icons.notes_rounded,
-                  label: 'Tóm tắt nhanh',
+              if (_hasSecondaryDetails)
+                _RecordActionOutlineButton(
+                  icon: Icons.visibility_outlined,
+                  label: 'Xem nhanh',
                   onTap: () => _showQuickSummarySheet(context),
                 ),
             ],
           ),
-        ),
-        if (_hasSecondaryDetails &&
-            (record.prescription != null ||
-                record.attachedDocs.isNotEmpty ||
-                record.hospitalFee != null))
-          Padding(
-            padding: const EdgeInsets.only(right: 4),
-            child: InkWell(
-              onTap: () => _showQuickSummarySheet(context),
-              borderRadius: BorderRadius.circular(8),
-              child: const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-                child: Text(
-                  'Xem nhanh',
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.iceTextMuted,
-                  ),
-                ),
-              ),
+          const SizedBox(height: 16),
+        ],
+        OutlinedButton.icon(
+          onPressed: onOpenDetail,
+          style: OutlinedButton.styleFrom(
+            backgroundColor: AppColors.surfaceLight,
+            foregroundColor: AppColors.primary,
+            minimumSize: const Size(double.infinity, 48),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            side: const BorderSide(color: AppColors.primary, width: 1.5),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
             ),
           ),
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Text(
-              'Chi tiết',
-              style: TextStyle(
-                fontSize: 12.5,
-                fontWeight: FontWeight.w700,
-                color: AppColors.timelineOlive,
-              ),
+          icon: const Icon(
+            Icons.arrow_forward_rounded,
+            size: 20,
+            color: AppColors.primary,
+          ),
+          label: const Text(
+            'Xem chi tiết bệnh án',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              color: AppColors.primary,
+              height: 1.4,
             ),
-            const SizedBox(width: 4),
-            SvgPicture.asset(
-              'assets/icons/ic_arrow_right_small.svg',
-              width: 5,
-              height: 8.5,
-            ),
-          ],
+          ),
         ),
       ],
     );
   }
 
-  /// BottomSheet xem nhanh toàn bộ dữ liệu phụ của đợt khám (Progressive Disclosure)
-  /// đảm bảo giữ nguyên 100% thông tin (triệu chứng, viện phí, vắc xin, ảnh đính kèm, toa thuốc).
   void _showQuickSummarySheet(BuildContext context) {
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
 
@@ -298,33 +272,25 @@ class TimelineRecordCard extends StatelessWidget {
       backgroundColor: Colors.transparent,
       builder: (ctx) => Container(
         constraints: BoxConstraints(
-          maxHeight: MediaQuery.sizeOf(ctx).height * 0.82,
+          maxHeight: MediaQuery.sizeOf(ctx).height * 0.85,
         ),
         padding: EdgeInsets.fromLTRB(
           AppLayoutTokens.screenPadding,
-          12,
+          16,
           AppLayoutTokens.screenPadding,
-          bottomPadding + 20,
+          bottomPadding + 24,
         ),
         decoration: const BoxDecoration(
           color: AppColors.iceBackground,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+          border: Border(
+            top: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
+          ),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: AppColors.iceCardBorder,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -334,34 +300,66 @@ class TimelineRecordCard extends StatelessWidget {
                     children: [
                       Text(
                         record.dateLabel,
+                        textAlign: TextAlign.left,
                         style: const TextStyle(
-                          fontSize: 12,
+                          fontSize: 16,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.timelineOlive,
+                          color: AppColors.primary,
+                          height: 1.4,
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 8),
                       Text(
                         record.title,
+                        textAlign: TextAlign.left,
                         style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w600,
                           color: AppColors.iceTextNavy,
+                          height: 1.4,
                         ),
                       ),
                     ],
                   ),
                 ),
-                IconButton(
+                const SizedBox(width: 8),
+                OutlinedButton.icon(
                   onPressed: () => Navigator.pop(ctx),
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: AppColors.surfaceLight,
+                    foregroundColor: AppColors.iceTextNavy,
+                    minimumSize: const Size(0, 48),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    side: const BorderSide(
+                      color: AppColors.checkboxBorder,
+                      width: 1.5,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
                   icon: const Icon(
                     Icons.close_rounded,
-                    color: AppColors.iceTextMuted,
+                    size: 20,
+                    color: AppColors.iceTextNavy,
+                  ),
+                  label: const Text(
+                    'Đóng',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.iceTextNavy,
+                      height: 1.4,
+                    ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
             Flexible(
               child: SingleChildScrollView(
                 child: Column(
@@ -401,31 +399,36 @@ class TimelineRecordCard extends StatelessWidget {
                           children: [
                             Text(
                               record.diagnosis!.sectionTitle,
+                              textAlign: TextAlign.left,
                               style: const TextStyle(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 0.4,
-                                color: AppColors.iceTextMuted,
+                                fontSize: 16,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.iceTextSlate,
+                                height: 1.4,
                               ),
                             ),
                             const SizedBox(height: 8),
                             Text(
                               record.diagnosis!.title,
+                              textAlign: TextAlign.left,
                               style: const TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w700,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w600,
                                 color: AppColors.iceTextNavy,
+                                height: 1.4,
                               ),
                             ),
                             if (record.diagnosis!.description != null &&
                                 record.diagnosis!.description!
                                     .trim()
                                     .isNotEmpty) ...[
-                              const SizedBox(height: 6),
+                              const SizedBox(height: 8),
                               Text(
                                 record.diagnosis!.description!,
+                                textAlign: TextAlign.left,
                                 style: const TextStyle(
-                                  fontSize: 13.5,
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w400,
                                   height: 1.45,
                                   color: AppColors.iceTextSlate,
                                 ),
@@ -442,43 +445,81 @@ class TimelineRecordCard extends StatelessWidget {
                           Navigator.pop(ctx);
                           (onViewPrescription ?? onOpenDetail)();
                         },
-                        child: Row(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            SvgPicture.asset(
-                              'assets/icons/ic_prescription_pill.svg',
-                              width: 18,
-                              height: 18,
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                SvgPicture.asset(
+                                  'assets/icons/ic_prescription_pill.svg',
+                                  width: 24,
+                                  height: 24,
+                                ),
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        record.prescription!.title,
+                                        textAlign: TextAlign.left,
+                                        style: const TextStyle(
+                                          fontSize: 18,
+                                          fontWeight: FontWeight.w600,
+                                          color: AppColors.iceTextNavy,
+                                          height: 1.4,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 8),
+                                      Text(
+                                        record.prescription!.subtitle,
+                                        textAlign: TextAlign.left,
+                                        style: const TextStyle(
+                                          fontSize: 16,
+                                          fontWeight: FontWeight.w400,
+                                          color: AppColors.iceTextSlate,
+                                          height: 1.45,
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
                             ),
-                            const SizedBox(width: 12),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    record.prescription!.title,
-                                    style: const TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppColors.iceTextNavy,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 3),
-                                  Text(
-                                    record.prescription!.subtitle,
-                                    style: const TextStyle(
-                                      fontSize: 12.5,
-                                      color: AppColors.iceTextMuted,
-                                    ),
-                                  ),
-                                ],
+                            const SizedBox(height: 16),
+                            OutlinedButton.icon(
+                              onPressed: () {
+                                Navigator.pop(ctx);
+                                (onViewPrescription ?? onOpenDetail)();
+                              },
+                              style: OutlinedButton.styleFrom(
+                                backgroundColor: AppColors.surfaceLight,
+                                foregroundColor: AppColors.primary,
+                                minimumSize: const Size(double.infinity, 48),
+                                side: const BorderSide(
+                                  color: AppColors.primary,
+                                  width: 1.5,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
                               ),
-                            ),
-                            const Text(
-                              'Xem toa',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.timelineOlive,
+                              icon: const Icon(
+                                Icons.medication_outlined,
+                                size: 20,
+                                color: AppColors.primary,
+                              ),
+                              label: const Text(
+                                'Xem đơn thuốc',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.primary,
+                                  height: 1.4,
+                                ),
                               ),
                             ),
                           ],
@@ -492,31 +533,38 @@ class TimelineRecordCard extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             const Text(
-                              'VẮC XIN ĐÃ TIÊM',
+                              'Vắc xin đã tiêm',
+                              textAlign: TextAlign.left,
                               style: TextStyle(
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: 0.4,
-                                color: AppColors.iceTextMuted,
+                                fontSize: 18,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.iceTextNavy,
+                                height: 1.4,
                               ),
                             ),
-                            const SizedBox(height: 10),
+                            const SizedBox(height: 16),
                             for (int i = 0; i < record.vaccines.length; i++) ...[
                               Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  SvgPicture.asset(
-                                    'assets/icons/ic_vaccine_shield.svg',
-                                    width: 14,
-                                    height: 14,
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 2),
+                                    child: SvgPicture.asset(
+                                      'assets/icons/ic_vaccine_shield.svg',
+                                      width: 20,
+                                      height: 20,
+                                    ),
                                   ),
                                   const SizedBox(width: 8),
                                   Expanded(
                                     child: Text(
                                       record.vaccines[i],
+                                      textAlign: TextAlign.left,
                                       style: const TextStyle(
-                                        fontSize: 13.5,
-                                        fontWeight: FontWeight.w600,
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w500,
                                         color: AppColors.iceTextNavy,
+                                        height: 1.45,
                                       ),
                                     ),
                                   ),
@@ -535,77 +583,95 @@ class TimelineRecordCard extends StatelessWidget {
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                              children: [
-                                Text(
-                                  'TÀI LIỆU ĐÍNH KÈM (${record.attachedDocs.length})',
-                                  style: const TextStyle(
-                                    fontSize: 11.5,
-                                    fontWeight: FontWeight.w700,
-                                    letterSpacing: 0.4,
-                                    color: AppColors.iceTextMuted,
-                                  ),
-                                ),
-                                InkWell(
-                                  onTap: () {
-                                    Navigator.pop(ctx);
-                                    (onViewAllDocs ?? onOpenDetail)();
-                                  },
-                                  child: const Text(
-                                    'Mở kho tài liệu',
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w700,
-                                      color: AppColors.timelineOlive,
-                                    ),
-                                  ),
-                                ),
-                              ],
+                            Text(
+                              'Tài liệu đính kèm (${record.attachedDocs.length})',
+                              textAlign: TextAlign.left,
+                              style: const TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.iceTextNavy,
+                                height: 1.4,
+                              ),
                             ),
-                            const SizedBox(height: 10),
+                            const SizedBox(height: 16),
                             SizedBox(
-                              height: 88,
+                              height: 112,
                               child: ListView.separated(
                                 scrollDirection: Axis.horizontal,
                                 itemCount: record.attachedDocs.length,
                                 separatorBuilder: (_, _) =>
-                                    const SizedBox(width: 10),
+                                    const SizedBox(width: 16),
                                 itemBuilder: (context, index) {
                                   final doc = record.attachedDocs[index];
                                   return SizedBox(
-                                    width: 112,
+                                    width: 128,
                                     child: Column(
                                       crossAxisAlignment:
                                           CrossAxisAlignment.start,
                                       children: [
                                         ClipRRect(
                                           borderRadius:
-                                              BorderRadius.circular(8),
+                                              BorderRadius.circular(12),
                                           child: Container(
-                                            height: 64,
-                                            width: 112,
-                                            color: AppColors.timelineInputBg,
+                                            height: 76,
+                                            width: 128,
+                                            color: AppColors.iceBackground,
                                             child: _buildDocImage(
                                               doc.imageAsset,
                                             ),
                                           ),
                                         ),
-                                        const SizedBox(height: 4),
+                                        const SizedBox(height: 8),
                                         Text(
                                           doc.title,
+                                          textAlign: TextAlign.left,
                                           maxLines: 1,
                                           overflow: TextOverflow.ellipsis,
                                           style: const TextStyle(
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.w600,
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.w500,
                                             color: AppColors.iceTextNavy,
+                                            height: 1.4,
                                           ),
                                         ),
                                       ],
                                     ),
                                   );
                                 },
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+                            OutlinedButton.icon(
+                              onPressed: () {
+                                Navigator.pop(ctx);
+                                (onViewAllDocs ?? onOpenDetail)();
+                              },
+                              style: OutlinedButton.styleFrom(
+                                backgroundColor: AppColors.surfaceLight,
+                                foregroundColor: AppColors.primary,
+                                minimumSize: const Size(double.infinity, 48),
+                                side: const BorderSide(
+                                  color: AppColors.primary,
+                                  width: 1.5,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                              icon: const Icon(
+                                Icons.folder_open_rounded,
+                                size: 20,
+                                color: AppColors.primary,
+                              ),
+                              label: const Text(
+                                'Mở kho tài liệu',
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.primary,
+                                  height: 1.4,
+                                ),
                               ),
                             ),
                           ],
@@ -619,11 +685,15 @@ class TimelineRecordCard extends StatelessWidget {
             const SizedBox(height: 16),
             SizedBox(
               width: double.infinity,
-              child: ElevatedButton(
+              child: ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.timelineOlive,
+                  backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
-                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  minimumSize: const Size(double.infinity, 52),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
                   elevation: 0,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
@@ -633,11 +703,19 @@ class TimelineRecordCard extends StatelessWidget {
                   Navigator.pop(ctx);
                   onOpenDetail();
                 },
-                child: const Text(
+                icon: const Icon(
+                  Icons.open_in_new_rounded,
+                  size: 22,
+                  color: Colors.white,
+                ),
+                label: const Text(
                   'Mở Hồ Sơ Bệnh Án Đầy Đủ',
+                  textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w700,
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                    height: 1.4,
                   ),
                 ),
               ),
@@ -664,19 +742,19 @@ class TimelineRecordCard extends StatelessWidget {
     return const Center(
       child: Icon(
         Icons.description_outlined,
-        color: AppColors.iceOlive,
-        size: 24,
+        color: AppColors.primary,
+        size: 28,
       ),
     );
   }
 }
 
-class _CompactMetaPill extends StatelessWidget {
+class _RecordActionOutlineButton extends StatelessWidget {
   final IconData icon;
   final String label;
   final VoidCallback onTap;
 
-  const _CompactMetaPill({
+  const _RecordActionOutlineButton({
     required this.icon,
     required this.label,
     required this.onTap,
@@ -684,33 +762,27 @@ class _CompactMetaPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.timelineInputBg,
-      borderRadius: BorderRadius.circular(999),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(999),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                icon,
-                size: 13.5,
-                color: AppColors.timelineOlive,
-              ),
-              const SizedBox(width: 5),
-              Text(
-                label,
-                style: const TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.iceTextNavy,
-                ),
-              ),
-            ],
-          ),
+    return OutlinedButton.icon(
+      onPressed: onTap,
+      style: OutlinedButton.styleFrom(
+        backgroundColor: AppColors.surfaceLight,
+        foregroundColor: AppColors.iceTextNavy,
+        minimumSize: const Size(0, 48),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        side: const BorderSide(color: AppColors.checkboxBorder, width: 1.5),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+      ),
+      icon: Icon(icon, size: 20, color: AppColors.primary),
+      label: Text(
+        label,
+        textAlign: TextAlign.center,
+        style: const TextStyle(
+          fontSize: 15,
+          fontWeight: FontWeight.w600,
+          color: AppColors.iceTextNavy,
+          height: 1.4,
         ),
       ),
     );

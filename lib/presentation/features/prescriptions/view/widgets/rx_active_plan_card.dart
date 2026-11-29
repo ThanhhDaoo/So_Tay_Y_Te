@@ -1,14 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../common_widgets/layout/app_layout.dart';
 import '../../viewmodel/prescriptions_state.dart';
 import 'rx_pharmacist_advice_card.dart';
 
-/// Thẻ đơn thuốc đang điều trị tinh gọn theo 3-Point Rule:
-/// Mặt ngoài hiển thị (1) Tên phác đồ + Trạng thái, (2) Bác sĩ/phác đồ, (3) Thanh tiến độ ngày.
-/// Các thông tin phụ (Nhà thuốc, Tổng chi phí, Ngày bắt đầu/kết thúc, Lời dặn dược sĩ)
-/// được đưa vào BottomSheet khi bấm "Chi tiết".
+/// Thẻ đơn thuốc đang điều trị chuẩn Trợ năng:
+/// Bo góc 16px, viền 1.5px rõ nét, chữ >= 16px, nút bấm >= 48px có nhãn rõ ràng.
 class RxActivePlanCard extends StatelessWidget {
   final ActiveTreatmentPlan plan;
   final VoidCallback onDetailTap;
@@ -29,110 +26,130 @@ class RxActivePlanCard extends StatelessWidget {
       title: 'Đơn thuốc đang điều trị',
       iconAsset: 'assets/icons/ic_rx_active_plan.svg',
       bottomSpacing: 0,
-      trailing: InkWell(
-        onTap: () => _openPlanDetailSheet(context),
-        borderRadius: BorderRadius.circular(8),
-        child: const Padding(
-          padding: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-          child: Text(
-            'Chi tiết ›',
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              color: AppColors.rxOlive,
-            ),
+      trailing: OutlinedButton.icon(
+        onPressed: () => _openPlanDetailSheet(context),
+        style: OutlinedButton.styleFrom(
+          backgroundColor: AppColors.surfaceLight,
+          foregroundColor: AppColors.primary,
+          minimumSize: const Size(0, 48),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          side: const BorderSide(color: AppColors.primary, width: 1.5),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+        icon: const Icon(
+          Icons.info_outline_rounded,
+          size: 20,
+          color: AppColors.primary,
+        ),
+        label: const Text(
+          'Xem chi tiết',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            color: AppColors.primary,
+            height: 1.4,
           ),
         ),
       ),
       child: CleanCard(
         onTap: () => _openPlanDetailSheet(context),
-        borderColor: AppColors.rxBorder,
+        borderColor: AppColors.checkboxBorder,
         padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Điểm 1: Tên phác đồ + Trạng thái
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              crossAxisAlignment: WrapCrossAlignment.center,
               children: [
-                Expanded(
-                  child: Text(
-                    plan.title,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.iceTextNavy,
-                    ),
+                Text(
+                  plan.title,
+                  textAlign: TextAlign.left,
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.iceTextNavy,
+                    height: 1.4,
                   ),
                 ),
-                const SizedBox(width: 8),
                 Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
+                    horizontal: 12,
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.rxBadgeCream,
-                    borderRadius: BorderRadius.circular(999),
+                    color: AppColors.iceAccentCream,
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: AppColors.iceBorderCream,
+                      width: 1.5,
+                    ),
                   ),
                   child: Text(
                     plan.statusLabel,
+                    textAlign: TextAlign.left,
                     style: const TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.textWarmBrown,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.primary,
+                      height: 1.4,
                     ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 6),
-
-            // Điểm 2: Bác sĩ / Phác đồ ngắn gọn 1 dòng
+            const SizedBox(height: 8),
             Text(
               plan.subtitle,
-              maxLines: 1,
+              textAlign: TextAlign.left,
+              maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
-                fontSize: 12.5,
-                color: AppColors.iceTextMuted,
+                fontSize: 16,
+                fontWeight: FontWeight.w400,
+                color: AppColors.iceTextSlate,
+                height: 1.45,
               ),
             ),
-            const SizedBox(height: 14),
-
-            // Điểm 3: Tiến độ điều trị trực quan
+            const SizedBox(height: 16),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 const Text(
                   'Tiến độ liệu trình',
+                  textAlign: TextAlign.left,
                   style: TextStyle(
-                    fontSize: 12,
+                    fontSize: 16,
                     fontWeight: FontWeight.w500,
                     color: AppColors.iceTextSlate,
+                    height: 1.4,
                   ),
                 ),
                 Text(
                   'Ngày ${plan.currentDay} / ${plan.totalDays}',
+                  textAlign: TextAlign.left,
                   style: const TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.rxOlive,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.primary,
+                    height: 1.4,
                   ),
                 ),
               ],
             ),
             const SizedBox(height: 8),
             ClipRRect(
-              borderRadius: BorderRadius.circular(999),
+              borderRadius: BorderRadius.circular(8),
               child: LinearProgressIndicator(
                 value: progress,
-                minHeight: 7,
+                minHeight: 8,
                 backgroundColor: AppColors.rxProgressTrack,
                 valueColor: const AlwaysStoppedAnimation<Color>(
-                  AppColors.rxOlive,
+                  AppColors.primary,
                 ),
               ),
             ),
@@ -149,77 +166,156 @@ class RxActivePlanCard extends StatelessWidget {
       backgroundColor: Colors.transparent,
       isScrollControlled: true,
       builder: (ctx) => Container(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(ctx).height * 0.85,
+        ),
         padding: EdgeInsets.fromLTRB(
           AppLayoutTokens.screenPadding,
-          12,
+          16,
           AppLayoutTokens.screenPadding,
           bottomPadding + 24,
         ),
         decoration: const BoxDecoration(
-          color: AppColors.rxBackground,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+          color: AppColors.iceBackground,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+          border: Border(
+            top: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
+          ),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Center(
-              child: Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: AppColors.rxBorder,
-                  borderRadius: BorderRadius.circular(999),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        plan.title,
+                        textAlign: TextAlign.left,
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.iceTextNavy,
+                          height: 1.4,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        plan.subtitle,
+                        textAlign: TextAlign.left,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w400,
+                          color: AppColors.iceTextSlate,
+                          height: 1.45,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
+                const SizedBox(width: 8),
+                OutlinedButton.icon(
+                  onPressed: () => Navigator.pop(ctx),
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: AppColors.surfaceLight,
+                    foregroundColor: AppColors.iceTextNavy,
+                    minimumSize: const Size(0, 48),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    side: const BorderSide(
+                      color: AppColors.checkboxBorder,
+                      width: 1.5,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  icon: const Icon(
+                    Icons.close_rounded,
+                    size: 20,
+                    color: AppColors.iceTextNavy,
+                  ),
+                  label: const Text(
+                    'Đóng',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.iceTextNavy,
+                      height: 1.4,
+                    ),
+                  ),
+                ),
+              ],
             ),
             const SizedBox(height: 16),
-            SectionHeader(
-              title: plan.title,
-              subtitle: plan.subtitle,
-              iconAsset: 'assets/icons/ic_rx_active_plan.svg',
-              trailing: IconButton(
-                onPressed: () => Navigator.pop(ctx),
-                icon: const Icon(
-                  Icons.close_rounded,
-                  color: AppColors.iceTextMuted,
+            Flexible(
+              child: SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    CleanCard(
+                      borderColor: AppColors.checkboxBorder,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          KeyValueRow(
+                            label: 'Trạng thái',
+                            value: plan.statusLabel,
+                          ),
+                          KeyValueRow(
+                            label: 'Tiến độ điều trị',
+                            value:
+                                'Ngày thứ ${plan.currentDay} / ${plan.totalDays} ngày',
+                          ),
+                          KeyValueRow(
+                            label: 'Ngày bắt đầu',
+                            value: plan.startDate,
+                          ),
+                          KeyValueRow(
+                            label: 'Dự kiến hoàn tất',
+                            value: plan.endDate,
+                          ),
+                          KeyValueRow(
+                            label: 'Nhà thuốc cấp phát',
+                            value: plan.pharmacyName,
+                          ),
+                          KeyValueRow(
+                            label: 'Tổng chi phí đơn',
+                            value: plan.totalCost,
+                            valueWeight: FontWeight.w700,
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (pharmacistAdvice != null &&
+                        pharmacistAdvice!.trim().isNotEmpty) ...[
+                      const SizedBox(height: 16),
+                      RxPharmacistAdviceCard(advice: pharmacistAdvice!),
+                    ],
+                  ],
                 ),
               ),
             ),
-            const SizedBox(height: 14),
-            CleanCard(
-              borderColor: AppColors.rxBorder,
-              child: Column(
-                children: [
-                  KeyValueRow(label: 'Trạng thái', value: plan.statusLabel),
-                  KeyValueRow(
-                    label: 'Tiến độ điều trị',
-                    value: 'Ngày thứ ${plan.currentDay} / ${plan.totalDays} ngày',
-                  ),
-                  KeyValueRow(label: 'Ngày bắt đầu', value: plan.startDate),
-                  KeyValueRow(label: 'Dự kiến hoàn tất', value: plan.endDate),
-                  KeyValueRow(label: 'Nhà thuốc cấp phát', value: plan.pharmacyName),
-                  KeyValueRow(
-                    label: 'Tổng chi phí đơn',
-                    value: plan.totalCost,
-                    valueWeight: FontWeight.w700,
-                  ),
-                ],
-              ),
-            ),
-            if (pharmacistAdvice != null &&
-                pharmacistAdvice!.trim().isNotEmpty) ...[
-              const SizedBox(height: 14),
-              RxPharmacistAdviceCard(advice: pharmacistAdvice!),
-            ],
             const SizedBox(height: 16),
             SizedBox(
               width: double.infinity,
-              child: OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  foregroundColor: AppColors.rxOlive,
-                  side: const BorderSide(color: AppColors.rxBorder),
-                  padding: const EdgeInsets.symmetric(vertical: 12),
+              child: ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  minimumSize: const Size(double.infinity, 52),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -228,14 +324,20 @@ class RxActivePlanCard extends StatelessWidget {
                   Navigator.pop(ctx);
                   onDetailTap();
                 },
-                icon: SvgPicture.asset(
-                  'assets/icons/ic_rx_pharmacy.svg',
-                  width: 14,
-                  height: 14,
+                icon: const Icon(
+                  Icons.check_circle_outline_rounded,
+                  size: 22,
+                  color: Colors.white,
                 ),
                 label: const Text(
                   'Xác nhận đã xem phác đồ',
-                  style: TextStyle(fontWeight: FontWeight.w700),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                    height: 1.4,
+                  ),
                 ),
               ),
             ),

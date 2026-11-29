@@ -1,12 +1,11 @@
-import 'dart:ui';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../../core/services/user_session_manager.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/widgets/safe_avatar_image.dart';
 import '../../../../common_widgets/layout/app_layout.dart';
 
-/// Thanh tiêu đề kính mờ cố định phía trên của màn hình Đơn Thuốc & Lịch Uống.
+/// Thanh tiêu đề nền trắng sạch sẽ, viền 1.5px rõ nét (bỏ hiệu ứng kính mờ)
+/// của màn hình Đơn Thuốc & Lịch Uống.
 class RxHeader extends StatelessWidget {
   final VoidCallback? onProfileTap;
 
@@ -16,106 +15,117 @@ class RxHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final topPadding = MediaQuery.paddingOf(context).top;
 
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-        child: Container(
-          padding: EdgeInsets.only(
-            top: topPadding + 10,
-            bottom: 10,
-            left: AppLayoutTokens.screenPadding,
-            right: AppLayoutTokens.screenPadding,
+    return Container(
+      padding: EdgeInsets.fromLTRB(
+        AppLayoutTokens.screenPadding,
+        topPadding + 8,
+        AppLayoutTokens.screenPadding,
+        16,
+      ),
+      decoration: const BoxDecoration(
+        color: AppColors.surfaceLight,
+        border: Border(
+          bottom: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
+        ),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Image.asset(
+            'assets/images/img_sotayyte_logo.png',
+            width: 32,
+            height: 32,
+            fit: BoxFit.contain,
           ),
-          decoration: const BoxDecoration(
-            color: AppColors.surfaceLight,
-            border: Border(
-              bottom: BorderSide(color: AppColors.rxBorder, width: 1),
+          const SizedBox(width: 16),
+          const Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  'Sổ Tay Y Tế',
+                  textAlign: TextAlign.left,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.iceTextSlate,
+                    height: 1.4,
+                  ),
+                ),
+                Text(
+                  'Đơn Thuốc',
+                  textAlign: TextAlign.left,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.iceTextNavy,
+                    height: 1.4,
+                  ),
+                ),
+              ],
             ),
           ),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Row(
-                children: [
-                  Image.asset(
-                    'assets/images/img_sotayyte_logo.png',
-                    width: 32,
-                    height: 32,
-                    fit: BoxFit.contain,
-                  ),
-                  const SizedBox(width: 10),
-                  const Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        'SỔ TAY Y TẾ',
-                        style: TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: 0.55,
-                          color: AppColors.rxOlive,
-                          height: 1.2,
-                        ),
-                      ),
-                      Text(
-                        'Đơn Thuốc',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.iceTextNavy,
-                          height: 1.2,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-              InkWell(
-                onTap: onProfileTap,
-                borderRadius: BorderRadius.circular(999),
+          const SizedBox(width: 8),
+          Material(
+            color: AppColors.surfaceLight,
+            borderRadius: BorderRadius.circular(12),
+            child: InkWell(
+              onTap: onProfileTap,
+              borderRadius: BorderRadius.circular(12),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48),
                 child: Container(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 5,
-                    vertical: 5,
+                    horizontal: 12,
+                    vertical: 8,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.surfaceCream,
-                    borderRadius: BorderRadius.circular(999),
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: AppColors.checkboxBorder,
+                      width: 1.5,
+                    ),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       ListenableBuilder(
                         listenable: AppSessionNotifier.instance,
-                        builder: (context, _) => ClipOval(
+                        builder: (context, _) => ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
                           child: buildSafeAvatarImage(
                             imageSource:
                                 AppSessionNotifier.instance.avatarUrl ?? '',
                             fallbackAsset:
                                 'assets/images/img_profile_avatar.png',
-                            width: 32,
-                            height: 32,
+                            width: 28,
+                            height: 28,
                             fit: BoxFit.cover,
                           ),
                         ),
                       ),
-                      const SizedBox(width: 6),
-                      Padding(
-                        padding: const EdgeInsets.only(right: 4),
-                        child: SvgPicture.asset(
-                          'assets/icons/ic_chevron_down.svg',
-                          width: 9,
-                          height: 5.55,
+                      const SizedBox(width: 8),
+                      const Text(
+                        'Hồ sơ',
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.iceTextNavy,
+                          height: 1.4,
                         ),
                       ),
                     ],
                   ),
                 ),
               ),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }

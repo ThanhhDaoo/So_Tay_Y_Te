@@ -12,6 +12,7 @@ import '../../../../domain/entities/medicine.dart';
 import '../../../../domain/entities/prescription.dart';
 import '../../../../domain/repositories/medical_record_repository.dart';
 import '../../../common_widgets/layout/app_layout.dart';
+import '../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 import '../../../routes/app_routes.dart';
 import '../../prescriptions/view/widgets/prescription_ocr_result_modal.dart';
 
@@ -42,7 +43,6 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
   bool _isSaving = false;
   bool _hasUnsavedChanges = false;
 
-  // Trạng thái mở rộng các khối tùy chọn (Progressive Disclosure)
   late bool _isVitalsExpanded;
   late bool _isPrescriptionExpanded;
   late bool _isAttachmentsExpanded;
@@ -113,39 +113,14 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
 
   Future<bool> _confirmDiscardIfNeeded() async {
     if (!_hasUnsavedChanges || _isSaving) return true;
-    final discard = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text(
-          'Hủy Thay Đổi Chưa Lưu?',
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
-            color: AppColors.iceTextNavy,
-          ),
-        ),
-        content: const Text(
+    return SeniorConfirmDialog.show(
+      context,
+      title: 'Hủy thay đổi chưa lưu?',
+      message:
           'Thông tin đợt khám và toa thuốc bạn đang nhập sẽ bị mất nếu thoát ngay bây giờ.',
-          style: TextStyle(fontSize: 13.5, color: AppColors.iceTextSlate),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Tiếp tục nhập'),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.error,
-              foregroundColor: Colors.white,
-            ),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Thoát không lưu'),
-          ),
-        ],
-      ),
+      cancelLabel: 'Không, giữ lại',
+      confirmLabel: 'Có, xóa đi',
     );
-    return discard ?? false;
   }
 
   @override
@@ -164,75 +139,149 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
     setState(() => _isAttachmentsExpanded = true);
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: Colors.white,
-      shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(
-            vertical: 20,
-            horizontal: AppLayoutTokens.screenPadding,
+      backgroundColor: Colors.transparent,
+      builder: (ctx) => Container(
+        decoration: const BoxDecoration(
+          color: AppColors.surfaceLight,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+          border: Border(
+            top: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
           ),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Text(
-                'Đính Kèm Tài Liệu / Hình Ảnh Bệnh Án',
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.bold,
-                  color: AppColors.iceTextNavy,
+        ),
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 20, 16, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Expanded(
+                      child: Text(
+                        'Đính Kèm Tài Liệu / Hình Ảnh Bệnh Án',
+                        textAlign: TextAlign.left,
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.iceTextNavy,
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    OutlinedButton.icon(
+                      onPressed: () => Navigator.pop(ctx),
+                      style: OutlinedButton.styleFrom(
+                        backgroundColor: AppColors.surfaceLight,
+                        foregroundColor: AppColors.iceTextNavy,
+                        minimumSize: const Size(0, 48),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
+                        side: const BorderSide(
+                          color: AppColors.checkboxBorder,
+                          width: 1.5,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      icon: const Icon(
+                        Icons.close_rounded,
+                        size: 20,
+                        color: AppColors.iceTextNavy,
+                      ),
+                      label: const Text(
+                        'Đóng',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.iceTextNavy,
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-              const SizedBox(height: 16),
-              ListTile(
-                leading: Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: const BoxDecoration(
-                    color: AppColors.surfaceWarm,
-                    shape: BoxShape.circle,
+                const SizedBox(height: 16),
+                ElevatedButton.icon(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: Colors.white,
+                    elevation: 0,
+                    minimumSize: const Size(double.infinity, 52),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
-                  child: const Icon(
+                  onPressed: () async {
+                    Navigator.pop(ctx);
+                    await _captureAndSaveImage(ImageSource.camera);
+                  },
+                  icon: const Icon(
                     Icons.camera_alt_outlined,
-                    color: AppColors.iceOlive,
+                    size: 24,
+                    color: Colors.white,
+                  ),
+                  label: const Text(
+                    'Chụp ảnh từ Camera',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                      height: 1.4,
+                    ),
                   ),
                 ),
-                title: const Text(
-                  'Chụp ảnh từ Camera',
-                  style: TextStyle(fontWeight: FontWeight.w600),
-                ),
-                subtitle: const Text(
-                  'Chụp sổ khám, kết quả xét nghiệm, đơn thuốc trực tiếp',
-                ),
-                onTap: () async {
-                  Navigator.pop(ctx);
-                  await _captureAndSaveImage(ImageSource.camera);
-                },
-              ),
-              ListTile(
-                leading: Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: const BoxDecoration(
-                    color: AppColors.surfaceWarm,
-                    shape: BoxShape.circle,
+                const SizedBox(height: 16),
+                OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: AppColors.surfaceLight,
+                    foregroundColor: AppColors.primary,
+                    minimumSize: const Size(double.infinity, 52),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 12,
+                    ),
+                    side: const BorderSide(
+                      color: AppColors.primary,
+                      width: 1.5,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                   ),
-                  child: const Icon(
+                  onPressed: () async {
+                    Navigator.pop(ctx);
+                    await _captureAndSaveImage(ImageSource.gallery);
+                  },
+                  icon: const Icon(
                     Icons.photo_library_outlined,
-                    color: AppColors.iceOlive,
+                    size: 24,
+                    color: AppColors.primary,
+                  ),
+                  label: const Text(
+                    'Chọn ảnh từ Thư viện máy',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.primary,
+                      height: 1.4,
+                    ),
                   ),
                 ),
-                title: const Text(
-                  'Chọn ảnh từ Thư viện máy',
-                  style: TextStyle(fontWeight: FontWeight.w600),
-                ),
-                subtitle: const Text('Chọn ảnh hoặc file phiếu khám có sẵn'),
-                onTap: () async {
-                  Navigator.pop(ctx);
-                  await _captureAndSaveImage(ImageSource.gallery);
-                },
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -258,6 +307,7 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
             const SnackBar(
               content: Text(
                 'Tệp ảnh vượt quá giới hạn 20MB. Vui lòng chọn ảnh nhẹ hơn.',
+                style: TextStyle(fontSize: 16, height: 1.4),
               ),
               backgroundColor: AppColors.error,
             ),
@@ -281,8 +331,11 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Đã đính kèm ảnh tài liệu y tế thành công!'),
-            backgroundColor: AppColors.iceOlive,
+            content: Text(
+              'Đã đính kèm ảnh tài liệu y tế thành công!',
+              style: TextStyle(fontSize: 16, height: 1.4),
+            ),
+            backgroundColor: AppColors.primary,
             duration: Duration(seconds: 2),
           ),
         );
@@ -291,7 +344,10 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Không thể chọn ảnh: $e'),
+            content: Text(
+              'Không thể chọn ảnh: $e',
+              style: const TextStyle(fontSize: 16, height: 1.4),
+            ),
             backgroundColor: AppColors.error,
           ),
         );
@@ -317,95 +373,220 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
     showDialog<void>(
       context: context,
       builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        backgroundColor: AppColors.surfaceLight,
+        surfaceTintColor: Colors.transparent,
+        insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: const BorderSide(color: AppColors.checkboxBorder, width: 1.5),
+        ),
+        titlePadding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
+        contentPadding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
+        actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
         title: Text(
           existing != null ? 'Chỉnh Sửa Thuốc Trong Toa' : 'Thêm Thuốc Vào Toa',
+          textAlign: TextAlign.left,
           style: const TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w700,
+            fontSize: 20,
+            fontWeight: FontWeight.w600,
             color: AppColors.iceTextNavy,
+            height: 1.4,
           ),
         ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(
-              controller: nameCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Tên biệt dược / hàm lượng',
-                hintText: 'VD: Panadol Extra 500mg',
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildDialogInputField(
+                controller: nameCtrl,
+                label: 'Tên biệt dược / hàm lượng',
+                hint: 'VD: Panadol Extra 500mg',
               ),
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: dosageCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Liều lượng',
-                hintText: 'VD: 1 viên/lần',
+              const SizedBox(height: 16),
+              _buildDialogInputField(
+                controller: dosageCtrl,
+                label: 'Liều lượng',
+                hint: 'VD: 1 viên/lần',
               ),
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: freqCtrl,
-              decoration: const InputDecoration(
-                labelText: 'Cách dùng / Thời điểm (Sáng, Trưa, Tối)',
-                hintText: 'VD: Sáng 1 viên, Tối 1 viên sau ăn',
+              const SizedBox(height: 16),
+              _buildDialogInputField(
+                controller: freqCtrl,
+                label: 'Cách dùng / Thời điểm (Sáng, Trưa, Tối)',
+                hint: 'VD: Sáng 1 viên, Tối 1 viên sau ăn',
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx),
-            child: const Text(
-              'Hủy',
-              style: TextStyle(color: AppColors.iceTextSlate),
-            ),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.iceOlive,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
-            ),
-            onPressed: () {
-              if (nameCtrl.text.trim().isNotEmpty) {
-                setState(() {
-                  final med = Medicine(
-                    id: existing?.id ?? _uuid.v4(),
-                    name: nameCtrl.text.trim(),
-                    dosage: dosageCtrl.text.trim().isNotEmpty
-                        ? dosageCtrl.text.trim()
-                        : 'Theo đơn',
-                    frequency: freqCtrl.text.trim().isNotEmpty
-                        ? freqCtrl.text.trim()
-                        : 'Theo chỉ dẫn bác sĩ',
-                    instructions: freqCtrl.text.trim(),
-                  );
-                  if (existing != null && editIndex != null) {
-                    _medicines[editIndex] = med;
-                  } else {
-                    _medicines.add(med);
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ElevatedButton.icon(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  minimumSize: const Size(double.infinity, 52),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                onPressed: () {
+                  if (nameCtrl.text.trim().isNotEmpty) {
+                    setState(() {
+                      final med = Medicine(
+                        id: existing?.id ?? _uuid.v4(),
+                        name: nameCtrl.text.trim(),
+                        dosage: dosageCtrl.text.trim().isNotEmpty
+                            ? dosageCtrl.text.trim()
+                            : 'Theo đơn',
+                        frequency: freqCtrl.text.trim().isNotEmpty
+                            ? freqCtrl.text.trim()
+                            : 'Theo chỉ dẫn bác sĩ',
+                        instructions: freqCtrl.text.trim(),
+                      );
+                      if (existing != null && editIndex != null) {
+                        _medicines[editIndex] = med;
+                      } else {
+                        _medicines.add(med);
+                      }
+                      _isPrescriptionExpanded = true;
+                      _hasUnsavedChanges = true;
+                    });
+                    Navigator.pop(ctx);
                   }
-                  _isPrescriptionExpanded = true;
-                  _hasUnsavedChanges = true;
-                });
-                Navigator.pop(ctx);
-              }
-            },
-            child: Text(existing != null ? 'Lưu' : 'Thêm'),
+                },
+                icon: const Icon(
+                  Icons.check_rounded,
+                  size: 22,
+                  color: Colors.white,
+                ),
+                label: Text(
+                  existing != null ? 'Lưu cập nhật thuốc' : 'Thêm vào toa thuốc',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                    height: 1.4,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              OutlinedButton.icon(
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: AppColors.surfaceLight,
+                  foregroundColor: AppColors.iceTextNavy,
+                  minimumSize: const Size(double.infinity, 52),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  side: const BorderSide(
+                    color: AppColors.checkboxBorder,
+                    width: 1.5,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+                onPressed: () => Navigator.pop(ctx),
+                icon: const Icon(
+                  Icons.close_rounded,
+                  size: 22,
+                  color: AppColors.iceTextNavy,
+                ),
+                label: const Text(
+                  'Đóng lại',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.iceTextNavy,
+                    height: 1.4,
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),
     );
   }
 
+  Widget _buildDialogInputField({
+    required TextEditingController controller,
+    required String label,
+    required String hint,
+  }) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          textAlign: TextAlign.left,
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+            color: AppColors.iceTextNavy,
+            height: 1.4,
+          ),
+        ),
+        const SizedBox(height: 8),
+        TextField(
+          controller: controller,
+          style: const TextStyle(
+            fontSize: 16,
+            fontWeight: FontWeight.w400,
+            color: AppColors.iceTextNavy,
+            height: 1.45,
+          ),
+          decoration: InputDecoration(
+            hintText: hint,
+            hintStyle: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w400,
+              color: AppColors.iceTextSlate,
+              height: 1.45,
+            ),
+            filled: true,
+            fillColor: AppColors.surfaceLight,
+            contentPadding: const EdgeInsets.all(16),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(
+                color: AppColors.checkboxBorder,
+                width: 1.5,
+              ),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(
+                color: AppColors.checkboxBorder,
+                width: 1.5,
+              ),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(
+                color: AppColors.primary,
+                width: 1.5,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   Future<void> _saveRecord() async {
     if (_isSaving) return;
 
-    // Mở khối Sinh hiệu nếu có lỗi nhập huyết áp / nhịp tim
     if (InputValidators.validateBloodPressure(_bpController.text) != null ||
         InputValidators.validateHeartRate(_hrController.text) != null) {
       setState(() => _isVitalsExpanded = true);
@@ -483,8 +664,9 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
             widget.recordToEdit != null
                 ? 'Đã cập nhật thành công đợt khám!'
                 : 'Đã lưu thành công đợt khám mới vào Sổ Tay Y Tế!',
+            style: const TextStyle(fontSize: 16, height: 1.4),
           ),
-          backgroundColor: AppColors.iceOlive,
+          backgroundColor: AppColors.primary,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -495,7 +677,10 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
       setState(() => _isSaving = false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Lỗi khi lưu đợt khám: $e'),
+          content: Text(
+            'Lỗi khi lưu đợt khám: $e',
+            style: const TextStyle(fontSize: 16, height: 1.4),
+          ),
           backgroundColor: AppColors.error,
         ),
       );
@@ -550,9 +735,10 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Đã bóc tách ${result.medicines.length} loại thuốc. Chạm vào từng thuốc nếu cần sửa lại!',
+              'Đã bóc tách ${result.medicines.length} loại thuốc. Bấm vào nút Sửa thuốc nếu cần chỉnh lại!',
+              style: const TextStyle(fontSize: 16, height: 1.4),
             ),
-            backgroundColor: AppColors.iceOlive,
+            backgroundColor: AppColors.primary,
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -576,261 +762,198 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
       },
       child: Scaffold(
         backgroundColor: AppColors.iceBackground,
-        body: SafeArea(
-          top: false,
-          child: Column(
+        appBar: MedVaultGlassAppBar(
+          title: isEdit ? 'Chỉnh Sửa Đợt Khám' : 'Thêm Đợt Khám Mới',
+          onBack: () async {
+            final shouldPop = await _confirmDiscardIfNeeded();
+            if (shouldPop && context.mounted) {
+              Navigator.pop(context);
+            }
+          },
+        ),
+        body: Form(
+          key: _formKey,
+          child: ListView(
+            padding: EdgeInsets.fromLTRB(
+              AppLayoutTokens.screenPadding,
+              16,
+              AppLayoutTokens.screenPadding,
+              bottomPadding + 32,
+            ),
             children: [
-              // Header
-              Container(
-                padding: EdgeInsets.only(
-                  top: MediaQuery.paddingOf(context).top + 8,
-                  bottom: 12,
-                  left: 10,
-                  right: AppLayoutTokens.screenPadding,
-                ),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  border: Border(
-                    bottom: BorderSide(
-                      color: AppColors.iceCardBorder.withValues(alpha: 0.6),
-                    ),
-                  ),
-                ),
-                child: Row(
-                  children: [
-                    IconButton(
-                      icon: const Icon(
-                        Icons.arrow_back_ios_new,
-                        size: 20,
-                        color: AppColors.iceTextNavy,
+              // Cụm 1: Thông tin cốt lõi bắt buộc
+              SectionContainer(
+                title: 'Thông Tin Cơ Sở Khám',
+                icon: Icons.local_hospital_outlined,
+                bottomSpacing: AppLayoutTokens.sectionGap,
+                child: CleanCard(
+                  padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildInputField(
+                        controller: _titleController,
+                        label: 'Tên đợt khám / Lý do đến khám *',
+                        hint: 'VD: Khám Chuyên Khoa Tiêu Hóa',
+                        validator: (v) => v == null || v.trim().isEmpty
+                            ? 'Vui lòng nhập lý do khám'
+                            : null,
                       ),
-                      onPressed: () async {
-                        final shouldPop = await _confirmDiscardIfNeeded();
-                        if (shouldPop && context.mounted) {
-                          Navigator.pop(context);
-                        }
-                      },
-                    ),
-                    const SizedBox(width: 4),
-                    Expanded(
-                      child: Text(
-                        isEdit ? 'Chỉnh Sửa Đợt Khám' : 'Thêm Đợt Khám Mới',
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w700,
+                      const SizedBox(height: AppLayoutTokens.formFieldGap),
+                      _buildInputField(
+                        controller: _facilityController,
+                        label: 'Cơ sở khám / Bệnh viện *',
+                        hint: 'VD: Bệnh viện Vinmec, Bạch Mai...',
+                        validator: (v) => v == null || v.trim().isEmpty
+                            ? 'Vui lòng nhập cơ sở khám'
+                            : null,
+                      ),
+                      const SizedBox(height: AppLayoutTokens.formFieldGap),
+                      const Text(
+                        'Chuyên Khoa',
+                        textAlign: TextAlign.left,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
                           color: AppColors.iceTextNavy,
+                          height: 1.4,
                         ),
                       ),
-                    ),
-                    TextButton(
-                      onPressed: _isSaving ? null : _saveRecord,
-                      child: _isSaving
-                          ? const SizedBox(
-                              width: 16,
-                              height: 16,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: AppColors.iceOlive,
+                      const SizedBox(height: 8),
+                      SizedBox(
+                        height: 48,
+                        child: ListView.separated(
+                          scrollDirection: Axis.horizontal,
+                          itemCount: _specialties.length,
+                          separatorBuilder: (_, _) => const SizedBox(width: 8),
+                          itemBuilder: (context, index) {
+                            final spec = _specialties[index];
+                            final isSelected = _selectedSpecialty == spec;
+                            return ChoiceChip(
+                              label: Text(spec),
+                              selected: isSelected,
+                              showCheckmark: false,
+                              labelStyle: TextStyle(
+                                fontSize: 16,
+                                fontWeight: isSelected
+                                    ? FontWeight.w600
+                                    : FontWeight.w500,
+                                color: isSelected
+                                    ? AppColors.primary
+                                    : AppColors.iceTextNavy,
+                                height: 1.4,
                               ),
-                            )
-                          : Text(
-                              isEdit ? 'Cập nhật' : 'Lưu',
-                              style: const TextStyle(
-                                fontSize: 15,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.iceOlive,
+                              selectedColor: AppColors.iceAccentCream,
+                              backgroundColor: AppColors.surfaceLight,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 8,
                               ),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                side: BorderSide(
+                                  color: isSelected
+                                      ? AppColors.primary
+                                      : AppColors.checkboxBorder,
+                                  width: 1.5,
+                                ),
+                              ),
+                              onSelected: (selected) {
+                                if (selected) {
+                                  setState(() {
+                                    _selectedSpecialty = spec;
+                                    _hasUnsavedChanges = true;
+                                  });
+                                }
+                              },
+                            );
+                          },
+                        ),
+                      ),
+                      const SizedBox(height: AppLayoutTokens.formFieldGap),
+                      _buildInputField(
+                        controller: _doctorController,
+                        label: 'Bác sĩ điều trị',
+                        hint: 'VD: BS. Trần Văn Hùng',
+                      ),
+                      const SizedBox(height: AppLayoutTokens.formFieldGap),
+                      const Text(
+                        'Ngày khám',
+                        textAlign: TextAlign.left,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.iceTextNavy,
+                          height: 1.4,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      InkWell(
+                        onTap: () async {
+                          final today = DateTime.now();
+                          final safeInitial = _selectedDate.isAfter(today)
+                              ? today
+                              : _selectedDate;
+                          final picked = await showDatePicker(
+                            context: context,
+                            initialDate: safeInitial,
+                            firstDate: DateTime(1920),
+                            lastDate: today,
+                          );
+                          if (picked != null) {
+                            setState(() {
+                              _selectedDate = picked;
+                              _hasUnsavedChanges = true;
+                            });
+                          }
+                        },
+                        borderRadius: BorderRadius.circular(12),
+                        child: Container(
+                          constraints: const BoxConstraints(minHeight: 52),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 12,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.surfaceLight,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: AppColors.checkboxBorder,
+                              width: 1.5,
                             ),
-                    ),
-                  ],
-                ),
-              ),
-
-              // Form Body
-              Expanded(
-                child: Form(
-                  key: _formKey,
-                  child: ListView(
-                    padding: EdgeInsets.only(
-                      top: 20,
-                      bottom: bottomPadding + 36,
-                      left: AppLayoutTokens.screenPadding,
-                      right: AppLayoutTokens.screenPadding,
-                    ),
-                    children: [
-                      // Cụm 1: Thông tin cốt lõi bắt buộc (Cơ sở khám + Chuyên khoa cuộn ngang gọn)
-                      SectionContainer(
-                        title: 'Thông Tin Cơ Sở Khám',
-                        icon: Icons.local_hospital_outlined,
-                        bottomSpacing: AppLayoutTokens.sectionGap,
-                        child: CleanCard(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              _buildInputField(
-                                controller: _titleController,
-                                label: 'Tên đợt khám / Lý do đến khám *',
-                                hint: 'VD: Khám Chuyên Khoa Tiêu Hóa',
-                                validator: (v) =>
-                                    v == null || v.trim().isEmpty
-                                        ? 'Vui lòng nhập lý do khám'
-                                        : null,
-                              ),
-                              const SizedBox(
-                                height: AppLayoutTokens.formFieldGap,
-                              ),
-                              _buildInputField(
-                                controller: _facilityController,
-                                label: 'Cơ sở khám / Bệnh viện *',
-                                hint: 'VD: Bệnh viện Vinmec, Bạch Mai...',
-                                validator: (v) =>
-                                    v == null || v.trim().isEmpty
-                                        ? 'Vui lòng nhập cơ sở khám'
-                                        : null,
-                              ),
-                              const SizedBox(
-                                height: AppLayoutTokens.formFieldGap,
-                              ),
-                              const Text(
-                                'Chuyên Khoa',
-                                style: TextStyle(
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.iceTextSlate,
-                                ),
-                              ),
-                              const SizedBox(height: 8),
-                              SizedBox(
-                                height: 38,
-                                child: ListView.separated(
-                                  scrollDirection: Axis.horizontal,
-                                  itemCount: _specialties.length,
-                                  separatorBuilder: (_, _) =>
-                                      const SizedBox(width: 8),
-                                  itemBuilder: (context, index) {
-                                    final spec = _specialties[index];
-                                    final isSelected =
-                                        _selectedSpecialty == spec;
-                                    return ChoiceChip(
-                                      label: Text(spec),
-                                      selected: isSelected,
-                                      labelStyle: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: isSelected
-                                            ? FontWeight.w700
-                                            : FontWeight.w500,
-                                        color: isSelected
-                                            ? Colors.white
-                                            : AppColors.iceTextNavy,
-                                      ),
-                                      selectedColor: AppColors.iceOlive,
-                                      backgroundColor: AppColors.surfaceWarm,
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(20),
-                                        side: BorderSide(
-                                          color: isSelected
-                                              ? AppColors.iceOlive
-                                              : AppColors.iceCardBorder,
-                                        ),
-                                      ),
-                                      onSelected: (selected) {
-                                        if (selected) {
-                                          setState(() {
-                                            _selectedSpecialty = spec;
-                                            _hasUnsavedChanges = true;
-                                          });
-                                        }
-                                      },
-                                    );
-                                  },
-                                ),
-                              ),
-                              const SizedBox(
-                                height: AppLayoutTokens.formFieldGap,
-                              ),
-                              Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Expanded(
-                                    child: _buildInputField(
-                                      controller: _doctorController,
-                                      label: 'Bác sĩ điều trị',
-                                      hint: 'VD: BS. Trần Văn Hùng',
-                                    ),
+                              Expanded(
+                                child: Text(
+                                  '${_selectedDate.day.toString().padLeft(2, '0')}/${_selectedDate.month.toString().padLeft(2, '0')}/${_selectedDate.year}',
+                                  textAlign: TextAlign.left,
+                                  style: const TextStyle(
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.w500,
+                                    color: AppColors.iceTextNavy,
+                                    height: 1.4,
                                   ),
-                                  const SizedBox(width: 12),
-                                  Expanded(
-                                    child: Column(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        const Text(
-                                          'Ngày khám',
-                                          style: TextStyle(
-                                            fontSize: 12.5,
-                                            fontWeight: FontWeight.w600,
-                                            color: AppColors.iceTextSlate,
-                                          ),
-                                        ),
-                                        const SizedBox(height: 6),
-                                        InkWell(
-                                          onTap: () async {
-                                            final today = DateTime.now();
-                                            final safeInitial =
-                                                _selectedDate.isAfter(today)
-                                                    ? today
-                                                    : _selectedDate;
-                                            final picked = await showDatePicker(
-                                              context: context,
-                                              initialDate: safeInitial,
-                                              firstDate: DateTime(1920),
-                                              lastDate: today,
-                                            );
-                                            if (picked != null) {
-                                              setState(() {
-                                                _selectedDate = picked;
-                                                _hasUnsavedChanges = true;
-                                              });
-                                            }
-                                          },
-                                          borderRadius:
-                                              BorderRadius.circular(10),
-                                          child: Container(
-                                            padding: const EdgeInsets.symmetric(
-                                              horizontal: 12,
-                                              vertical: 13,
-                                            ),
-                                            decoration: BoxDecoration(
-                                              color: AppColors.surfaceWarm,
-                                              borderRadius:
-                                                  BorderRadius.circular(10),
-                                              border: Border.all(
-                                                color: AppColors.iceCardBorder,
-                                              ),
-                                            ),
-                                            child: Row(
-                                              mainAxisAlignment:
-                                                  MainAxisAlignment
-                                                      .spaceBetween,
-                                              children: [
-                                                Text(
-                                                  '${_selectedDate.day.toString().padLeft(2, '0')}/${_selectedDate.month.toString().padLeft(2, '0')}/${_selectedDate.year}',
-                                                  style: const TextStyle(
-                                                    fontSize: 13.5,
-                                                    color:
-                                                        AppColors.iceTextNavy,
-                                                  ),
-                                                ),
-                                                const Icon(
-                                                  Icons.calendar_today,
-                                                  size: 16,
-                                                  color: AppColors.iceOlive,
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                        ),
-                                      ],
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              const Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.calendar_today_rounded,
+                                    size: 20,
+                                    color: AppColors.primary,
+                                  ),
+                                  SizedBox(width: 8),
+                                  Text(
+                                    'Chọn ngày',
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.primary,
+                                      height: 1.4,
                                     ),
                                   ),
                                 ],
@@ -839,483 +962,570 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
                           ),
                         ),
                       ),
+                    ],
+                  ),
+                ),
+              ),
 
-                      // Cụm 2: Chẩn đoán lâm sàng (luôn mở)
-                      SectionContainer(
-                        title: 'Chẩn Đoán & Triệu Chứng',
-                        icon: Icons.assignment_outlined,
-                        bottomSpacing: AppLayoutTokens.sectionGap,
-                        child: CleanCard(
+              // Cụm 2: Chẩn đoán lâm sàng
+              SectionContainer(
+                title: 'Chẩn Đoán & Triệu Chứng',
+                icon: Icons.assignment_outlined,
+                bottomSpacing: AppLayoutTokens.sectionGap,
+                child: CleanCard(
+                  padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildInputField(
+                        controller: _diagnosisController,
+                        label: 'Chẩn đoán xác định của bác sĩ *',
+                        hint: 'VD: Viêm dạ dày mạn tính...',
+                        maxLines: 2,
+                        validator: (v) => v == null || v.trim().isEmpty
+                            ? 'Vui lòng nhập chẩn đoán'
+                            : null,
+                      ),
+                      const SizedBox(height: AppLayoutTokens.formFieldGap),
+                      _buildInputField(
+                        controller: _symptomsController,
+                        label: 'Triệu chứng & Ghi chú diễn tiến',
+                        hint: 'Mô tả triệu chứng người bệnh gặp phải...',
+                        maxLines: 3,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+
+              // Cụm 3: Dữ liệu bổ sung (Đóng/Mở rõ ràng có chữ)
+              SectionContainer(
+                title: 'Thông Tin Bổ Sung (Tùy Chọn)',
+                subtitle:
+                    'Bấm vào từng mục bên dưới để thêm sinh hiệu, toa thuốc hoặc ảnh chụp',
+                icon: Icons.playlist_add_circle_outlined,
+                bottomSpacing: 24,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // 3.1 Sinh hiệu
+                    _buildCollapsibleModule(
+                      title: 'Chỉ Số Sinh Hiệu Đo Được',
+                      subtitle: (_bpController.text.isNotEmpty ||
+                              _hrController.text.isNotEmpty)
+                          ? 'Đã nhập chỉ số đo'
+                          : 'Huyết áp, Nhịp tim',
+                      icon: Icons.speed_outlined,
+                      isExpanded: _isVitalsExpanded,
+                      onToggle: () => setState(
+                        () => _isVitalsExpanded = !_isVitalsExpanded,
+                      ),
+                      child: Visibility(
+                        visible: _isVitalsExpanded,
+                        maintainState: true,
+                        child: Padding(
+                          padding: const EdgeInsets.only(top: 16),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               _buildInputField(
-                                controller: _diagnosisController,
-                                label: 'Chẩn đoán xác định của bác sĩ *',
-                                hint: 'VD: Viêm dạ dày mạn tính...',
-                                maxLines: 2,
-                                validator: (v) =>
-                                    v == null || v.trim().isEmpty
-                                        ? 'Vui lòng nhập chẩn đoán'
-                                        : null,
+                                controller: _bpController,
+                                label: 'Huyết áp (mmHg)',
+                                hint: 'VD: 120/80',
+                                validator:
+                                    InputValidators.validateBloodPressure,
                               ),
-                              const SizedBox(
-                                height: AppLayoutTokens.formFieldGap,
-                              ),
+                              const SizedBox(height: 16),
                               _buildInputField(
-                                controller: _symptomsController,
-                                label: 'Triệu chứng & Ghi chú diễn tiến',
-                                hint:
-                                    'Mô tả triệu chứng người bệnh gặp phải...',
-                                maxLines: 3,
+                                controller: _hrController,
+                                label: 'Nhịp tim (bpm)',
+                                hint: 'VD: 72',
+                                validator: InputValidators.validateHeartRate,
                               ),
                             ],
                           ),
                         ),
                       ),
+                    ),
+                    const SizedBox(height: AppLayoutTokens.cardGap),
 
-                      // Cụm 3: Dữ liệu bổ sung (Progressive Disclosure: Đóng/Mở thông minh)
-                      SectionContainer(
-                        title: 'Thông Tin Bổ Sung (Tùy Chọn)',
-                        subtitle: 'Chạm từng mục bên dưới để thêm sinh hiệu, toa thuốc hoặc ảnh chụp',
-                        icon: Icons.playlist_add_circle_outlined,
-                        bottomSpacing: 28,
-                        child: Column(
-                          children: [
-                            // 3.1 Sinh hiệu (vẫn giữ state trong cây Form bằng Visibility maintainState)
-                            _buildCollapsibleModule(
-                              title: 'Chỉ Số Sinh Hiệu Đo Được',
-                              subtitle: (_bpController.text.isNotEmpty ||
-                                      _hrController.text.isNotEmpty)
-                                  ? 'Đã nhập chỉ số đo'
-                                  : 'Huyết áp, Nhịp tim',
-                              icon: Icons.speed_outlined,
-                              isExpanded: _isVitalsExpanded,
-                              onToggle: () => setState(
-                                () => _isVitalsExpanded = !_isVitalsExpanded,
-                              ),
-                              child: Visibility(
-                                visible: _isVitalsExpanded,
-                                maintainState: true,
-                                child: Padding(
-                                  padding: const EdgeInsets.only(top: 14),
-                                  child: Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Expanded(
-                                        child: _buildInputField(
-                                          controller: _bpController,
-                                          label: 'Huyết áp (mmHg)',
-                                          hint: 'VD: 120/80',
-                                          validator: InputValidators
-                                              .validateBloodPressure,
-                                        ),
+                    // 3.2 Toa thuốc chỉ định
+                    _buildCollapsibleModule(
+                      title: 'Toa Thuốc Chỉ Định',
+                      subtitle: _medicines.isNotEmpty
+                          ? 'Đã thêm ${_medicines.length} loại thuốc'
+                          : 'Quét đơn AI hoặc nhập tay',
+                      icon: Icons.medication_outlined,
+                      isExpanded: _isPrescriptionExpanded,
+                      onToggle: () => setState(
+                        () =>
+                            _isPrescriptionExpanded = !_isPrescriptionExpanded,
+                      ),
+                      child: _isPrescriptionExpanded
+                          ? Padding(
+                              padding: const EdgeInsets.only(top: 16),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  OutlinedButton.icon(
+                                    style: OutlinedButton.styleFrom(
+                                      backgroundColor: AppColors.surfaceLight,
+                                      foregroundColor: AppColors.primary,
+                                      minimumSize:
+                                          const Size(double.infinity, 52),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 16,
+                                        vertical: 12,
                                       ),
-                                      const SizedBox(width: 12),
-                                      Expanded(
-                                        child: _buildInputField(
-                                          controller: _hrController,
-                                          label: 'Nhịp tim (bpm)',
-                                          hint: 'VD: 72',
-                                          validator:
-                                              InputValidators.validateHeartRate,
-                                        ),
+                                      side: const BorderSide(
+                                        color: AppColors.primary,
+                                        width: 1.5,
                                       ),
-                                    ],
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                    ),
+                                    onPressed: _scanPrescriptionOcr,
+                                    icon: const Icon(
+                                      Icons.document_scanner_outlined,
+                                      size: 22,
+                                      color: AppColors.primary,
+                                    ),
+                                    label: const Text(
+                                      'Quét đơn thuốc bằng AI',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppColors.primary,
+                                        height: 1.4,
+                                      ),
+                                    ),
                                   ),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: AppLayoutTokens.cardGap),
-
-                            // 3.2 Toa thuốc chỉ định
-                            _buildCollapsibleModule(
-                              title: 'Toa Thuốc Chỉ Định',
-                              subtitle: _medicines.isNotEmpty
-                                  ? 'Đã thêm ${_medicines.length} loại thuốc'
-                                  : 'Quét đơn AI hoặc nhập tay',
-                              icon: Icons.medication_outlined,
-                              isExpanded: _isPrescriptionExpanded,
-                              onToggle: () => setState(
-                                () => _isPrescriptionExpanded =
-                                    !_isPrescriptionExpanded,
-                              ),
-                              child: _isPrescriptionExpanded
-                                  ? Padding(
-                                      padding: const EdgeInsets.only(top: 14),
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          Row(
-                                            children: [
-                                              Expanded(
-                                                child: OutlinedButton.icon(
-                                                  style:
-                                                      OutlinedButton.styleFrom(
-                                                    foregroundColor:
-                                                        AppColors.iceOlive,
-                                                    side: const BorderSide(
-                                                      color: AppColors
-                                                          .iceCardBorder,
-                                                    ),
-                                                    padding: const EdgeInsets
-                                                        .symmetric(
-                                                      vertical: 10,
-                                                    ),
-                                                    shape:
-                                                        RoundedRectangleBorder(
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                        10,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  onPressed:
-                                                      _scanPrescriptionOcr,
-                                                  icon: const Icon(
-                                                    Icons
-                                                        .document_scanner_outlined,
-                                                    size: 16,
-                                                  ),
-                                                  label: const Text(
-                                                    'Quét đơn AI',
-                                                    style: TextStyle(
-                                                      fontSize: 12.5,
-                                                      fontWeight:
-                                                          FontWeight.w700,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                              const SizedBox(width: 10),
-                                              Expanded(
-                                                child: OutlinedButton.icon(
-                                                  style:
-                                                      OutlinedButton.styleFrom(
-                                                    foregroundColor:
-                                                        AppColors.iceOlive,
-                                                    side: const BorderSide(
-                                                      color: AppColors
-                                                          .iceCardBorder,
-                                                    ),
-                                                    padding: const EdgeInsets
-                                                        .symmetric(
-                                                      vertical: 10,
-                                                    ),
-                                                    shape:
-                                                        RoundedRectangleBorder(
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                        10,
-                                                      ),
-                                                    ),
-                                                  ),
-                                                  onPressed: () =>
-                                                      _showAddMedicineDialog(),
-                                                  icon: const Icon(
-                                                    Icons.add,
-                                                    size: 16,
-                                                  ),
-                                                  label: const Text(
-                                                    'Thêm thuốc tay',
-                                                    style: TextStyle(
-                                                      fontSize: 12.5,
-                                                      fontWeight:
-                                                          FontWeight.w700,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                          if (_medicines.isNotEmpty) ...[
-                                            const SizedBox(height: 12),
-                                            ..._medicines
-                                                .asMap()
-                                                .entries
-                                                .map((entry) {
-                                              final idx = entry.key;
-                                              final med = entry.value;
-                                              return InkWell(
-                                                onTap: () =>
-                                                    _showAddMedicineDialog(
-                                                  editIndex: idx,
-                                                ),
-                                                borderRadius:
-                                                    BorderRadius.circular(10),
-                                                child: Container(
-                                                  margin: const EdgeInsets.only(
-                                                    bottom: 8,
-                                                  ),
-                                                  padding: const EdgeInsets
-                                                      .symmetric(
-                                                    horizontal: 12,
-                                                    vertical: 10,
-                                                  ),
-                                                  decoration: BoxDecoration(
-                                                    color:
-                                                        AppColors.surfaceWarm,
-                                                    borderRadius:
-                                                        BorderRadius.circular(
-                                                      10,
-                                                    ),
-                                                  ),
-                                                  child: Row(
-                                                    children: [
-                                                      Expanded(
-                                                        child: Column(
-                                                          crossAxisAlignment:
-                                                              CrossAxisAlignment
-                                                                  .start,
-                                                          children: [
-                                                            Text(
-                                                              med.name,
-                                                              style:
-                                                                  const TextStyle(
-                                                                fontSize: 13.5,
-                                                                fontWeight:
-                                                                    FontWeight
-                                                                        .w700,
-                                                                color: AppColors
-                                                                    .iceTextNavy,
-                                                              ),
-                                                            ),
-                                                            const SizedBox(
-                                                              height: 2,
-                                                            ),
-                                                            Text(
-                                                              '${med.dosage} • ${med.frequency}',
-                                                              style:
-                                                                  const TextStyle(
-                                                                fontSize: 12,
-                                                                color: AppColors
-                                                                    .iceTextSlate,
-                                                              ),
-                                                            ),
-                                                          ],
-                                                        ),
-                                                      ),
-                                                      IconButton(
-                                                        tooltip: 'Sửa thuốc',
-                                                        icon: const Icon(
-                                                          Icons.edit_outlined,
-                                                          size: 16,
-                                                          color: AppColors
-                                                              .iceOlive,
-                                                        ),
-                                                        onPressed: () =>
-                                                            _showAddMedicineDialog(
-                                                          editIndex: idx,
-                                                        ),
-                                                      ),
-                                                      IconButton(
-                                                        tooltip: 'Xóa thuốc',
-                                                        icon: const Icon(
-                                                          Icons.close,
-                                                          size: 16,
-                                                          color: AppColors
-                                                              .iceTextMuted,
-                                                        ),
-                                                        onPressed: () =>
-                                                            setState(() {
-                                                          _medicines
-                                                              .removeAt(idx);
-                                                          _hasUnsavedChanges =
-                                                              true;
-                                                        }),
-                                                      ),
-                                                    ],
-                                                  ),
-                                                ),
-                                              );
-                                            }),
-                                          ],
-                                        ],
+                                  const SizedBox(height: 16),
+                                  OutlinedButton.icon(
+                                    style: OutlinedButton.styleFrom(
+                                      backgroundColor: AppColors.surfaceLight,
+                                      foregroundColor: AppColors.primary,
+                                      minimumSize:
+                                          const Size(double.infinity, 52),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 16,
+                                        vertical: 12,
                                       ),
-                                    )
-                                  : const SizedBox.shrink(),
-                            ),
-                            const SizedBox(height: AppLayoutTokens.cardGap),
-
-                            // 3.3 Tài liệu đính kèm
-                            _buildCollapsibleModule(
-                              title: 'Tài Liệu Đính Kèm',
-                              subtitle: _attachedFiles.isNotEmpty
-                                  ? 'Đã đính kèm ${_attachedFiles.length} ảnh'
-                                  : 'Phiếu xét nghiệm, X-Quang, đơn thuốc',
-                              icon: Icons.attach_file_outlined,
-                              isExpanded: _isAttachmentsExpanded,
-                              onToggle: () => setState(
-                                () => _isAttachmentsExpanded =
-                                    !_isAttachmentsExpanded,
-                              ),
-                              child: _isAttachmentsExpanded
-                                  ? Padding(
-                                      padding: const EdgeInsets.only(top: 14),
-                                      child: Column(
-                                        crossAxisAlignment:
-                                            CrossAxisAlignment.start,
-                                        children: [
-                                          SizedBox(
-                                            width: double.infinity,
-                                            child: OutlinedButton.icon(
-                                              style: OutlinedButton.styleFrom(
-                                                foregroundColor:
-                                                    AppColors.iceOlive,
-                                                side: const BorderSide(
-                                                  color:
-                                                      AppColors.iceCardBorder,
-                                                ),
-                                                padding:
-                                                    const EdgeInsets.symmetric(
-                                                  vertical: 10,
-                                                ),
-                                                shape: RoundedRectangleBorder(
-                                                  borderRadius:
-                                                      BorderRadius.circular(10),
-                                                ),
-                                              ),
-                                              onPressed: _pickAttachment,
-                                              icon: const Icon(
-                                                Icons.add_a_photo_outlined,
-                                                size: 16,
-                                              ),
-                                              label: const Text(
-                                                '+ Đính kèm ảnh từ máy / Camera',
-                                                style: TextStyle(
-                                                  fontSize: 12.5,
-                                                  fontWeight: FontWeight.w700,
-                                                ),
+                                      side: const BorderSide(
+                                        color: AppColors.primary,
+                                        width: 1.5,
+                                      ),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                    ),
+                                    onPressed: () => _showAddMedicineDialog(),
+                                    icon: const Icon(
+                                      Icons.add_circle_outline_rounded,
+                                      size: 22,
+                                      color: AppColors.primary,
+                                    ),
+                                    label: const Text(
+                                      'Thêm thuốc thủ công',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppColors.primary,
+                                        height: 1.4,
+                                      ),
+                                    ),
+                                  ),
+                                  if (_medicines.isNotEmpty) ...[
+                                    const SizedBox(height: 16),
+                                    for (int idx = 0;
+                                        idx < _medicines.length;
+                                        idx++) ...[
+                                      Container(
+                                        padding: const EdgeInsets.all(16),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.iceBackground,
+                                          borderRadius:
+                                              BorderRadius.circular(12),
+                                          border: Border.all(
+                                            color: AppColors.checkboxBorder,
+                                            width: 1.5,
+                                          ),
+                                        ),
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              _medicines[idx].name,
+                                              textAlign: TextAlign.left,
+                                              style: const TextStyle(
+                                                fontSize: 18,
+                                                fontWeight: FontWeight.w600,
+                                                color: AppColors.iceTextNavy,
+                                                height: 1.4,
                                               ),
                                             ),
-                                          ),
-                                          if (_attachedFiles.isNotEmpty) ...[
-                                            const SizedBox(height: 12),
-                                            ..._attachedFiles.map((f) {
-                                              final name = f.split('/').last;
-                                              final fileExists =
-                                                  File(f).existsSync();
-                                              return Container(
-                                                margin: const EdgeInsets.only(
-                                                  bottom: 8,
-                                                ),
-                                                padding:
-                                                    const EdgeInsets.all(8),
-                                                decoration: BoxDecoration(
-                                                  color: AppColors.surfaceWarm,
-                                                  borderRadius:
-                                                      BorderRadius.circular(10),
-                                                ),
-                                                child: Row(
-                                                  children: [
-                                                    ClipRRect(
+                                            const SizedBox(height: 8),
+                                            Text(
+                                              '${_medicines[idx].dosage} • ${_medicines[idx].frequency}',
+                                              textAlign: TextAlign.left,
+                                              style: const TextStyle(
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.w400,
+                                                color: AppColors.iceTextSlate,
+                                                height: 1.45,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 16),
+                                            Wrap(
+                                              spacing: 16,
+                                              runSpacing: 8,
+                                              children: [
+                                                OutlinedButton.icon(
+                                                  onPressed: () =>
+                                                      _showAddMedicineDialog(
+                                                    editIndex: idx,
+                                                  ),
+                                                  style:
+                                                      OutlinedButton.styleFrom(
+                                                    backgroundColor:
+                                                        AppColors.surfaceLight,
+                                                    foregroundColor:
+                                                        AppColors.primary,
+                                                    minimumSize:
+                                                        const Size(0, 48),
+                                                    padding: const EdgeInsets
+                                                        .symmetric(
+                                                      horizontal: 16,
+                                                      vertical: 8,
+                                                    ),
+                                                    side: const BorderSide(
+                                                      color: AppColors.primary,
+                                                      width: 1.5,
+                                                    ),
+                                                    shape:
+                                                        RoundedRectangleBorder(
                                                       borderRadius:
                                                           BorderRadius.circular(
-                                                        6,
-                                                      ),
-                                                      child: Container(
-                                                        width: 44,
-                                                        height: 44,
-                                                        color: Colors
-                                                            .grey.shade200,
-                                                        child: fileExists
-                                                            ? Image.file(
-                                                                File(f),
-                                                                fit: BoxFit
-                                                                    .cover,
-                                                              )
-                                                            : (f.startsWith(
-                                                                'assets/',
-                                                              )
-                                                                ? Image.asset(
-                                                                    f,
-                                                                    fit: BoxFit
-                                                                        .cover,
-                                                                  )
-                                                                : const Icon(
-                                                                    Icons
-                                                                        .image_outlined,
-                                                                    color: AppColors
-                                                                        .iceOlive,
-                                                                  )),
+                                                        12,
                                                       ),
                                                     ),
-                                                    const SizedBox(width: 10),
-                                                    Expanded(
-                                                      child: Text(
-                                                        name,
-                                                        style: const TextStyle(
-                                                          fontSize: 13,
-                                                          fontWeight:
-                                                              FontWeight.w600,
-                                                          color: AppColors
-                                                              .iceTextNavy,
-                                                        ),
-                                                        maxLines: 1,
-                                                        overflow: TextOverflow
-                                                            .ellipsis,
-                                                      ),
+                                                  ),
+                                                  icon: const Icon(
+                                                    Icons.edit_outlined,
+                                                    size: 20,
+                                                    color: AppColors.primary,
+                                                  ),
+                                                  label: const Text(
+                                                    'Sửa thuốc',
+                                                    textAlign: TextAlign.center,
+                                                    style: TextStyle(
+                                                      fontSize: 16,
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                      color: AppColors.primary,
+                                                      height: 1.4,
                                                     ),
-                                                    IconButton(
-                                                      icon: const Icon(
-                                                        Icons.delete_outline,
-                                                        size: 18,
-                                                        color: Colors.redAccent,
-                                                      ),
-                                                      onPressed: () =>
-                                                          setState(() {
-                                                        _attachedFiles
-                                                            .remove(f);
+                                                  ),
+                                                ),
+                                                OutlinedButton.icon(
+                                                  onPressed: () async {
+                                                    final confirmed =
+                                                        await SeniorConfirmDialog
+                                                            .show(
+                                                      context,
+                                                      title:
+                                                          'Xóa thuốc khỏi toa?',
+                                                      message:
+                                                          'Bạn có chắc muốn xóa "${_medicines[idx].name}" khỏi toa thuốc này không?',
+                                                      cancelLabel:
+                                                          'Không, giữ lại',
+                                                      confirmLabel:
+                                                          'Có, xóa đi',
+                                                    );
+                                                    if (confirmed && mounted) {
+                                                      setState(() {
+                                                        _medicines
+                                                            .removeAt(idx);
                                                         _hasUnsavedChanges =
                                                             true;
-                                                      }),
+                                                      });
+                                                    }
+                                                  },
+                                                  style:
+                                                      OutlinedButton.styleFrom(
+                                                    backgroundColor:
+                                                        AppColors.surfaceLight,
+                                                    foregroundColor:
+                                                        AppColors.error,
+                                                    minimumSize:
+                                                        const Size(0, 48),
+                                                    padding: const EdgeInsets
+                                                        .symmetric(
+                                                      horizontal: 16,
+                                                      vertical: 8,
                                                     ),
-                                                  ],
+                                                    side: const BorderSide(
+                                                      color: AppColors.error,
+                                                      width: 1.5,
+                                                    ),
+                                                    shape:
+                                                        RoundedRectangleBorder(
+                                                      borderRadius:
+                                                          BorderRadius.circular(
+                                                        12,
+                                                      ),
+                                                    ),
+                                                  ),
+                                                  icon: const Icon(
+                                                    Icons
+                                                        .delete_outline_rounded,
+                                                    size: 20,
+                                                    color: AppColors.error,
+                                                  ),
+                                                  label: const Text(
+                                                    'Xóa',
+                                                    textAlign: TextAlign.center,
+                                                    style: TextStyle(
+                                                      fontSize: 16,
+                                                      fontWeight:
+                                                          FontWeight.w600,
+                                                      color: AppColors.error,
+                                                      height: 1.4,
+                                                    ),
+                                                  ),
                                                 ),
-                                              );
-                                            }),
+                                              ],
+                                            ),
                                           ],
-                                        ],
+                                        ),
                                       ),
-                                    )
-                                  : const SizedBox.shrink(),
-                            ),
-                          ],
-                        ),
-                      ),
+                                      if (idx < _medicines.length - 1)
+                                        const SizedBox(height: 16),
+                                    ],
+                                  ],
+                                ],
+                              ),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                    const SizedBox(height: AppLayoutTokens.cardGap),
 
-                      // Submit CTA
-                      ElevatedButton.icon(
-                        onPressed: _isSaving ? null : _saveRecord,
-                        icon: const Icon(Icons.check_circle_outline, size: 20),
-                        label: Text(
-                          isEdit
-                              ? 'Lưu Thay Đổi Đợt Khám'
-                              : 'Lưu Đợt Khám Vào Sổ Y Tế',
-                          style: const TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.iceOlive,
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          elevation: 0,
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                        ),
+                    // 3.3 Tài liệu đính kèm
+                    _buildCollapsibleModule(
+                      title: 'Tài Liệu Đính Kèm',
+                      subtitle: _attachedFiles.isNotEmpty
+                          ? 'Đã đính kèm ${_attachedFiles.length} ảnh'
+                          : 'Phiếu xét nghiệm, X-Quang, đơn thuốc',
+                      icon: Icons.attach_file_outlined,
+                      isExpanded: _isAttachmentsExpanded,
+                      onToggle: () => setState(
+                        () => _isAttachmentsExpanded = !_isAttachmentsExpanded,
                       ),
-                    ],
+                      child: _isAttachmentsExpanded
+                          ? Padding(
+                              padding: const EdgeInsets.only(top: 16),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  OutlinedButton.icon(
+                                    style: OutlinedButton.styleFrom(
+                                      backgroundColor: AppColors.surfaceLight,
+                                      foregroundColor: AppColors.primary,
+                                      minimumSize:
+                                          const Size(double.infinity, 52),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 16,
+                                        vertical: 12,
+                                      ),
+                                      side: const BorderSide(
+                                        color: AppColors.primary,
+                                        width: 1.5,
+                                      ),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                    ),
+                                    onPressed: _pickAttachment,
+                                    icon: const Icon(
+                                      Icons.add_a_photo_outlined,
+                                      size: 22,
+                                      color: AppColors.primary,
+                                    ),
+                                    label: const Text(
+                                      'Đính kèm ảnh từ máy / Camera',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        fontSize: 16,
+                                        fontWeight: FontWeight.w600,
+                                        color: AppColors.primary,
+                                        height: 1.4,
+                                      ),
+                                    ),
+                                  ),
+                                  if (_attachedFiles.isNotEmpty) ...[
+                                    const SizedBox(height: 16),
+                                    for (int idx = 0;
+                                        idx < _attachedFiles.length;
+                                        idx++) ...[
+                                      _buildAttachedFileItem(
+                                        _attachedFiles[idx],
+                                      ),
+                                      if (idx < _attachedFiles.length - 1)
+                                        const SizedBox(height: 16),
+                                    ],
+                                  ],
+                                ],
+                              ),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                  ],
+                ),
+              ),
+
+              // Primary Submit CTA duy nhất trên màn hình (52px, 100% width, bo góc 12px)
+              ElevatedButton.icon(
+                onPressed: _isSaving ? null : _saveRecord,
+                icon: _isSaving
+                    ? const SizedBox(
+                        width: 22,
+                        height: 22,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.5,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Icon(
+                        Icons.check_circle_outline_rounded,
+                        size: 24,
+                        color: Colors.white,
+                      ),
+                label: Text(
+                  isEdit
+                      ? 'Lưu Thay Đổi Đợt Khám'
+                      : 'Lưu Đợt Khám Vào Sổ Y Tế',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                    height: 1.4,
+                  ),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: Colors.white,
+                  minimumSize: const Size(double.infinity, 52),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
                   ),
                 ),
               ),
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _buildAttachedFileItem(String filePath) {
+    final name = filePath.split('/').last;
+    final fileExists = File(filePath).existsSync();
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.iceBackground,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.checkboxBorder, width: 1.5),
+      ),
+      child: Row(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: Container(
+              width: 56,
+              height: 56,
+              color: AppColors.surfaceLight,
+              child: fileExists
+                  ? Image.file(File(filePath), fit: BoxFit.cover)
+                  : (filePath.startsWith('assets/')
+                      ? Image.asset(filePath, fit: BoxFit.cover)
+                      : const Icon(
+                          Icons.image_outlined,
+                          color: AppColors.primary,
+                          size: 28,
+                        )),
+            ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Text(
+              name,
+              textAlign: TextAlign.left,
+              style: const TextStyle(
+                fontSize: 16,
+                fontWeight: FontWeight.w500,
+                color: AppColors.iceTextNavy,
+                height: 1.4,
+              ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          const SizedBox(width: 8),
+          OutlinedButton.icon(
+            onPressed: () async {
+              final confirmed = await SeniorConfirmDialog.show(
+                context,
+                title: 'Xóa ảnh đính kèm?',
+                message: 'Bạn có chắc muốn gỡ ảnh tài liệu này khỏi đợt khám?',
+                cancelLabel: 'Không, giữ lại',
+                confirmLabel: 'Có, xóa đi',
+              );
+              if (confirmed && mounted) {
+                setState(() {
+                  _attachedFiles.remove(filePath);
+                  _hasUnsavedChanges = true;
+                });
+              }
+            },
+            style: OutlinedButton.styleFrom(
+              backgroundColor: AppColors.surfaceLight,
+              foregroundColor: AppColors.error,
+              minimumSize: const Size(0, 48),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              side: const BorderSide(color: AppColors.error, width: 1.5),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            icon: const Icon(
+              Icons.delete_outline_rounded,
+              size: 20,
+              color: AppColors.error,
+            ),
+            label: const Text(
+              'Xóa',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
+                color: AppColors.error,
+                height: 1.4,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -1335,53 +1545,96 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
         children: [
           InkWell(
             onTap: onToggle,
-            borderRadius: BorderRadius.circular(8),
-            child: Row(
-              children: [
-                Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: AppColors.surfaceWarm,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  alignment: Alignment.center,
-                  child: Icon(icon, size: 18, color: AppColors.iceOlive),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: const TextStyle(
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.iceTextNavy,
-                        ),
+            borderRadius: BorderRadius.circular(12),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 48),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    decoration: BoxDecoration(
+                      color: AppColors.iceAccentCream,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: AppColors.iceBorderCream,
+                        width: 1.5,
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        subtitle,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 12,
-                          color: AppColors.iceTextMuted,
-                        ),
-                      ),
-                    ],
+                    ),
+                    alignment: Alignment.center,
+                    child: Icon(icon, size: 22, color: AppColors.primary),
                   ),
-                ),
-                Icon(
-                  isExpanded
-                      ? Icons.keyboard_arrow_up_rounded
-                      : Icons.add_circle_outline_rounded,
-                  size: 20,
-                  color: AppColors.iceOlive,
-                ),
-              ],
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          textAlign: TextAlign.left,
+                          style: const TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.iceTextNavy,
+                            height: 1.4,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          subtitle,
+                          textAlign: TextAlign.left,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w400,
+                            color: AppColors.iceTextSlate,
+                            height: 1.45,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 8,
+                    ),
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceLight,
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: AppColors.checkboxBorder,
+                        width: 1.5,
+                      ),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          isExpanded
+                              ? Icons.keyboard_arrow_up_rounded
+                              : Icons.keyboard_arrow_down_rounded,
+                          size: 20,
+                          color: AppColors.primary,
+                        ),
+                        const SizedBox(width: 4),
+                        Text(
+                          isExpanded ? 'Thu gọn' : 'Mở ra',
+                          style: const TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.primary,
+                            height: 1.4,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           child,
@@ -1402,44 +1655,75 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
       children: [
         Text(
           label,
+          textAlign: TextAlign.left,
           style: const TextStyle(
-            fontSize: 12.5,
+            fontSize: 16,
             fontWeight: FontWeight.w600,
-            color: AppColors.iceTextSlate,
+            color: AppColors.iceTextNavy,
+            height: 1.4,
           ),
         ),
-        const SizedBox(height: 6),
+        const SizedBox(height: 8),
         TextFormField(
           controller: controller,
           maxLines: maxLines,
           validator: validator,
-          style: const TextStyle(fontSize: 13.5, color: AppColors.iceTextNavy),
+          style: const TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.w400,
+            color: AppColors.iceTextNavy,
+            height: 1.45,
+          ),
           decoration: InputDecoration(
             hintText: hint,
             hintStyle: const TextStyle(
-              fontSize: 13,
-              color: AppColors.iceTextMuted,
+              fontSize: 16,
+              fontWeight: FontWeight.w400,
+              color: AppColors.iceTextSlate,
+              height: 1.45,
             ),
             errorMaxLines: 3,
-            errorStyle: const TextStyle(fontSize: 11.5, height: 1.25),
-            filled: true,
-            fillColor: AppColors.surfaceWarm,
-            contentPadding: const EdgeInsets.symmetric(
-              horizontal: 12,
-              vertical: 13,
+            errorStyle: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+              color: AppColors.error,
+              height: 1.4,
             ),
+            filled: true,
+            fillColor: AppColors.surfaceLight,
+            contentPadding: const EdgeInsets.all(16),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: AppColors.iceCardBorder),
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(
+                color: AppColors.checkboxBorder,
+                width: 1.5,
+              ),
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
-              borderSide: const BorderSide(color: AppColors.iceCardBorder),
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(
+                color: AppColors.checkboxBorder,
+                width: 1.5,
+              ),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(10),
+              borderRadius: BorderRadius.circular(12),
               borderSide: const BorderSide(
-                color: AppColors.iceOlive,
+                color: AppColors.primary,
+                width: 1.5,
+              ),
+            ),
+            errorBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(
+                color: AppColors.error,
+                width: 1.5,
+              ),
+            ),
+            focusedErrorBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(12),
+              borderSide: const BorderSide(
+                color: AppColors.error,
                 width: 1.5,
               ),
             ),

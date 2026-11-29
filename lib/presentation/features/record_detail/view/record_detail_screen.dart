@@ -10,6 +10,7 @@ import '../../../../domain/entities/user_profile.dart';
 import '../../../../domain/repositories/auth_repository.dart';
 import '../../../../domain/repositories/medical_record_repository.dart';
 import '../../../common_widgets/layout/app_layout.dart';
+import '../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 import '../../add_record/view/add_record_screen.dart';
 
 class RecordDetailScreen extends StatefulWidget {
@@ -198,7 +199,12 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Lỗi xuất PDF: $e')),
+          SnackBar(
+            content: Text(
+              'Lỗi xuất PDF: $e',
+              style: const TextStyle(fontSize: 16, height: 1.4),
+            ),
+          ),
         );
       }
     }
@@ -215,7 +221,12 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Lỗi chia sẻ PDF: $e')),
+          SnackBar(
+            content: Text(
+              'Lỗi chia sẻ PDF: $e',
+              style: const TextStyle(fontSize: 16, height: 1.4),
+            ),
+          ),
         );
       }
     }
@@ -234,45 +245,16 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
   }
 
   Future<void> _onDelete() async {
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text(
-          'Xác Nhận Xóa Bệnh Án',
-          style: TextStyle(
-            fontWeight: FontWeight.w700,
-            color: AppColors.iceTextNavy,
-          ),
-        ),
-        content: const Text(
-          'Bạn có chắc chắn muốn xóa hồ sơ đợt khám này? Hành động này sẽ xóa dữ liệu và không thể hoàn tác.',
-          style: TextStyle(color: AppColors.iceTextSlate, fontSize: 14),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: const Text(
-              'Hủy',
-              style: TextStyle(color: AppColors.iceTextSlate),
-            ),
-          ),
-          ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.error,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(8),
-              ),
-            ),
-            onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Xác nhận xóa'),
-          ),
-        ],
-      ),
+    final confirm = await SeniorConfirmDialog.show(
+      context,
+      title: 'Xác nhận xóa bệnh án?',
+      message:
+          'Bạn có chắc chắn muốn xóa hồ sơ đợt khám này? Dữ liệu sau khi xóa sẽ không thể khôi phục lại.',
+      cancelLabel: 'Không, giữ lại',
+      confirmLabel: 'Có, xóa đi',
     );
 
-    if (confirm != true || !mounted) return;
+    if (!confirm || !mounted) return;
 
     try {
       final repo = widget.repository ??
@@ -287,8 +269,11 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text('Đã xóa thành công đợt khám khỏi sổ y tế.'),
-          backgroundColor: AppColors.iceOlive,
+          content: Text(
+            'Đã xóa thành công đợt khám khỏi sổ y tế.',
+            style: TextStyle(fontSize: 16, height: 1.4),
+          ),
+          backgroundColor: AppColors.primary,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -298,7 +283,10 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Không thể xóa đợt khám: $e'),
+          content: Text(
+            'Không thể xóa đợt khám: $e',
+            style: const TextStyle(fontSize: 16, height: 1.4),
+          ),
           backgroundColor: AppColors.error,
         ),
       );
@@ -320,50 +308,77 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
         insetPadding: const EdgeInsets.all(16),
         child: Container(
           decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.25),
-                blurRadius: 24,
-                offset: const Offset(0, 8),
-              ),
-            ],
+            color: AppColors.surfaceLight,
+            borderRadius: BorderRadius.circular(16),
+            border: Border.all(
+              color: AppColors.checkboxBorder,
+              width: 1.5,
+            ),
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 12,
-                ),
+                padding: const EdgeInsets.all(16),
                 child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Expanded(
                       child: Text(
                         title,
+                        textAlign: TextAlign.left,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w600,
                           color: AppColors.iceTextNavy,
+                          height: 1.4,
                         ),
                       ),
                     ),
-                    IconButton(
-                      icon: const Icon(
-                        Icons.close,
-                        color: AppColors.iceTextMuted,
-                      ),
+                    const SizedBox(width: 8),
+                    OutlinedButton.icon(
                       onPressed: () => Navigator.of(ctx).pop(),
+                      style: OutlinedButton.styleFrom(
+                        backgroundColor: AppColors.surfaceLight,
+                        foregroundColor: AppColors.iceTextNavy,
+                        minimumSize: const Size(0, 48),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 8,
+                        ),
+                        side: const BorderSide(
+                          color: AppColors.checkboxBorder,
+                          width: 1.5,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      icon: const Icon(
+                        Icons.close_rounded,
+                        size: 20,
+                        color: AppColors.iceTextNavy,
+                      ),
+                      label: const Text(
+                        'Đóng',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.iceTextNavy,
+                          height: 1.4,
+                        ),
+                      ),
                     ),
                   ],
                 ),
               ),
               ClipRRect(
-                borderRadius:
-                    const BorderRadius.vertical(bottom: Radius.circular(20)),
+                borderRadius: const BorderRadius.vertical(
+                  bottom: Radius.circular(16),
+                ),
                 child: InteractiveViewer(
                   minScale: 0.9,
                   maxScale: 3.0,
@@ -394,12 +409,27 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
   Widget _buildImageError() {
     return Container(
       height: 220,
-      color: AppColors.surfaceWarm,
+      color: AppColors.iceBackground,
       alignment: Alignment.center,
-      child: const Icon(
-        Icons.image_not_supported,
-        size: 48,
-        color: AppColors.iceTextMuted,
+      child: const Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.image_not_supported_outlined,
+            size: 40,
+            color: AppColors.iceTextSlate,
+          ),
+          SizedBox(height: 8),
+          Text(
+            'Không thể hiển thị hình ảnh này',
+            style: TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w500,
+              color: AppColors.iceTextSlate,
+              height: 1.4,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -410,7 +440,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
       return const Scaffold(
         backgroundColor: AppColors.iceBackground,
         body: Center(
-          child: CircularProgressIndicator(color: AppColors.iceOlive),
+          child: CircularProgressIndicator(color: AppColors.primary),
         ),
       );
     }
@@ -429,433 +459,470 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
 
     return Scaffold(
       backgroundColor: AppColors.iceBackground,
-      body: SafeArea(
-        top: false,
-        child: Column(
-          children: [
-            // Header gọn thoáng: gom Sửa/Xóa vào menu ⋮ để nhường chỗ cho tiêu đề
-            Container(
-              padding: EdgeInsets.only(
-                top: MediaQuery.paddingOf(context).top + 8,
-                bottom: 12,
-                left: 10,
-                right: 10,
-              ),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                border: Border(
-                  bottom: BorderSide(
-                    color: AppColors.iceCardBorder.withValues(alpha: 0.6),
-                  ),
-                ),
-              ),
-              child: Row(
-                children: [
-                  IconButton(
-                    icon: const Icon(
-                      Icons.arrow_back_ios_new,
-                      size: 20,
-                      color: AppColors.iceTextNavy,
+      appBar: MedVaultGlassAppBar(
+        title: 'Chi Tiết Bệnh Án',
+        onBack: () => Navigator.of(context).pop(),
+      ),
+      body: ListView(
+        padding: EdgeInsets.fromLTRB(
+          AppLayoutTokens.screenPadding,
+          16,
+          AppLayoutTokens.screenPadding,
+          32 + bottomPadding,
+        ),
+        children: [
+          // Hàng nút phụ Tải PDF & Chia sẻ rộng rãi 2 cột, cao 48px, không cắt chữ trên 360px
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () => _exportPdf(context),
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: AppColors.surfaceLight,
+                    foregroundColor: AppColors.primary,
+                    minimumSize: const Size(0, 48),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 12,
                     ),
-                    onPressed: () => Navigator.of(context).pop(),
-                  ),
-                  const SizedBox(width: 4),
-                  const Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          'SỔ TAY Y TẾ',
-                          style: TextStyle(
-                            fontSize: 11,
-                            fontWeight: FontWeight.w600,
-                            letterSpacing: 0.55,
-                            color: AppColors.iceOlive,
-                            height: 1.1,
-                          ),
-                        ),
-                        Text(
-                          'Chi Tiết Bệnh Án',
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.iceTextNavy,
-                            height: 1.25,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  IconButton(
-                    icon: const Icon(
-                      Icons.share_outlined,
-                      size: 20,
-                      color: AppColors.iceOlive,
-                    ),
-                    tooltip: 'Chia sẻ PDF',
-                    onPressed: () => _sharePdf(context),
-                  ),
-                  IconButton(
-                    icon: const Icon(
-                      Icons.picture_as_pdf_outlined,
-                      size: 20,
-                      color: AppColors.iceOlive,
-                    ),
-                    tooltip: 'Xuất PDF',
-                    onPressed: () => _exportPdf(context),
-                  ),
-                  PopupMenuButton<String>(
-                    icon: const Icon(
-                      Icons.more_vert_rounded,
-                      size: 20,
-                      color: AppColors.iceTextNavy,
+                    side: const BorderSide(
+                      color: AppColors.primary,
+                      width: 1.5,
                     ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    onSelected: (val) {
-                      if (val == 'edit') _onEdit();
-                      if (val == 'delete') _onDelete();
-                    },
-                    itemBuilder: (_) => const [
-                      PopupMenuItem(
-                        value: 'edit',
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.edit_outlined,
-                              size: 18,
-                              color: AppColors.iceOlive,
-                            ),
-                            SizedBox(width: 10),
-                            Text('Chỉnh sửa đợt khám'),
-                          ],
+                  ),
+                  icon: const Icon(
+                    Icons.picture_as_pdf_outlined,
+                    size: 20,
+                    color: AppColors.primary,
+                  ),
+                  label: const Text(
+                    'Tải PDF',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.primary,
+                      height: 1.4,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: OutlinedButton.icon(
+                  onPressed: () => _sharePdf(context),
+                  style: OutlinedButton.styleFrom(
+                    backgroundColor: AppColors.surfaceLight,
+                    foregroundColor: AppColors.primary,
+                    minimumSize: const Size(0, 48),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 12,
+                    ),
+                    side: const BorderSide(
+                      color: AppColors.primary,
+                      width: 1.5,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                  icon: const Icon(
+                    Icons.share_outlined,
+                    size: 20,
+                    color: AppColors.primary,
+                  ),
+                  label: const Text(
+                    'Chia sẻ',
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.primary,
+                      height: 1.4,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+
+          // Cụm 1: Thẻ Tổng quan Đợt khám & Cơ sở điều trị
+          CleanCard(
+            padding: const EdgeInsets.all(AppLayoutTokens.heroCardPadding),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(
+                      'Ngày khám: $formattedDate',
+                      textAlign: TextAlign.left,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.primary,
+                        height: 1.4,
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.iceBackground,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: AppColors.checkboxBorder,
+                          width: 1.5,
                         ),
                       ),
-                      PopupMenuItem(
-                        value: 'delete',
-                        child: Row(
-                          children: [
-                            Icon(
-                              Icons.delete_outline,
-                              size: 18,
-                              color: AppColors.error,
-                            ),
-                            SizedBox(width: 10),
-                            Text(
-                              'Xóa đợt khám',
-                              style: TextStyle(color: AppColors.error),
-                            ),
-                          ],
+                      child: Text(
+                        '#${_event.id.toUpperCase()}',
+                        textAlign: TextAlign.left,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.iceTextSlate,
+                          height: 1.4,
                         ),
                       ),
-                    ],
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  _event.title,
+                  textAlign: TextAlign.left,
+                  style: const TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.iceTextNavy,
+                    height: 1.4,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                KeyValueRow(
+                  label: 'Cơ sở y tế',
+                  value: (_event.facilityName != null &&
+                          _event.facilityName!.isNotEmpty)
+                      ? _event.facilityName!
+                      : 'Chưa cập nhật cơ sở khám',
+                ),
+                if (_event.department != null && _event.department!.isNotEmpty)
+                  KeyValueRow(
+                    label: 'Chuyên khoa',
+                    value: _event.department!,
+                  ),
+                KeyValueRow(
+                  label: 'Bác sĩ điều trị',
+                  value: doctorLabel,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppLayoutTokens.sectionGap),
+
+          // Cụm 2: Chẩn đoán lâm sàng & Diễn tiến
+          SectionContainer(
+            title: 'Chẩn Đoán & Diễn Tiến Lâm Sàng',
+            icon: Icons.health_and_safety_outlined,
+            bottomSpacing: AppLayoutTokens.sectionGap,
+            child: CleanCard(
+              padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    (_event.diagnosis != null &&
+                            _event.diagnosis!.trim().isNotEmpty)
+                        ? _event.diagnosis!.trim()
+                        : _event.title,
+                    textAlign: TextAlign.left,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.iceTextNavy,
+                      height: 1.4,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    (_event.description != null &&
+                            _event.description!.trim().isNotEmpty)
+                        ? _event.description!.trim()
+                        : 'Chưa có ghi chú triệu chứng / diễn tiến lâm sàng.',
+                    textAlign: TextAlign.left,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w400,
+                      color: AppColors.iceTextSlate,
+                      height: 1.45,
+                    ),
                   ),
                 ],
               ),
             ),
+          ),
 
-            // Content List với khoảng thở chuẩn 24px
-            Expanded(
-              child: ListView(
-                padding: EdgeInsets.fromLTRB(
-                  AppLayoutTokens.screenPadding,
-                  20,
-                  AppLayoutTokens.screenPadding,
-                  32 + bottomPadding,
-                ),
-                children: [
-                  // Cụm 1: Thẻ Tổng quan Đợt khám & Cơ sở điều trị (hợp nhất gọn gàng, không lồng Divider)
-                  CleanCard(
-                    padding: const EdgeInsets.all(
-                      AppLayoutTokens.heroCardPadding,
+          // Cụm 3: Chỉ số sinh hiệu lưới 2x2 cỡ chữ 28px Bold
+          SectionContainer(
+            title: 'Chỉ Số Sinh Hiệu Đo Lúc Khám',
+            icon: Icons.monitor_heart_outlined,
+            bottomSpacing: AppLayoutTokens.sectionGap,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: _buildVitalTile(
+                        label: 'Huyết áp',
+                        value: (_event.bloodPressure != null &&
+                                _event.bloodPressure!.trim().isNotEmpty)
+                            ? _event.bloodPressure!.trim()
+                            : '--',
+                        unit: 'mmHg',
+                      ),
                     ),
-                    child: Column(
+                    const SizedBox(width: AppLayoutTokens.cardGap),
+                    Expanded(
+                      child: _buildVitalTile(
+                        label: 'Nhịp tim',
+                        value: (_event.heartRate != null &&
+                                _event.heartRate!.trim().isNotEmpty)
+                            ? _event.heartRate!.trim()
+                            : '--',
+                        unit: 'bpm',
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppLayoutTokens.cardGap),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: _buildVitalTile(
+                        label: 'SpO2 (Oxy máu)',
+                        value: (_event.spo2 != null &&
+                                _event.spo2!.trim().isNotEmpty)
+                            ? _event.spo2!.trim()
+                            : '--',
+                        unit: '%',
+                      ),
+                    ),
+                    const SizedBox(width: AppLayoutTokens.cardGap),
+                    Expanded(
+                      child: _buildVitalTile(
+                        label: 'Nhiệt độ cơ thể',
+                        value: (_event.temperature != null &&
+                                _event.temperature!.trim().isNotEmpty)
+                            ? _event.temperature!.trim()
+                            : '--',
+                        unit: '°C',
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+
+          // Cụm 4: Toa thuốc điều trị ngoại trú
+          SectionContainer(
+            title: _event.prescription?.durationDays != null
+                ? 'Toa Thuốc Điều Trị Ngoại Trú (${_event.prescription!.durationDays} Ngày)'
+                : 'Toa Thuốc Điều Trị Ngoại Trú',
+            icon: Icons.medication_outlined,
+            bottomSpacing: AppLayoutTokens.sectionGap,
+            child: CleanCard(
+              padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
+              child: medicines.isEmpty
+                  ? const Text(
+                      'Chưa có toa thuốc chỉ định cho đợt khám này.',
+                      textAlign: TextAlign.left,
+                      style: TextStyle(
+                        color: AppColors.iceTextSlate,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w400,
+                        height: 1.45,
+                      ),
+                    )
+                  : Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(
-                              'Ngày khám: $formattedDate',
-                              style: const TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.iceOlive,
+                        for (int i = 0; i < medicines.length; i++) ...[
+                          _buildMedicationItem(
+                            stt: '${i + 1}',
+                            name: medicines[i].name,
+                            dosage: medicines[i].dosage,
+                            duration: medicines[i].frequency,
+                          ),
+                          if (i < medicines.length - 1)
+                            const Padding(
+                              padding: EdgeInsets.symmetric(vertical: 16),
+                              child: Divider(
+                                height: 1,
+                                thickness: 1.5,
+                                color: AppColors.divider,
                               ),
                             ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 9,
-                                vertical: 3.5,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.surfaceWarm,
-                                borderRadius: BorderRadius.circular(8),
-                              ),
-                              child: Text(
-                                '#${_event.id.toUpperCase()}',
-                                style: const TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.iceTextSlate,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 10),
-                        Text(
-                          _event.title,
-                          style: const TextStyle(
-                            fontSize: 19,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.iceTextNavy,
-                            height: 1.3,
-                          ),
-                        ),
-                        const SizedBox(height: 14),
-                        KeyValueRow(
-                          label: 'Cơ sở y tế',
-                          value: (_event.facilityName != null &&
-                                  _event.facilityName!.isNotEmpty)
-                              ? _event.facilityName!
-                              : 'Chưa cập nhật cơ sở khám',
-                        ),
-                        if (_event.department != null &&
-                            _event.department!.isNotEmpty)
-                          KeyValueRow(
-                            label: 'Chuyên khoa',
-                            value: _event.department!,
-                          ),
-                        KeyValueRow(
-                          label: 'Bác sĩ điều trị',
-                          value: doctorLabel,
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(height: AppLayoutTokens.sectionGap),
-
-                  // Cụm 2: Chẩn đoán lâm sàng & Diễn tiến
-                  SectionContainer(
-                    title: 'Chẩn Đoán & Diễn Tiến Lâm Sàng',
-                    icon: Icons.health_and_safety_outlined,
-                    bottomSpacing: AppLayoutTokens.sectionGap,
-                    child: CleanCard(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            (_event.diagnosis != null &&
-                                    _event.diagnosis!.trim().isNotEmpty)
-                                ? _event.diagnosis!.trim()
-                                : _event.title,
-                            style: const TextStyle(
-                              fontSize: 15.5,
-                              fontWeight: FontWeight.w700,
-                              color: AppColors.iceOliveDark,
-                              height: 1.35,
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          Text(
-                            (_event.description != null &&
-                                    _event.description!.trim().isNotEmpty)
-                                ? _event.description!.trim()
-                                : 'Chưa có ghi chú triệu chứng / diễn tiến lâm sàng.',
-                            style: const TextStyle(
-                              fontSize: 13.5,
-                              color: AppColors.iceTextSlate,
-                              height: 1.45,
-                            ),
-                          ),
                         ],
-                      ),
-                    ),
-                  ),
-
-                  // Cụm 3: Chỉ số sinh hiệu lưới 2x2 dễ đọc (thay dãy 4 ô ép ngang chữ 9px)
-                  SectionContainer(
-                    title: 'Chỉ Số Sinh Hiệu Đo Lúc Khám',
-                    icon: Icons.monitor_heart_outlined,
-                    bottomSpacing: AppLayoutTokens.sectionGap,
-                    child: Column(
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _buildVitalTile(
-                                label: 'Huyết áp',
-                                value: (_event.bloodPressure != null &&
-                                        _event.bloodPressure!.trim().isNotEmpty)
-                                    ? _event.bloodPressure!.trim()
-                                    : '--',
-                                unit: 'mmHg',
-                              ),
-                            ),
-                            const SizedBox(width: AppLayoutTokens.cardGap),
-                            Expanded(
-                              child: _buildVitalTile(
-                                label: 'Nhịp tim',
-                                value: (_event.heartRate != null &&
-                                        _event.heartRate!.trim().isNotEmpty)
-                                    ? _event.heartRate!.trim()
-                                    : '--',
-                                unit: 'bpm',
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: AppLayoutTokens.cardGap),
-                        Row(
-                          children: [
-                            Expanded(
-                              child: _buildVitalTile(
-                                label: 'SpO2 (Oxy máu)',
-                                value: (_event.spo2 != null &&
-                                        _event.spo2!.trim().isNotEmpty)
-                                    ? _event.spo2!.trim()
-                                    : '--',
-                                unit: '%',
-                              ),
-                            ),
-                            const SizedBox(width: AppLayoutTokens.cardGap),
-                            Expanded(
-                              child: _buildVitalTile(
-                                label: 'Nhiệt độ cơ thể',
-                                value: (_event.temperature != null &&
-                                        _event.temperature!.trim().isNotEmpty)
-                                    ? _event.temperature!.trim()
-                                    : '--',
-                                unit: '°C',
-                              ),
-                            ),
-                          ],
-                        ),
                       ],
                     ),
-                  ),
-
-                  // Cụm 4: Toa thuốc điều trị ngoại trú
-                  SectionContainer(
-                    title: _event.prescription?.durationDays != null
-                        ? 'Toa Thuốc Điều Trị Ngoại Trú (${_event.prescription!.durationDays} Ngày)'
-                        : 'Toa Thuốc Điều Trị Ngoại Trú',
-                    icon: Icons.medication_outlined,
-                    bottomSpacing: AppLayoutTokens.sectionGap,
-                    child: CleanCard(
-                      child: medicines.isEmpty
-                          ? const Text(
-                              'Chưa có toa thuốc chỉ định cho đợt khám này.',
-                              style: TextStyle(
-                                color: AppColors.iceTextMuted,
-                                fontSize: 13.5,
-                              ),
-                            )
-                          : Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                for (int i = 0; i < medicines.length; i++) ...[
-                                  _buildMedicationItem(
-                                    stt: '${i + 1}',
-                                    name: medicines[i].name,
-                                    dosage: medicines[i].dosage,
-                                    duration: medicines[i].frequency,
-                                  ),
-                                  if (i < medicines.length - 1)
-                                    const SizedBox(height: 14),
-                                ],
-                              ],
-                            ),
-                    ),
-                  ),
-
-                  // Cụm 5: Tài liệu & Kết quả cận lâm sàng
-                  SectionContainer(
-                    title:
-                        'Tài Liệu & Kết Quả Cận Lâm Sàng (${attachments.length})',
-                    icon: Icons.folder_open_outlined,
-                    bottomSpacing: 28,
-                    child: CleanCard(
-                      child: attachments.isEmpty
-                          ? const Text(
-                              'Chưa có tài liệu đính kèm.',
-                              style: TextStyle(
-                                color: AppColors.iceTextMuted,
-                                fontSize: 13.5,
-                              ),
-                            )
-                          : Column(
-                              children: [
-                                for (int i = 0;
-                                    i < attachments.length;
-                                    i++) ...[
-                                  _buildAttachmentRow(
-                                    context: context,
-                                    title: attachments[i].split('/').last,
-                                    subtitle: 'Chạm để phóng to hình ảnh',
-                                    imagePath: attachments[i],
-                                  ),
-                                  if (i < attachments.length - 1)
-                                    const SizedBox(height: 10),
-                                ],
-                              ],
-                            ),
-                    ),
-                  ),
-
-                  // Nút hành động chính ở cuối trang
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          onPressed: _onEdit,
-                          icon: const Icon(Icons.edit_outlined, size: 18),
-                          label: const Text(
-                            'Chỉnh Sửa',
-                            style: TextStyle(fontWeight: FontWeight.w700),
-                          ),
-                          style: OutlinedButton.styleFrom(
-                            foregroundColor: AppColors.iceOlive,
-                            side: const BorderSide(color: AppColors.iceOlive),
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: AppLayoutTokens.cardGap),
-                      Expanded(
-                        child: ElevatedButton.icon(
-                          onPressed: () => _exportPdf(context),
-                          icon: const Icon(Icons.print, size: 18),
-                          label: const Text(
-                            'Xuất Bản PDF',
-                            style: TextStyle(fontWeight: FontWeight.w700),
-                          ),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.iceOlive,
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(vertical: 14),
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
             ),
-          ],
-        ),
+          ),
+
+          // Cụm 5: Tài liệu & Kết quả cận lâm sàng
+          SectionContainer(
+            title:
+                'Tài Liệu & Kết Quả Cận Lâm Sàng (${attachments.length})',
+            icon: Icons.folder_open_outlined,
+            bottomSpacing: 24,
+            child: CleanCard(
+              padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
+              child: attachments.isEmpty
+                  ? const Text(
+                      'Chưa có tài liệu đính kèm.',
+                      textAlign: TextAlign.left,
+                      style: TextStyle(
+                        color: AppColors.iceTextSlate,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w400,
+                        height: 1.45,
+                      ),
+                    )
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        for (int i = 0; i < attachments.length; i++) ...[
+                          _buildAttachmentRow(
+                            context: context,
+                            title: attachments[i].split('/').last,
+                            subtitle: 'Bấm để phóng to hình ảnh',
+                            imagePath: attachments[i],
+                          ),
+                          if (i < attachments.length - 1)
+                            const SizedBox(height: 16),
+                        ],
+                      ],
+                    ),
+            ),
+          ),
+
+          // Nhóm nút thao tác cuối trang xếp dọc 100% chiều ngang, cao 52px
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              // Primary CTA duy nhất (10% màu chủ đạo)
+              ElevatedButton.icon(
+                onPressed: () => _exportPdf(context),
+                icon: const Icon(
+                  Icons.print_rounded,
+                  size: 22,
+                  color: Colors.white,
+                ),
+                label: const Text(
+                  'Xuất Bản PDF',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                    color: Colors.white,
+                    height: 1.4,
+                  ),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: Colors.white,
+                  minimumSize: const Size(double.infinity, 52),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              OutlinedButton.icon(
+                onPressed: _onEdit,
+                icon: const Icon(
+                  Icons.edit_outlined,
+                  size: 22,
+                  color: AppColors.primary,
+                ),
+                label: const Text(
+                  'Chỉnh sửa đợt khám',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.primary,
+                    height: 1.4,
+                  ),
+                ),
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: AppColors.surfaceLight,
+                  foregroundColor: AppColors.primary,
+                  minimumSize: const Size(double.infinity, 52),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  side: const BorderSide(color: AppColors.primary, width: 1.5),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              OutlinedButton.icon(
+                onPressed: _onDelete,
+                icon: const Icon(
+                  Icons.delete_outline_rounded,
+                  size: 22,
+                  color: AppColors.error,
+                ),
+                label: const Text(
+                  'Xóa bệnh án này',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.error,
+                    height: 1.4,
+                  ),
+                ),
+                style: OutlinedButton.styleFrom(
+                  backgroundColor: AppColors.surfaceLight,
+                  foregroundColor: AppColors.error,
+                  minimumSize: const Size(double.infinity, 52),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
+                  ),
+                  side: const BorderSide(color: AppColors.error, width: 1.5),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }
@@ -873,38 +940,50 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
         children: [
           Text(
             label,
-            maxLines: 1,
+            textAlign: TextAlign.left,
+            maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-              fontSize: 12,
+              fontSize: 16,
               fontWeight: FontWeight.w500,
-              color: AppColors.iceTextMuted,
+              color: AppColors.iceTextSlate,
+              height: 1.4,
             ),
           ),
           const SizedBox(height: 8),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text(
-                value,
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w800,
-                  color: hasValue
-                      ? AppColors.iceTextNavy
-                      : AppColors.iceTextMuted,
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Text(
+                  value,
+                  textAlign: TextAlign.left,
+                  style: TextStyle(
+                    fontSize: 28,
+                    fontWeight: FontWeight.w700,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                    color: hasValue
+                        ? AppColors.iceTextNavy
+                        : AppColors.iceTextSlate,
+                    height: 1.4,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 4),
-              Text(
-                unit,
-                style: const TextStyle(
-                  fontSize: 11.5,
-                  color: AppColors.iceTextMuted,
+                const SizedBox(width: 8),
+                Text(
+                  unit,
+                  textAlign: TextAlign.left,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.iceTextSlate,
+                    height: 1.4,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
@@ -922,68 +1001,104 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
 
     return InkWell(
       onTap: () => _showImagePreview(context, title, imagePath),
-      borderRadius: BorderRadius.circular(10),
+      borderRadius: BorderRadius.circular(12),
       child: Container(
-        padding: const EdgeInsets.all(10),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: AppColors.surfaceWarm,
-          borderRadius: BorderRadius.circular(10),
+          color: AppColors.iceBackground,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: AppColors.checkboxBorder, width: 1.5),
         ),
         child: Row(
           children: [
             ClipRRect(
               borderRadius: BorderRadius.circular(8),
               child: Container(
-                width: 48,
-                height: 48,
-                color: Colors.white,
+                width: 56,
+                height: 56,
+                color: AppColors.surfaceLight,
                 child: isAsset
                     ? Image.asset(
                         imagePath,
                         fit: BoxFit.cover,
                         errorBuilder: (context, error, stackTrace) =>
-                            const Icon(Icons.image_outlined),
+                            const Icon(
+                          Icons.image_outlined,
+                          color: AppColors.primary,
+                        ),
                       )
                     : (file.existsSync()
                         ? Image.file(
                             file,
                             fit: BoxFit.cover,
                             errorBuilder: (context, error, stackTrace) =>
-                                const Icon(Icons.image_outlined),
+                                const Icon(
+                              Icons.image_outlined,
+                              color: AppColors.primary,
+                            ),
                           )
                         : const Icon(
                             Icons.image_outlined,
-                            color: AppColors.iceOlive,
+                            color: AppColors.primary,
                           )),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 16),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     title,
+                    textAlign: TextAlign.left,
                     style: const TextStyle(
-                      fontSize: 13.5,
+                      fontSize: 16,
                       fontWeight: FontWeight.w600,
                       color: AppColors.iceTextNavy,
+                      height: 1.4,
                     ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  const SizedBox(height: 2),
+                  const SizedBox(height: 4),
                   Text(
                     subtitle,
+                    textAlign: TextAlign.left,
                     style: const TextStyle(
-                      fontSize: 11.5,
-                      color: AppColors.iceTextMuted,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w400,
+                      color: AppColors.iceTextSlate,
+                      height: 1.4,
                     ),
                   ),
                 ],
               ),
             ),
-            const Icon(Icons.zoom_in, size: 20, color: AppColors.iceOlive),
+            const SizedBox(width: 8),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: AppColors.surfaceLight,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: AppColors.primary, width: 1.5),
+              ),
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.zoom_in_rounded, size: 20, color: AppColors.primary),
+                  SizedBox(width: 4),
+                  Text(
+                    'Xem',
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.primary,
+                      height: 1.4,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ],
         ),
       ),
@@ -999,37 +1114,49 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        CircleAvatar(
-          radius: 12,
-          backgroundColor: AppColors.iceOlive.withValues(alpha: 0.14),
+        Container(
+          width: 32,
+          height: 32,
+          decoration: BoxDecoration(
+            color: AppColors.iceAccentCream,
+            borderRadius: BorderRadius.circular(8),
+            border: Border.all(color: AppColors.iceBorderCream, width: 1.5),
+          ),
+          alignment: Alignment.center,
           child: Text(
             stt,
             style: const TextStyle(
-              fontSize: 11.5,
-              fontWeight: FontWeight.w700,
-              color: AppColors.iceOliveDark,
+              fontSize: 16,
+              fontWeight: FontWeight.w600,
+              color: AppColors.primary,
+              height: 1.4,
             ),
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: 16),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 name,
+                textAlign: TextAlign.left,
                 style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w700,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
                   color: AppColors.iceTextNavy,
+                  height: 1.4,
                 ),
               ),
-              const SizedBox(height: 3),
+              const SizedBox(height: 4),
               Text(
                 '$dosage • $duration',
+                textAlign: TextAlign.left,
                 style: const TextStyle(
-                  fontSize: 12.5,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w400,
                   color: AppColors.iceTextSlate,
+                  height: 1.45,
                 ),
               ),
             ],

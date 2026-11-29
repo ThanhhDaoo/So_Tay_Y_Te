@@ -3,8 +3,8 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../common_widgets/layout/app_layout.dart';
 
-/// Lưới Bento 2x2 hiển thị các chỉ số sinh hiệu mới nhất theo Quy tắc 3 điểm dữ liệu:
-/// (1) Nhãn chỉ số, (2) Giá trị chính + đơn vị, (3) Trạng thái ngắn gọn 1 dòng.
+/// Lưới Bento 2x2 hiển thị các chỉ số sinh hiệu mới nhất:
+/// Số liệu Cấp 1 (28px Bold), nhãn 16px, bo góc 16px, viền 1.5px rõ nét.
 class TimelineVitalsBento extends StatelessWidget {
   const TimelineVitalsBento({
     super.key,
@@ -44,46 +44,46 @@ class TimelineVitalsBento extends StatelessWidget {
       iconAsset: 'assets/icons/ic_vitals_pulse.svg',
       bottomSpacing: 0,
       trailing: onViewReports != null
-          ? Material(
-              color: Colors.transparent,
-              child: InkWell(
-                onTap: onViewReports,
-                borderRadius: BorderRadius.circular(999),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 5,
-                  ),
-                  decoration: BoxDecoration(
-                    color: AppColors.iceAccentCream,
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: const Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        'Xem báo cáo',
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.timelineOlive,
-                        ),
-                      ),
-                      SizedBox(width: 2),
-                      Icon(
-                        Icons.chevron_right,
-                        size: 14,
-                        color: AppColors.timelineOlive,
-                      ),
-                    ],
-                  ),
+          ? OutlinedButton.icon(
+              onPressed: onViewReports,
+              style: OutlinedButton.styleFrom(
+                backgroundColor: AppColors.surfaceLight,
+                foregroundColor: AppColors.primary,
+                minimumSize: const Size(0, 48),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
+                side: const BorderSide(
+                  color: AppColors.primary,
+                  width: 1.5,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+              icon: const Icon(
+                Icons.assessment_outlined,
+                size: 20,
+                color: AppColors.primary,
+              ),
+              label: const Text(
+                'Xem báo cáo',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.primary,
+                  height: 1.4,
                 ),
               ),
             )
           : null,
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: _VitalMetricTile(
@@ -112,6 +112,7 @@ class TimelineVitalsBento extends StatelessWidget {
           ),
           const SizedBox(height: AppLayoutTokens.cardGap),
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: _VitalMetricTile(
@@ -171,32 +172,32 @@ class _VitalMetricTile extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Điểm 1: Nhãn chỉ số + Icon nhẹ
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Flexible(
+              Expanded(
                 child: Text(
                   label,
-                  maxLines: 1,
+                  textAlign: TextAlign.left,
+                  maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 12.5,
+                    fontSize: 16,
                     fontWeight: FontWeight.w500,
-                    color: AppColors.iceTextMuted,
+                    color: AppColors.iceTextSlate,
+                    height: 1.4,
                   ),
                 ),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: 8),
               SvgPicture.asset(
                 iconAsset,
-                width: 14,
-                height: 14,
+                width: 20,
+                height: 20,
               ),
             ],
           ),
-          const SizedBox(height: 10),
-          // Điểm 2: Giá trị chính (Visual Anchor) + Đơn vị
+          const SizedBox(height: 8),
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
@@ -206,54 +207,58 @@ class _VitalMetricTile extends StatelessWidget {
               children: [
                 Text(
                   value,
+                  textAlign: TextAlign.left,
                   style: TextStyle(
-                    fontSize: 26,
+                    fontSize: 28,
                     fontWeight: FontWeight.w700,
-                    letterSpacing: -0.6,
+                    fontFeatures: const [FontFeature.tabularFigures()],
                     color: isRecorded
                         ? AppColors.iceTextNavy
-                        : AppColors.iceTextMuted,
-                    height: 1.1,
+                        : AppColors.iceTextSlate,
+                    height: 1.4,
                   ),
                 ),
-                const SizedBox(width: 4),
+                const SizedBox(width: 8),
                 Text(
                   unit,
+                  textAlign: TextAlign.left,
                   style: const TextStyle(
-                    fontSize: 11.5,
+                    fontSize: 15,
                     fontWeight: FontWeight.w500,
-                    color: AppColors.iceTextMuted,
+                    color: AppColors.iceTextSlate,
+                    height: 1.4,
                   ),
                 ),
               ],
             ),
           ),
           const SizedBox(height: 8),
-          // Điểm 3: Trạng thái ngắn gọn 1 dòng
           Row(
             children: [
               Container(
-                width: 6,
-                height: 6,
+                width: 8,
+                height: 8,
                 decoration: BoxDecoration(
                   color: isRecorded
-                      ? AppColors.timelineOlive
-                      : AppColors.iceCardBorder,
+                      ? AppColors.primary
+                      : AppColors.checkboxBorder,
                   shape: BoxShape.circle,
                 ),
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: 8),
               Expanded(
                 child: Text(
                   statusText,
+                  textAlign: TextAlign.left,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 11.5,
+                    fontSize: 15,
                     fontWeight: isRecorded ? FontWeight.w600 : FontWeight.w400,
                     color: isRecorded
-                        ? AppColors.timelineOlive
-                        : AppColors.iceTextMuted,
+                        ? AppColors.primary
+                        : AppColors.iceTextSlate,
+                    height: 1.4,
                   ),
                 ),
               ),

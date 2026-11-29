@@ -1,119 +1,108 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../../core/theme/app_colors.dart';
-import '../../../../common_widgets/layout/app_layout.dart';
 
-/// Hai nút thao tác nhanh: "+ Thêm đơn thuốc" và "Quét đơn OCR (PRO)".
+/// Hai nút thao tác nhanh xếp dọc rộng rãi 100% chiều ngang, cao 52px, chống cắt chữ trên màn hình 360px.
 class RxQuickActionsRow extends StatelessWidget {
   final VoidCallback onAddPrescription;
   final VoidCallback onScanOcr;
+  final bool emphasizePrimary;
 
   const RxQuickActionsRow({
     super.key,
     required this.onAddPrescription,
     required this.onScanOcr,
+    this.emphasizePrimary = true,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(
-          child: SizedBox(
-            height: 46,
-            child: ElevatedButton(
-              onPressed: onAddPrescription,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.rxOlive,
-                foregroundColor: Colors.white,
-                elevation: 0,
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
+        if (emphasizePrimary)
+          ElevatedButton.icon(
+            onPressed: onAddPrescription,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
+              elevation: 0,
+              minimumSize: const Size(double.infinity, 52),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
               ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  SvgPicture.asset(
-                    'assets/icons/ic_rx_add_white.svg',
-                    width: 16,
-                    height: 16,
-                  ),
-                  const SizedBox(width: 6),
-                  const Flexible(
-                    child: Text(
-                      '+ Thêm đơn thuốc',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ],
+            ),
+            icon: const Icon(
+              Icons.add_circle_outline_rounded,
+              size: 24,
+              color: Colors.white,
+            ),
+            label: const Text(
+              'Thêm đơn thuốc mới',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w600,
+                color: Colors.white,
+                height: 1.4,
+              ),
+            ),
+          )
+        else
+          OutlinedButton.icon(
+            onPressed: onAddPrescription,
+            style: OutlinedButton.styleFrom(
+              backgroundColor: AppColors.surfaceLight,
+              foregroundColor: AppColors.primary,
+              minimumSize: const Size(double.infinity, 52),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              side: const BorderSide(color: AppColors.primary, width: 1.5),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            icon: const Icon(
+              Icons.add_circle_outline_rounded,
+              size: 24,
+              color: AppColors.primary,
+            ),
+            label: const Text(
+              'Thêm đơn thuốc mới',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w600,
+                color: AppColors.primary,
+                height: 1.4,
               ),
             ),
           ),
-        ),
-        const SizedBox(width: AppLayoutTokens.cardGap),
-        Expanded(
-          child: SizedBox(
-            height: 46,
-            child: OutlinedButton(
-              onPressed: onScanOcr,
-              style: OutlinedButton.styleFrom(
-                backgroundColor: Colors.white,
-                foregroundColor: AppColors.rxOlive,
-                side: const BorderSide(color: AppColors.rxBorder),
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  SvgPicture.asset(
-                    'assets/icons/ic_rx_ocr_scan.svg',
-                    width: 16,
-                    height: 18,
-                  ),
-                  const SizedBox(width: 6),
-                  const Flexible(
-                    child: Text(
-                      'Quét đơn OCR',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.rxOlive,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 5),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 6,
-                      vertical: 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppColors.iceDangerBg,
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: const Text(
-                      'PRO',
-                      style: TextStyle(
-                        fontSize: 9,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.rxProDarkText,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+        const SizedBox(height: 16),
+        OutlinedButton.icon(
+          onPressed: onScanOcr,
+          style: OutlinedButton.styleFrom(
+            backgroundColor: AppColors.surfaceLight,
+            foregroundColor: AppColors.primary,
+            minimumSize: const Size(double.infinity, 52),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            side: const BorderSide(color: AppColors.primary, width: 1.5),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+          icon: const Icon(
+            Icons.document_scanner_outlined,
+            size: 24,
+            color: AppColors.primary,
+          ),
+          label: const Text(
+            'Quét đơn thuốc bằng AI (OCR)',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w600,
+              color: AppColors.primary,
+              height: 1.4,
             ),
           ),
         ),

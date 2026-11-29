@@ -4,19 +4,20 @@ import '../../../../../core/theme/app_colors.dart';
 import '../../../../common_widgets/layout/app_layout.dart';
 import '../../viewmodel/prescriptions_state.dart';
 
-/// Thẻ hiển thị một cữ uống thuốc:
-/// - Cữ "Đã uống" tự thu gọn 1 dòng thoáng mắt (chạm để mở xem danh sách thuốc).
-/// - Cữ "Sắp đến giờ" làm nổi bật rõ danh sách thuốc và 2 nút thao tác chính.
+/// Thẻ hiển thị một cữ uống thuốc chuẩn Trợ năng cho người lớn tuổi:
+/// Bo góc 16px, viền 1.5px rõ nét, không đổ bóng mờ, nút thao tác xếp dọc cao 52px.
 class RxDoseSlotCard extends StatefulWidget {
   final MedicationDoseSlot slot;
   final VoidCallback onMarkTaken;
   final VoidCallback onSnooze;
+  final bool emphasizePrimary;
 
   const RxDoseSlotCard({
     super.key,
     required this.slot,
     required this.onMarkTaken,
     required this.onSnooze,
+    this.emphasizePrimary = true,
   });
 
   @override
@@ -45,270 +46,290 @@ class _RxDoseSlotCardState extends State<RxDoseSlotCard> {
     final slot = widget.slot;
     final isDueSoon = slot.status == DoseSlotStatus.dueSoon;
     final isCompleted = slot.status == DoseSlotStatus.completed;
-    final isUpcoming = slot.status == DoseSlotStatus.upcoming;
 
-    final card = CleanCard(
-      onTap: isCompleted
-          ? () => setState(() => _isExpanded = !_isExpanded)
-          : null,
-      borderColor: isDueSoon ? AppColors.rxOlive : AppColors.rxBorder,
+    return CleanCard(
+      onTap:
+          isCompleted ? () => setState(() => _isExpanded = !_isExpanded) : null,
+      borderColor: isDueSoon ? AppColors.primary : AppColors.checkboxBorder,
       padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
-      boxShadow: isDueSoon
-          ? [
-              BoxShadow(
-                color: AppColors.rxOlive.withValues(alpha: 0.12),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
-              ),
-            ]
-          : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildSlotHeader(slot, isCompleted: isCompleted),
           if (_isExpanded) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
             for (int i = 0; i < slot.medications.length; i++) ...[
               _MedicationCleanRow(
                 item: slot.medications[i],
                 isCompleted: isCompleted,
               ),
-              if (i < slot.medications.length - 1) const SizedBox(height: 10),
+              if (i < slot.medications.length - 1)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 16),
+                  child: Divider(
+                    height: 1,
+                    thickness: 1.5,
+                    color: AppColors.divider,
+                  ),
+                ),
             ],
             if (isDueSoon) ...[
-              const SizedBox(height: 14),
+              const SizedBox(height: 16),
               _buildDueActions(),
             ],
           ],
         ],
       ),
     );
-
-    return isUpcoming ? Opacity(opacity: 0.92, child: card) : card;
   }
 
   Widget _buildSlotHeader(
     MedicationDoseSlot slot, {
     required bool isCompleted,
   }) {
-    final (circleBg, badgeBg, badgeTextColor, timeColor) = switch (slot.status) {
+    final (boxBg, boxBorder, badgeBg, badgeBorder, badgeTextColor) =
+        switch (slot.status) {
       DoseSlotStatus.completed => (
-        AppColors.rxBadgeCream.withValues(alpha: 0.85),
-        AppColors.rxBadgeCream,
-        AppColors.textWarmBrown,
-        AppColors.iceTextMuted,
+        AppColors.reportTealSoft,
+        AppColors.reportTeal,
+        AppColors.reportTealSoft,
+        AppColors.reportTeal,
+        AppColors.reportTeal,
       ),
       DoseSlotStatus.dueSoon => (
         AppColors.iceDangerBg,
+        AppColors.iceDangerText,
         AppColors.iceDangerBg,
-        AppColors.rxProDarkText,
-        AppColors.rxOlive,
+        AppColors.iceDangerText,
+        AppColors.iceDangerText,
       ),
       DoseSlotStatus.upcoming => (
-        AppColors.rxBlueSoft,
-        AppColors.rxBlueSoft,
+        AppColors.iceAccentCream,
+        AppColors.iceBorderCream,
+        AppColors.iceBackground,
+        AppColors.checkboxBorder,
         AppColors.iceTextSlate,
-        AppColors.iceTextMuted,
       ),
     };
 
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          width: 34,
-          height: 34,
-          decoration: BoxDecoration(
-            color: circleBg,
-            shape: BoxShape.circle,
-          ),
-          alignment: Alignment.center,
-          child: SvgPicture.asset(
-            slot.slotIconAsset,
-            width: 16,
-            height: 15,
-          ),
-        ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Wrap(
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 6,
-                runSpacing: 2,
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              width: 40,
+              height: 40,
+              decoration: BoxDecoration(
+                color: boxBg,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: boxBorder, width: 1.5),
+              ),
+              alignment: Alignment.center,
+              child: SvgPicture.asset(
+                slot.slotIconAsset,
+                width: 20,
+                height: 20,
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    slot.title,
-                    style: const TextStyle(
-                      fontSize: 18.5,
-                      fontWeight: FontWeight.w800,
-                      color: AppColors.iceTextNavy,
-                    ),
+                  Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 8,
+                    runSpacing: 4,
+                    children: [
+                      Text(
+                        slot.title,
+                        textAlign: TextAlign.left,
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.iceTextNavy,
+                          height: 1.4,
+                        ),
+                      ),
+                      Text(
+                        slot.timeLabel,
+                        textAlign: TextAlign.left,
+                        style: const TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.primary,
+                          height: 1.4,
+                        ),
+                      ),
+                    ],
                   ),
-                  Text(
-                    slot.timeLabel,
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w700,
-                      color: timeColor,
-                    ),
+                  const SizedBox(height: 8),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: badgeBg,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: badgeBorder, width: 1.5),
+                        ),
+                        child: Text(
+                          slot.statusBadge,
+                          textAlign: TextAlign.left,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: badgeTextColor,
+                            height: 1.4,
+                          ),
+                        ),
+                      ),
+                      if (isCompleted)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: AppColors.surfaceLight,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(
+                              color: AppColors.checkboxBorder,
+                              width: 1.5,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                _isExpanded
+                                    ? Icons.keyboard_arrow_up_rounded
+                                    : Icons.keyboard_arrow_down_rounded,
+                                size: 18,
+                                color: AppColors.primary,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                _isExpanded
+                                    ? 'Thu gọn'
+                                    : 'Xem ${slot.medications.length} thuốc',
+                                style: const TextStyle(
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppColors.primary,
+                                  height: 1.4,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                    ],
                   ),
                 ],
               ),
-              if (isCompleted && !_isExpanded) ...[
-                const SizedBox(height: 2),
-                Text(
-                  '${slot.medications.length} loại thuốc • Chạm để xem',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 11.5,
-                    color: AppColors.iceTextMuted,
-                  ),
-                ),
-              ],
-            ],
-          ),
-        ),
-        const SizedBox(width: 8),
-        Flexible(
-          flex: 0,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-            decoration: BoxDecoration(
-              color: badgeBg,
-              borderRadius: BorderRadius.circular(999),
             ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (slot.status == DoseSlotStatus.completed) ...[
-                  SvgPicture.asset(
-                    'assets/icons/ic_rx_double_check.svg',
-                    width: 12,
-                    height: 7,
-                  ),
-                  const SizedBox(width: 4),
-                ] else if (slot.status == DoseSlotStatus.dueSoon) ...[
-                  SvgPicture.asset(
-                    'assets/icons/ic_rx_hourglass_red.svg',
-                    width: 8.5,
-                    height: 11,
-                  ),
-                  const SizedBox(width: 4),
-                ],
-                Flexible(
-                  child: Text(
-                    slot.statusBadge,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: slot.status == DoseSlotStatus.upcoming
-                          ? FontWeight.w500
-                          : FontWeight.w700,
-                      color: badgeTextColor,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
+          ],
         ),
-        if (isCompleted) ...[
-          const SizedBox(width: 4),
-          Icon(
-            _isExpanded
-                ? Icons.keyboard_arrow_up_rounded
-                : Icons.keyboard_arrow_down_rounded,
-            size: 18,
-            color: AppColors.iceTextMuted,
-          ),
-        ],
       ],
     );
   }
 
   Widget _buildDueActions() {
-    return Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(
-          child: SizedBox(
-            height: 52,
-            child: TextButton(
-              onPressed: widget.onSnooze,
-              style: TextButton.styleFrom(
-                backgroundColor: AppColors.rxBlueSoft,
-                foregroundColor: AppColors.iceTextNavy,
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
+        if (widget.emphasizePrimary)
+          ElevatedButton.icon(
+            onPressed: widget.onMarkTaken,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.primary,
+              foregroundColor: Colors.white,
+              elevation: 0,
+              minimumSize: const Size(double.infinity, 52),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
               ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  SvgPicture.asset(
-                    'assets/icons/ic_rx_snooze_alarm.svg',
-                    width: 20,
-                    height: 20,
-                  ),
-                  const SizedBox(width: 8),
-                  const Flexible(
-                    child: Text(
-                      'Nhắc lại 15p',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 15.5,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.iceTextNavy,
-                      ),
-                    ),
-                  ),
-                ],
+            ),
+            icon: const Icon(
+              Icons.check_circle_outline_rounded,
+              size: 24,
+              color: Colors.white,
+            ),
+            label: const Text(
+              'Đã uống thuốc cữ này',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w600,
+                color: Colors.white,
+                height: 1.4,
+              ),
+            ),
+          )
+        else
+          OutlinedButton.icon(
+            onPressed: widget.onMarkTaken,
+            style: OutlinedButton.styleFrom(
+              backgroundColor: AppColors.surfaceLight,
+              foregroundColor: AppColors.primary,
+              minimumSize: const Size(double.infinity, 52),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              side: const BorderSide(color: AppColors.primary, width: 1.5),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            icon: const Icon(
+              Icons.check_circle_outline_rounded,
+              size: 24,
+              color: AppColors.primary,
+            ),
+            label: const Text(
+              'Đã uống thuốc cữ này',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w600,
+                color: AppColors.primary,
+                height: 1.4,
               ),
             ),
           ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: SizedBox(
-            height: 52,
-            child: ElevatedButton(
-              onPressed: widget.onMarkTaken,
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.rxOlive,
-                foregroundColor: Colors.white,
-                elevation: 0,
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  SvgPicture.asset(
-                    'assets/icons/ic_rx_check_white.svg',
-                    width: 16,
-                    height: 14,
-                  ),
-                  const SizedBox(width: 8),
-                  const Flexible(
-                    child: Text(
-                      'Đã uống',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+        const SizedBox(height: 16),
+        OutlinedButton.icon(
+          onPressed: widget.onSnooze,
+          style: OutlinedButton.styleFrom(
+            backgroundColor: AppColors.surfaceLight,
+            foregroundColor: AppColors.iceTextNavy,
+            minimumSize: const Size(double.infinity, 52),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            side: const BorderSide(color: AppColors.checkboxBorder, width: 1.5),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+          icon: const Icon(
+            Icons.snooze_rounded,
+            size: 22,
+            color: AppColors.iceTextNavy,
+          ),
+          label: const Text(
+            'Nhắc lại sau 15 phút',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w600,
+              color: AppColors.iceTextNavy,
+              height: 1.4,
             ),
           ),
         ),
@@ -328,78 +349,92 @@ class _MedicationCleanRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 3),
-            child: SvgPicture.asset(
-              item.iconAsset,
-              width: 16,
-              height: 18,
-            ),
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: SvgPicture.asset(
+            item.iconAsset,
+            width: 20,
+            height: 20,
           ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Expanded(
+        ),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Wrap(
+                spacing: 8,
+                runSpacing: 4,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    item.name,
+                    textAlign: TextAlign.left,
+                    style: const TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.iceTextNavy,
+                      height: 1.4,
+                    ),
+                  ),
+                  if (item.quantityBadge != null)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppColors.iceDangerBg,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: AppColors.iceDangerText,
+                          width: 1.5,
+                        ),
+                      ),
                       child: Text(
-                        item.name,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
+                        item.quantityBadge!,
+                        textAlign: TextAlign.left,
                         style: const TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w800,
-                          color: AppColors.iceTextNavy,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.iceDangerText,
+                          height: 1.4,
                         ),
                       ),
                     ),
-                    if (item.quantityBadge != null) ...[
-                      const SizedBox(width: 8),
-                      Text(
-                        item.quantityBadge!,
-                        style: const TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.iceDangerText,
-                        ),
-                      ),
-                    ],
-                  ],
+                ],
+              ),
+              const SizedBox(height: 4),
+              Text(
+                item.instruction,
+                textAlign: TextAlign.left,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w400,
+                  color: AppColors.iceTextSlate,
+                  height: 1.45,
                 ),
-                const SizedBox(height: 4),
-                Text(
-                  item.instruction,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 15.5,
-                    color: AppColors.iceTextSlate,
-                    height: 1.35,
-                  ),
-                ),
-              ],
+              ),
+            ],
+          ),
+        ),
+        if (isCompleted) ...[
+          const SizedBox(width: 8),
+          const Padding(
+            padding: EdgeInsets.only(top: 2),
+            child: Icon(
+              Icons.check_circle_rounded,
+              size: 24,
+              color: AppColors.reportTeal,
             ),
           ),
-          if (isCompleted) ...[
-            const SizedBox(width: 8),
-            Padding(
-              padding: const EdgeInsets.only(top: 2),
-              child: SvgPicture.asset(
-                'assets/icons/ic_rx_check_circle.svg',
-                width: 16,
-                height: 16,
-              ),
-            ),
-          ],
         ],
-      ),
+      ],
     );
   }
 }

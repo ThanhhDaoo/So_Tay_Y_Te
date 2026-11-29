@@ -18,11 +18,10 @@ import '../../timeline/viewmodel/timeline_state.dart';
 import '../../timeline/viewmodel/timeline_viewmodel.dart';
 import 'widgets/special_history_notice_card.dart';
 
-/// Trang Hồ sơ & Bệnh án chuẩn 40+:
-/// Sắp xếp đúng thứ tự bắt buộc:
+/// Trang Hồ sơ & Bệnh án chuẩn Trợ năng cho người lớn tuổi (45-70 tuổi):
 /// (1) Tổng quan sức khỏe
-/// (2) Tiền sử bệnh án từ trước đến giờ + Khung Lưu ý đặc biệt về tiền sử bệnh (nổi bật, dễ nhìn)
-/// (3) Dòng thời gian bệnh án (Timeline) từ mới đến cũ
+/// (2) Tiền sử bệnh án & Lưu ý đặc biệt
+/// (3) Dòng thời gian bệnh án
 class MedicalDossierScreen extends StatefulWidget {
   final bool showBottomNav;
 
@@ -95,7 +94,7 @@ class _MedicalDossierScreenState extends State<MedicalDossierScreen> {
         const SnackBar(
           content: Text(
             'Đã lưu Lưu ý đặc biệt về tiền sử bệnh!',
-            style: TextStyle(fontSize: 16),
+            style: TextStyle(fontSize: 16, height: 1.4),
           ),
           backgroundColor: AppColors.primary,
           behavior: SnackBarBehavior.floating,
@@ -184,7 +183,6 @@ class _MedicalDossierScreenState extends State<MedicalDossierScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final topPad = MediaQuery.paddingOf(context).top;
     final bottomPad = MediaQuery.paddingOf(context).bottom;
 
     return ListenableBuilder(
@@ -197,17 +195,16 @@ class _MedicalDossierScreenState extends State<MedicalDossierScreen> {
 
         return Scaffold(
           backgroundColor: AppColors.iceBackground,
-          extendBodyBehindAppBar: true,
           appBar: MedVaultGlassAppBar(
             title: 'Hồ Sơ & Bệnh Án',
-            trailing: SeniorLabeledIconButton(
+            trailing: _OutlinedHeaderButton(
               icon: Icons.folder_outlined,
               label: 'Tài liệu',
               onTap: () => Navigator.pushNamed(context, AppRoutes.documents),
             ),
           ),
           body: RefreshIndicator(
-            color: AppColors.iceOlive,
+            color: AppColors.primary,
             onRefresh: () async {
               await _profileVm.loadCurrentUserProfile();
               await _timelineVm.loadRecords();
@@ -216,12 +213,11 @@ class _MedicalDossierScreenState extends State<MedicalDossierScreen> {
             child: ListView(
               padding: EdgeInsets.fromLTRB(
                 AppLayoutTokens.screenPadding,
-                topPad + 66,
+                16,
                 AppLayoutTokens.screenPadding,
-                bottomPad + 132,
+                bottomPad + 32,
               ),
               children: [
-                // Chuyển đổi nhanh thành viên gia đình nếu có nhiều hồ sơ
                 if (pState.familyMembers.length > 1) ...[
                   ProfileFamilySwitcher(
                     members: pState.familyMembers,
@@ -235,7 +231,7 @@ class _MedicalDossierScreenState extends State<MedicalDossierScreen> {
                     onVaultProTap: () =>
                         Navigator.pushNamed(context, AppRoutes.paywall),
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 24),
                 ],
 
                 // =============================================================
@@ -246,19 +242,19 @@ class _MedicalDossierScreenState extends State<MedicalDossierScreen> {
                   subtitle: 'Hồ sơ: ${activeProfile.fullName}',
                   icon: Icons.analytics_outlined,
                   iconColor: AppColors.primary,
-                  trailing: SeniorLabeledIconButton(
+                  trailing: _OutlinedHeaderButton(
                     icon: Icons.picture_as_pdf_outlined,
                     label: 'Xuất PDF',
-                    color: AppColors.primary,
                     onTap: () =>
                         Navigator.pushNamed(context, AppRoutes.vitalReports),
                   ),
                   child: SeniorCard(
-                    padding: const EdgeInsets.all(20),
+                    padding: const EdgeInsets.all(16),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Expanded(
                               child: _VitalMetricBox(
@@ -269,20 +265,21 @@ class _MedicalDossierScreenState extends State<MedicalDossierScreen> {
                                 accent: AppColors.reportTeal,
                               ),
                             ),
-                            const SizedBox(width: 12),
+                            const SizedBox(width: 16),
                             Expanded(
                               child: _VitalMetricBox(
                                 label: 'Nhịp tim gần nhất',
                                 value: tState.latestHeartRate ?? '--',
                                 unit: 'nhịp/phút',
                                 icon: Icons.favorite_border_rounded,
-                                accent: AppColors.textWarmBrown,
+                                accent: AppColors.primary,
                               ),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 12),
+                        const SizedBox(height: 16),
                         Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Expanded(
                               child: _VitalMetricBox(
@@ -293,37 +290,38 @@ class _MedicalDossierScreenState extends State<MedicalDossierScreen> {
                                 accent: AppColors.iceCriticalBadge,
                               ),
                             ),
-                            const SizedBox(width: 12),
+                            const SizedBox(width: 16),
                             Expanded(
                               child: _VitalMetricBox(
                                 label: 'Chỉ số BMI',
                                 value: activeProfile.bmiValue,
                                 unit: activeProfile.bmiStatusLabel,
                                 icon: Icons.accessibility_new_rounded,
-                                accent: AppColors.iceOlive,
+                                accent: AppColors.primary,
                               ),
                             ),
                           ],
                         ),
-                        const SizedBox(height: 14),
+                        const SizedBox(height: 16),
                         Container(
                           width: double.infinity,
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
-                            vertical: 10,
-                          ),
+                          padding: const EdgeInsets.all(16),
                           decoration: BoxDecoration(
-                            color: AppColors.surfaceCream,
-                            borderRadius: BorderRadius.circular(10),
-                            border: Border.all(color: AppColors.iceCardBorder),
+                            color: AppColors.iceBackground,
+                            borderRadius: BorderRadius.circular(12),
+                            border: Border.all(
+                              color: AppColors.checkboxBorder,
+                              width: 1.5,
+                            ),
                           ),
                           child: Text(
                             'Chiều cao: ${activeProfile.heightText}  •  Cân nặng: ${activeProfile.weightText}  •  Đã lưu: ${tState.records.length} hồ sơ',
+                            textAlign: TextAlign.left,
                             style: const TextStyle(
-                              fontSize: 13.5,
+                              fontSize: 16,
                               fontWeight: FontWeight.w500,
-                              color: AppColors.iceTextSlate,
-                              height: 1.35,
+                              color: AppColors.iceTextNavy,
+                              height: 1.45,
                             ),
                           ),
                         ),
@@ -341,14 +339,14 @@ class _MedicalDossierScreenState extends State<MedicalDossierScreen> {
                   icon: Icons.assignment_late_rounded,
                   iconColor: SeniorTokens.warningAmberText,
                   iconBgColor: SeniorTokens.warningAmberBg,
-                  trailing: SeniorLabeledIconButton(
+                  trailing: _OutlinedHeaderButton(
                     icon: Icons.edit_rounded,
-                    label: 'Cập nhật',
+                    label: 'Cập nhật tiền sử',
                     onTap: () => _openEditMedicalHistorySheet(activeProfile),
                   ),
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      // Khung Lưu ý đặc biệt nổi bật
                       SpecialHistoryNoticeCard(
                         customNote: _specialHistoryNote,
                         allergies: activeProfile.allergies
@@ -360,8 +358,6 @@ class _MedicalDossierScreenState extends State<MedicalDossierScreen> {
                         onSaveNote: _saveSpecialNote,
                       ),
                       const SizedBox(height: 16),
-
-                      // Thẻ Tiền sử bệnh nền & Dị ứng từ trước đến giờ
                       SeniorCard(
                         padding: const EdgeInsets.all(20),
                         child: Column(
@@ -374,11 +370,16 @@ class _MedicalDossierScreenState extends State<MedicalDossierScreen> {
                               items: activeProfile.allergies
                                   .map((a) => a.title)
                                   .toList(),
-                              emptyText: 'Không có ghi nhận dị ứng thuốc hay thức ăn.',
+                              emptyText:
+                                  'Không có ghi nhận dị ứng thuốc hay thức ăn.',
                             ),
                             const Padding(
-                              padding: EdgeInsets.symmetric(vertical: 14),
-                              child: Divider(height: 1),
+                              padding: EdgeInsets.symmetric(vertical: 16),
+                              child: Divider(
+                                height: 1,
+                                thickness: 1.5,
+                                color: AppColors.divider,
+                              ),
                             ),
                             _HistoryGroupBlock(
                               icon: Icons.medical_information_rounded,
@@ -391,8 +392,12 @@ class _MedicalDossierScreenState extends State<MedicalDossierScreen> {
                             ),
                             if (activeProfile.immunizations.isNotEmpty) ...[
                               const Padding(
-                                padding: EdgeInsets.symmetric(vertical: 14),
-                                child: Divider(height: 1),
+                                padding: EdgeInsets.symmetric(vertical: 16),
+                                child: Divider(
+                                  height: 1,
+                                  thickness: 1.5,
+                                  color: AppColors.divider,
+                                ),
                               ),
                               _HistoryGroupBlock(
                                 icon: Icons.vaccines_rounded,
@@ -418,11 +423,12 @@ class _MedicalDossierScreenState extends State<MedicalDossierScreen> {
                   title: '3. Dòng thời gian bệnh án',
                   subtitle: 'Sắp xếp từ lần khám mới nhất đến cũ nhất',
                   icon: Icons.history_edu_rounded,
-                  iconColor: AppColors.timelineOlive,
+                  iconColor: AppColors.primary,
                   bottomSpacing: 0,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      // Primary CTA duy nhất trên màn hình (10% màu nhấn)
                       SeniorActionButton(
                         label: 'Thêm hồ sơ đợt khám mới',
                         icon: Icons.add_circle_rounded,
@@ -439,44 +445,60 @@ class _MedicalDossierScreenState extends State<MedicalDossierScreen> {
                       ),
                       const SizedBox(height: 16),
 
-                      // Ô tìm kiếm bệnh án cân đối
+                      // Ô tìm kiếm bệnh án cỡ chữ 16px, bo góc 12px, viền 1.5px
                       TextField(
                         controller: _timelineVm.searchController,
                         onChanged: _timelineVm.updateSearchQuery,
-                        style: const TextStyle(fontSize: 14.5),
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w400,
+                          color: AppColors.iceTextNavy,
+                          height: 1.45,
+                        ),
                         decoration: InputDecoration(
                           filled: true,
-                          fillColor: Colors.white,
+                          fillColor: AppColors.surfaceLight,
                           prefixIcon: const Icon(
                             Icons.search_rounded,
-                            size: 22,
+                            size: 24,
                             color: AppColors.primary,
                           ),
                           hintText: 'Tìm theo tên bệnh, bệnh viện, bác sĩ...',
-                          hintStyle: const TextStyle(fontSize: 14),
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 14,
-                            vertical: 12,
+                          hintStyle: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w400,
+                            color: AppColors.iceTextSlate,
+                            height: 1.45,
                           ),
+                          contentPadding: const EdgeInsets.all(16),
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
                             borderSide: const BorderSide(
-                              color: AppColors.iceCardBorder,
+                              color: AppColors.checkboxBorder,
+                              width: 1.5,
                             ),
                           ),
                           enabledBorder: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
                             borderSide: const BorderSide(
-                              color: AppColors.iceCardBorder,
+                              color: AppColors.checkboxBorder,
+                              width: 1.5,
+                            ),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: const BorderSide(
+                              color: AppColors.primary,
+                              width: 1.5,
                             ),
                           ),
                         ),
                       ),
-                      const SizedBox(height: 10),
+                      const SizedBox(height: 16),
 
-                      // Hàng bộ lọc gọn gàng, không nhảy chữ
+                      // Hàng bộ lọc chuẩn nút 48px, bo góc 12px, viền 1.5px
                       SizedBox(
-                        height: 40,
+                        height: 48,
                         child: ListView.separated(
                           scrollDirection: Axis.horizontal,
                           itemCount: tState.filters.length,
@@ -488,25 +510,32 @@ class _MedicalDossierScreenState extends State<MedicalDossierScreen> {
                               selected: selected,
                               showCheckmark: false,
                               onSelected: (_) => _timelineVm.selectFilter(f.id),
-                              selectedColor: AppColors.primary,
-                              backgroundColor: Colors.white,
-                              side: BorderSide(
-                                color: selected
-                                    ? AppColors.primary
-                                    : AppColors.iceCardBorder,
+                              selectedColor: AppColors.iceAccentCream,
+                              backgroundColor: AppColors.surfaceLight,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                side: BorderSide(
+                                  color: selected
+                                      ? AppColors.primary
+                                      : AppColors.checkboxBorder,
+                                  width: 1.5,
+                                ),
                               ),
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 11,
-                                vertical: 6,
+                                horizontal: 16,
+                                vertical: 8,
                               ),
                               label: Text(
                                 f.label,
                                 style: TextStyle(
-                                  fontSize: 13.5,
-                                  fontWeight: FontWeight.w600,
+                                  fontSize: 16,
+                                  fontWeight: selected
+                                      ? FontWeight.w600
+                                      : FontWeight.w500,
                                   color: selected
-                                      ? Colors.white
+                                      ? AppColors.primary
                                       : AppColors.iceTextNavy,
+                                  height: 1.4,
                                 ),
                               ),
                             );
@@ -536,38 +565,54 @@ class _MedicalDossierScreenState extends State<MedicalDossierScreen> {
   }) {
     if (records.isEmpty) {
       return SeniorCard(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
+        padding: const EdgeInsets.all(20),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(
-              hasAnyRecord
-                  ? Icons.search_off_rounded
-                  : Icons.folder_open_rounded,
-              size: 48,
-              color: AppColors.primary,
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(
+                color: AppColors.iceAccentCream,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(
+                  color: AppColors.iceBorderCream,
+                  width: 1.5,
+                ),
+              ),
+              alignment: Alignment.center,
+              child: Icon(
+                hasAnyRecord
+                    ? Icons.search_off_rounded
+                    : Icons.folder_open_rounded,
+                size: 28,
+                color: AppColors.primary,
+              ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
             Text(
               hasAnyRecord
                   ? 'Không tìm thấy bệnh án khớp bộ lọc'
                   : 'Chưa có đợt khám nào trong dòng thời gian',
-              textAlign: TextAlign.center,
+              textAlign: TextAlign.left,
               style: const TextStyle(
-                fontSize: 18.5,
-                fontWeight: FontWeight.w800,
+                fontSize: 20,
+                fontWeight: FontWeight.w600,
                 color: AppColors.iceTextNavy,
+                height: 1.4,
               ),
             ),
             const SizedBox(height: 8),
             Text(
               hasAnyRecord
                   ? 'Bấm nút bên dưới để hiển thị lại toàn bộ hồ sơ bệnh án.'
-                  : 'Hãy bấm "Thêm hồ sơ đợt khám mới" để lưu chẩn đoán, đơn thuốc và ảnh xét nghiệm.',
-              textAlign: TextAlign.center,
+                  : 'Hãy bấm "Thêm hồ sơ đợt khám mới" ở trên để lưu chẩn đoán, đơn thuốc và ảnh xét nghiệm.',
+              textAlign: TextAlign.left,
               style: const TextStyle(
                 fontSize: 16,
+                fontWeight: FontWeight.w400,
                 color: AppColors.iceTextSlate,
-                height: 1.4,
+                height: 1.45,
               ),
             ),
             if (hasAnyRecord) ...[
@@ -594,50 +639,93 @@ class _MedicalDossierScreenState extends State<MedicalDossierScreen> {
         for (int i = 0; i < records.length; i++) ...[
           if (i == 0 || records[i].year != records[i - 1].year) ...[
             Padding(
-              padding: const EdgeInsets.only(bottom: 10, top: 4),
+              padding: EdgeInsets.only(bottom: 16, top: i == 0 ? 0 : 8),
               child: Container(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 6,
+                  horizontal: 16,
+                  vertical: 8,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.primaryPeach,
-                  borderRadius: BorderRadius.circular(10),
+                  color: AppColors.surfaceLight,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: AppColors.primary,
+                    width: 1.5,
+                  ),
                 ),
                 child: Text(
                   'Năm ${records[i].year}',
+                  textAlign: TextAlign.left,
                   style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w800,
-                    color: AppColors.timelineBadgeBrown,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.primary,
+                    height: 1.4,
                   ),
                 ),
               ),
             ),
           ],
-          Padding(
-            padding: const EdgeInsets.only(left: 14),
-            child: TimelineRecordCard(
-              record: records[i],
-              onOpenDetail: () async {
-                final res = await Navigator.pushNamed(
-                  context,
-                  AppRoutes.recordDetail,
-                  arguments: records[i].id,
-                );
-                if (res == true) {
-                  _timelineVm.loadRecords();
-                }
-              },
-              onViewAllDocs: () =>
-                  Navigator.pushNamed(context, AppRoutes.documents),
-              onViewPrescription: () =>
-                  Navigator.pushNamed(context, AppRoutes.prescriptions),
-            ),
+          TimelineRecordCard(
+            record: records[i],
+            onOpenDetail: () async {
+              final res = await Navigator.pushNamed(
+                context,
+                AppRoutes.recordDetail,
+                arguments: records[i].id,
+              );
+              if (res == true) {
+                _timelineVm.loadRecords();
+              }
+            },
+            onViewAllDocs: () =>
+                Navigator.pushNamed(context, AppRoutes.documents),
+            onViewPrescription: () =>
+                Navigator.pushNamed(context, AppRoutes.prescriptions),
           ),
           if (i < records.length - 1) const SizedBox(height: 16),
         ],
       ],
+    );
+  }
+}
+
+class _OutlinedHeaderButton extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  const _OutlinedHeaderButton({
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return OutlinedButton.icon(
+      onPressed: onTap,
+      icon: Icon(icon, size: 22, color: AppColors.primary),
+      label: Text(
+        label,
+        textAlign: TextAlign.center,
+        style: const TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
+          color: AppColors.primary,
+          height: 1.4,
+        ),
+      ),
+      style: OutlinedButton.styleFrom(
+        backgroundColor: AppColors.surfaceLight,
+        foregroundColor: AppColors.primary,
+        minimumSize: const Size(0, 48),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        side: const BorderSide(color: AppColors.primary, width: 1.5),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+        ),
+      ),
     );
   }
 }
@@ -660,58 +748,56 @@ class _VitalMetricBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: AppColors.surfaceCream,
+        color: AppColors.iceBackground,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.iceCardBorder),
+        border: Border.all(color: AppColors.checkboxBorder, width: 1.5),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Icon(icon, size: 18, color: accent),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.iceTextMuted,
-                  ),
-                ),
-              ),
-            ],
+          Icon(icon, size: 24, color: accent),
+          const SizedBox(height: 8),
+          Text(
+            label,
+            textAlign: TextAlign.left,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w500,
+              color: AppColors.iceTextSlate,
+              height: 1.4,
+            ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
             child: Text(
               value,
+              textAlign: TextAlign.left,
               style: const TextStyle(
-                fontSize: 21,
+                fontSize: 28,
                 fontWeight: FontWeight.w700,
-                letterSpacing: -0.4,
                 fontFeatures: [FontFeature.tabularFigures()],
                 color: AppColors.iceTextNavy,
-                height: 1.15,
+                height: 1.4,
               ),
             ),
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: 8),
           Text(
             unit,
+            textAlign: TextAlign.left,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: 12.5,
+              fontSize: 15,
               fontWeight: FontWeight.w600,
               color: accent,
+              height: 1.4,
             ),
           ),
         ],
@@ -741,16 +827,22 @@ class _HistoryGroupBlock extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, size: 20, color: iconColor),
+            Padding(
+              padding: const EdgeInsets.only(top: 2),
+              child: Icon(icon, size: 24, color: iconColor),
+            ),
             const SizedBox(width: 8),
             Expanded(
               child: Text(
                 title,
+                textAlign: TextAlign.left,
                 style: const TextStyle(
-                  fontSize: 15.5,
-                  fontWeight: FontWeight.w700,
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
                   color: AppColors.iceTextNavy,
+                  height: 1.4,
                 ),
               ),
             ),
@@ -760,10 +852,12 @@ class _HistoryGroupBlock extends StatelessWidget {
         if (items.isEmpty)
           Text(
             emptyText,
+            textAlign: TextAlign.left,
             style: const TextStyle(
-              fontSize: 14,
+              fontSize: 16,
               fontWeight: FontWeight.w400,
               color: AppColors.iceTextSlate,
+              height: 1.45,
             ),
           )
         else
@@ -774,22 +868,25 @@ class _HistoryGroupBlock extends StatelessWidget {
                 .map(
                   (text) => Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 6,
+                      horizontal: 16,
+                      vertical: 8,
                     ),
                     decoration: BoxDecoration(
-                      color: iconColor.withValues(alpha: 0.08),
-                      borderRadius: BorderRadius.circular(999),
+                      color: AppColors.iceBackground,
+                      borderRadius: BorderRadius.circular(12),
                       border: Border.all(
-                        color: iconColor.withValues(alpha: 0.25),
+                        color: iconColor,
+                        width: 1.5,
                       ),
                     ),
                     child: Text(
                       text,
+                      textAlign: TextAlign.left,
                       style: TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w600,
-                        color: iconColor,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.iceTextNavy,
+                        height: 1.4,
                       ),
                     ),
                   ),
