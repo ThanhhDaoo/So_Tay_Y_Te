@@ -345,9 +345,8 @@ PULSE /min
       );
 
       expect(find.text('Trang chủ'), findsOneWidget);
-      expect(find.text('Bệnh án'), findsOneWidget);
       expect(find.text('Thuốc uống'), findsOneWidget);
-      expect(find.text('Tài khoản'), findsOneWidget);
+      expect(find.text('Thêm'), findsOneWidget);
 
       final btnSize = tester.getSize(find.byType(ElevatedButton).first);
       expect(btnSize.height, greaterThanOrEqualTo(52.0));
