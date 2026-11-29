@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../core/theme/app_colors.dart';
 
-/// Tiêu đề gom nhóm thông tin (Section Header) gọn sắc, cân đối.
+/// Tiêu đề gom nhóm thông tin (Section Header) căn lề trái, chữ 20px SemiBold rõ nét.
 class SectionHeader extends StatelessWidget {
   final String title;
   final String? subtitle;
@@ -20,7 +20,7 @@ class SectionHeader extends StatelessWidget {
     this.subtitle,
     this.icon,
     this.iconAsset,
-    this.iconSize = 18.0,
+    this.iconSize = 22.0,
     this.iconColor,
     this.titleColor = AppColors.iceTextNavy,
     this.trailing,
@@ -43,63 +43,65 @@ class SectionHeader extends StatelessWidget {
     } else if (icon != null) {
       leadingIcon = Icon(
         icon,
-        size: iconSize + 1,
+        size: iconSize,
         color: iconColor ?? AppColors.primary,
       );
     }
 
     return Padding(
       padding: padding,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisSize: MainAxisSize.min,
         children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (leadingIcon != null) ...[
+                Padding(
+                  padding: const EdgeInsets.only(top: 3),
+                  child: leadingIcon,
+                ),
+                const SizedBox(width: 8),
+              ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (leadingIcon != null) ...[
-                      leadingIcon,
-                      const SizedBox(width: 7),
-                    ],
-                    Flexible(
-                      child: Text(
-                        title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 16.5,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.2,
-                          color: titleColor,
-                          height: 1.25,
-                        ),
+                    Text(
+                      title,
+                      textAlign: TextAlign.left,
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w600,
+                        color: titleColor,
+                        height: 1.4,
                       ),
                     ),
+                    if (subtitle != null && subtitle!.isNotEmpty) ...[
+                      const SizedBox(height: 4),
+                      Text(
+                        subtitle!,
+                        textAlign: TextAlign.left,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w400,
+                          color: AppColors.iceTextSlate,
+                          height: 1.45,
+                        ),
+                      ),
+                    ],
                   ],
                 ),
-                if (subtitle != null && subtitle!.isNotEmpty) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle!,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 13,
-                      fontWeight: FontWeight.w400,
-                      color: AppColors.iceTextMuted,
-                      height: 1.32,
-                    ),
-                  ),
-                ],
-              ],
-            ),
+              ),
+            ],
           ),
           if (trailing != null) ...[
-            const SizedBox(width: 8),
-            trailing!,
+            const SizedBox(height: 12),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: trailing!,
+            ),
           ],
         ],
       ),

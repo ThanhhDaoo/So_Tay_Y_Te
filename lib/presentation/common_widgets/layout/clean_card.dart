@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 import 'app_layout_tokens.dart';
 
-/// Thẻ giao diện chuẩn y tế thoáng đãng: padding tối thiểu 16px, viền mảnh tinh tế,
-/// hỗ trợ chạm toàn thẻ mà không cần lồng nhiều hộp con gây rối mắt.
+/// Thẻ giao diện chuẩn Sổ Tay Y Tế:
+/// - Bo góc thống nhất 16px
+/// - Padding 16px - 20px theo hệ 8pt Grid
+/// - Viền rõ nét 1.5px tương phản cao, loại bỏ đổ bóng mờ và gradient nhân tạo.
 class CleanCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -32,27 +34,17 @@ class CleanCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(borderRadius);
-    final effectiveShadows = boxShadow ??
-        [
-          BoxShadow(
-            color: AppColors.iceTextNavy.withValues(alpha: 0.04),
-            blurRadius: 10,
-            offset: const Offset(0, 2),
-          ),
-        ];
+    final radius = BorderRadius.circular(16);
 
     final decoration = BoxDecoration(
-      color: gradient == null ? backgroundColor : null,
-      gradient: gradient,
+      color: backgroundColor,
       borderRadius: radius,
       border: showBorder
           ? Border.all(
-              color: borderColor ?? AppColors.iceCardBorder,
-              width: 1,
+              color: borderColor ?? AppColors.checkboxBorder,
+              width: 1.5,
             )
           : null,
-      boxShadow: effectiveShadows,
     );
 
     Widget content = Padding(

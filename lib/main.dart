@@ -182,19 +182,21 @@ class _SoTayYTeAppState extends State<SoTayYTeApp> with WidgetsBindingObserver {
                         Text(
                           'Sổ Tay Y Tế',
                           style: TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w700,
+                            fontSize: 22,
+                            fontWeight: FontWeight.w600,
                             color: AppColors.iceTextNavy,
+                            height: 1.4,
                             decoration: TextDecoration.none,
                           ),
                         ),
-                        SizedBox(height: 4),
+                        SizedBox(height: 8),
                         Text(
                           'Nội dung y tế đang được che bảo vệ',
                           style: TextStyle(
-                            fontSize: 13,
+                            fontSize: 16,
                             fontWeight: FontWeight.w500,
-                            color: AppColors.iceTextSlate,
+                            color: AppColors.iceTextNavy,
+                            height: 1.45,
                             decoration: TextDecoration.none,
                           ),
                         ),

@@ -115,34 +115,52 @@ Future<void> pickAndSaveAvatar(
 }) async {
   final source = await showModalBottomSheet<ImageSource>(
     context: context,
-    backgroundColor: Colors.white,
+    backgroundColor: AppColors.surfaceLight,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      side: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
     ),
     builder: (ctx) => SafeArea(
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 20, horizontal: 16),
+        padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             const Text(
               'Cập Nhật Ảnh Đại Diện',
+              textAlign: TextAlign.left,
               style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w700,
+                fontSize: 20,
+                fontWeight: FontWeight.w600,
                 color: AppColors.iceTextNavy,
+                height: 1.4,
               ),
             ),
             const SizedBox(height: 16),
-            ListTile(
-              leading: const Icon(Icons.camera_alt_outlined, color: AppColors.iceOlive),
-              title: const Text('Chụp từ máy ảnh (Camera)'),
-              onTap: () => Navigator.pop(ctx, ImageSource.camera),
+            ElevatedButton.icon(
+              onPressed: () => Navigator.pop(ctx, ImageSource.camera),
+              icon: const Icon(Icons.camera_alt_outlined, size: 22),
+              label: const Text('Chụp ảnh mới bằng máy ảnh'),
             ),
-            ListTile(
-              leading: const Icon(Icons.photo_library_outlined, color: AppColors.iceOlive),
-              title: const Text('Chọn từ bộ sưu tập ảnh'),
-              onTap: () => Navigator.pop(ctx, ImageSource.gallery),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: () => Navigator.pop(ctx, ImageSource.gallery),
+              icon: const Icon(Icons.photo_library_outlined, size: 22),
+              label: const Text('Chọn ảnh có sẵn trong máy'),
+            ),
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              onPressed: () => Navigator.pop(ctx),
+              style: OutlinedButton.styleFrom(
+                foregroundColor: AppColors.iceTextNavy,
+                side: const BorderSide(
+                  color: AppColors.checkboxBorder,
+                  width: 1.5,
+                ),
+              ),
+              icon: const Icon(Icons.close_rounded, size: 22),
+              label: const Text('Đóng lại'),
             ),
           ],
         ),
