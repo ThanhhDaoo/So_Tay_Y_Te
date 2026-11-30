@@ -83,9 +83,7 @@ class _ManualBloodPressureSheetState extends State<ManualBloodPressureSheet> {
       decoration: const BoxDecoration(
         color: AppColors.iceBackground,
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-        border: Border(
-          top: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
-        ),
+        boxShadow: AppColors.softCardShadow,
       ),
       padding: EdgeInsets.fromLTRB(16, 16, 16, 24 + bottomInset + bottomPad),
       child: SingleChildScrollView(
@@ -147,26 +145,32 @@ class _ManualBloodPressureSheetState extends State<ManualBloodPressureSheet> {
               onChanged: (v) => setState(() => _pulse = v),
             ),
             const SizedBox(height: 16),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppColors.surfaceLight,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: AppColors.checkboxBorder,
-                  width: 1.5,
-                ),
-              ),
-              child: Text(
-                'Đánh giá nhanh: ${eval.statusLabelVi} — ${eval.seniorAdviceVi}',
-                textAlign: TextAlign.left,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.iceTextNavy,
-                  height: 1.45,
-                ),
+            SeniorCard(
+              padding: const EdgeInsets.all(20),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const PastelIconBadge(
+                    icon: Icons.monitor_heart_outlined,
+                    iconColor: AppColors.primary,
+                    backgroundColor: AppColors.iceAccentCream,
+                    size: 44,
+                    iconSize: 22,
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      'Đánh giá nhanh: ${eval.statusLabelVi} — ${eval.seniorAdviceVi}',
+                      textAlign: TextAlign.left,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.iceTextNavy,
+                        height: 1.45,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
             const SizedBox(height: 16),

@@ -119,7 +119,6 @@ class _HomeScreenState extends State<HomeScreen> {
         insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: AppColors.checkboxBorder, width: 1.5),
         ),
         title: const Text(
           'Thêm Việc Cần Làm',
@@ -444,7 +443,7 @@ class _HomeScreenState extends State<HomeScreen> {
         onTap: () => Navigator.pushNamed(context, AppRoutes.vitalReports),
       ),
       child: SeniorCard(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -453,34 +452,44 @@ class _HomeScreenState extends State<HomeScreen> {
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: AppColors.iceBackground,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: AppColors.checkboxBorder,
-                  width: 1.5,
-                ),
+                borderRadius: BorderRadius.circular(14),
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              child: Row(
                 children: [
-                  const Text(
-                    'Nhóm máu',
-                    textAlign: TextAlign.left,
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
-                      color: AppColors.iceTextSlate,
-                      height: 1.4,
-                    ),
+                  const PastelIconBadge(
+                    icon: Icons.water_drop_rounded,
+                    iconColor: AppColors.iceDangerText,
+                    backgroundColor: AppColors.iceDangerBg,
+                    size: 46,
+                    iconSize: 24,
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    summary.bloodType,
-                    textAlign: TextAlign.left,
-                    style: const TextStyle(
-                      fontSize: 28,
-                      fontWeight: FontWeight.w700,
-                      color: AppColors.iceTextNavy,
-                      height: 1.3,
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Nhóm máu',
+                          textAlign: TextAlign.left,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.iceTextSlate,
+                            height: 1.4,
+                          ),
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          summary.bloodType,
+                          textAlign: TextAlign.left,
+                          style: const TextStyle(
+                            fontSize: 28,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.iceTextNavy,
+                            height: 1.25,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ],

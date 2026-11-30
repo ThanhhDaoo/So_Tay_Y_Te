@@ -4,8 +4,8 @@ import '../../../../../core/theme/app_colors.dart';
 import '../../../../../domain/entities/medication_popup_reminder.dart';
 import '../../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 
-/// Popup nhắc uống thuốc chuẩn Trợ năng người lớn tuổi:
-/// Bề mặt trắng sạch, bo góc 16px, viền 1.5px, không dùng gradient/bóng mờ,
+/// Popup nhắc uống thuốc chuẩn Modern Healthcare UI cho người lớn tuổi:
+/// Bề mặt trắng sạch, bo góc 16px, đổ bóng siêu mịn, icon nền pastel, không viền cứng,
 /// 1 nút Primary CTA "Đã uống xong cữ này" và 1 nút Outlined "Nhắc lại sau (15 phút)".
 class MedicationReminderPopup extends StatelessWidget {
   final MedicationPopupReminder reminder;
@@ -32,8 +32,9 @@ class MedicationReminderPopup extends StatelessWidget {
         insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: AppColors.checkboxBorder, width: 1.5),
         ),
+        elevation: 6,
+        shadowColor: const Color(0x1A1E293B),
         backgroundColor: AppColors.surfaceLight,
         surfaceTintColor: Colors.transparent,
         clipBehavior: Clip.antiAlias,
@@ -64,40 +65,19 @@ class MedicationReminderPopup extends StatelessWidget {
         children: [
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(20),
             decoration: const BoxDecoration(
               color: AppColors.surfaceLight,
-              border: Border(
-                bottom: BorderSide(
-                  color: AppColors.checkboxBorder,
-                  width: 1.5,
-                ),
-              ),
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  width: 48,
-                  height: 48,
-                  decoration: BoxDecoration(
-                    color: AppColors.iceAccentCream,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: AppColors.iceBorderCream,
-                      width: 1.5,
-                    ),
-                  ),
-                  alignment: Alignment.center,
-                  child: SvgPicture.asset(
-                    'assets/icons/ic_rx_med_bottle.svg',
-                    width: 24,
-                    height: 24,
-                    colorFilter: const ColorFilter.mode(
-                      AppColors.primary,
-                      BlendMode.srcIn,
-                    ),
-                  ),
+                const PastelIconBadge(
+                  svgAsset: 'assets/icons/ic_rx_med_bottle.svg',
+                  iconColor: AppColors.primary,
+                  backgroundColor: AppColors.iceAccentCream,
+                  size: 48,
+                  iconSize: 24,
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -142,9 +122,17 @@ class MedicationReminderPopup extends StatelessWidget {
               ],
             ),
           ),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 20),
+            child: Divider(
+              height: 1,
+              thickness: 1,
+              color: AppColors.divider,
+            ),
+          ),
           Flexible(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(20),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -158,7 +146,7 @@ class MedicationReminderPopup extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -208,11 +196,10 @@ class _MedCleanRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: AppColors.iceBackground,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.checkboxBorder, width: 1.5),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -222,7 +209,6 @@ class _MedCleanRow extends StatelessWidget {
             decoration: BoxDecoration(
               color: AppColors.iceAccentCream,
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: AppColors.iceBorderCream, width: 1.5),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,

@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../domain/entities/daily_vital_log.dart';
+import '../../../../common_widgets/layout/app_layout_tokens.dart';
 import '../../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 
 /// Khối Huyết áp hằng ngày (Ưu tiên số 1):
-/// Hiển thị tách bạch "Hôm qua" và "Hôm nay" với chữ số 30px Bold, viền 1.5px, không tràn trên màn 360px.
+/// Hiển thị lưới 2 cột "Hôm nay" và "Hôm qua" trên nền xám ấm dịu mắt (không viền cứng),
+/// chữ số 30px Bold dùng FittedBox tránh tràn trên màn 360px.
 class HomeBloodPressureCard extends StatelessWidget {
   final YesterdayTodayBpComparison comparison;
   final VoidCallback onUpdateManual;
@@ -17,14 +19,13 @@ class HomeBloodPressureCard extends StatelessWidget {
     required this.onScanMachine,
   });
 
-  (Color fg, Color bg, Color border) _statusBadgeColors(
+  (Color fg, Color bg) _statusBadgeColors(
     BloodPressureLevel? level,
   ) {
     if (level == null) {
       return (
         AppColors.iceTextSlate,
-        AppColors.iceBackground,
-        AppColors.checkboxBorder,
+        AppColors.surfaceLight,
       );
     }
     switch (level) {
@@ -32,26 +33,22 @@ class HomeBloodPressureCard extends StatelessWidget {
         return (
           AppColors.reportTeal,
           AppColors.reportTealSoft,
-          AppColors.reportTeal,
         );
       case BloodPressureLevel.elevated:
         return (
           AppColors.iceCriticalBadge,
           AppColors.iceAllergyBg,
-          AppColors.iceAllergyBorder,
         );
       case BloodPressureLevel.highStage1:
       case BloodPressureLevel.highStage2:
         return (
           AppColors.iceDangerText,
           AppColors.iceDangerBg,
-          AppColors.iceDangerText,
         );
       case BloodPressureLevel.low:
         return (
           AppColors.primary,
           AppColors.iceAccentCream,
-          AppColors.iceBorderCream,
         );
     }
   }
@@ -67,24 +64,35 @@ class HomeBloodPressureCard extends StatelessWidget {
       iconAsset: 'assets/icons/ic_blood_pressure.svg',
       iconColor: AppColors.primary,
       child: SeniorCard(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _BpMetricBox(
-              titleLabel: 'Hôm nay',
-              log: today,
-              emptyHint: 'Chưa đo hôm nay',
-              badgeColors: _statusBadgeColors(today?.statusLevel),
-              isToday: true,
-            ),
-            const SizedBox(height: 16),
-            _BpMetricBox(
-              titleLabel: 'Hôm qua',
-              log: yesterday,
-              emptyHint: 'Chưa ghi nhận',
-              badgeColors: _statusBadgeColors(yesterday?.statusLevel),
-              isToday: false,
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: _BpMetricBox(
+                      titleLabel: 'Hôm nay',
+                      log: today,
+                      emptyHint: 'Chưa đo hôm nay',
+                      badgeColors: _statusBadgeColors(today?.statusLevel),
+                      isToday: true,
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: _BpMetricBox(
+                      titleLabel: 'Hôm qua',
+                      log: yesterday,
+                      emptyHint: 'Chưa ghi nhận',
+                      badgeColors: _statusBadgeColors(yesterday?.statusLevel),
+                      isToday: false,
+                    ),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: 16),
             Container(
@@ -92,22 +100,17 @@ class HomeBloodPressureCard extends StatelessWidget {
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: AppColors.iceBackground,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: AppColors.checkboxBorder,
-                  width: 1.5,
-                ),
+                borderRadius: BorderRadius.circular(14),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Padding(
-                    padding: EdgeInsets.only(top: 2),
-                    child: Icon(
-                      Icons.info_outline_rounded,
-                      size: 22,
-                      color: AppColors.primary,
-                    ),
+                  const PastelIconBadge(
+                    icon: Icons.info_outline_rounded,
+                    iconColor: AppColors.primary,
+                    backgroundColor: AppColors.iceAccentCream,
+                    size: 44,
+                    iconSize: 22,
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -150,7 +153,7 @@ class _BpMetricBox extends StatelessWidget {
   final String titleLabel;
   final DailyVitalLog? log;
   final String emptyHint;
-  final (Color fg, Color bg, Color border) badgeColors;
+  final (Color fg, Color bg) badgeColors;
   final bool isToday;
 
   const _BpMetricBox({
@@ -163,129 +166,136 @@ class _BpMetricBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (fg, bg, badgeBorder) = badgeColors;
+    final (fg, bg) = badgeColors;
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: AppColors.surfaceLight,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: isToday ? AppColors.primary : AppColors.checkboxBorder,
-          width: 1.5,
-        ),
+        color: AppColors.iceBackground,
+        borderRadius: BorderRadius.circular(14),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            titleLabel,
-            textAlign: TextAlign.left,
-            style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: isToday ? AppColors.primary : AppColors.iceTextSlate,
-              height: 1.4,
-            ),
-          ),
-          const SizedBox(height: 8),
-          if (log != null) ...[
-            Wrap(
-              crossAxisAlignment: WrapCrossAlignment.end,
-              spacing: 8,
-              runSpacing: 4,
-              children: [
-                Text(
-                  log!.formattedBp,
-                  textAlign: TextAlign.left,
-                  style: const TextStyle(
-                    fontSize: 30,
-                    fontWeight: FontWeight.w700,
-                    fontFeatures: [FontFeature.tabularFigures()],
-                    color: AppColors.iceTextNavy,
-                    height: 1.3,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: isToday ? AppColors.primary : AppColors.dotMuted,
+                      shape: BoxShape.circle,
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      titleLabel,
+                      textAlign: TextAlign.left,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color:
+                            isToday ? AppColors.primary : AppColors.iceTextSlate,
+                        height: 1.4,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              if (log != null) ...[
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                        log!.formattedBp,
+                        textAlign: TextAlign.left,
+                        style: const TextStyle(
+                          fontSize: 30,
+                          fontWeight: FontWeight.w700,
+                          fontFeatures: [FontFeature.tabularFigures()],
+                          color: AppColors.iceTextNavy,
+                          height: 1.25,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      const Padding(
+                        padding: EdgeInsets.only(bottom: 4),
+                        child: Text(
+                          'mmHg',
+                          textAlign: TextAlign.left,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.iceTextSlate,
+                            height: 1.3,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                const Padding(
-                  padding: EdgeInsets.only(bottom: 4),
+                if (log!.heartRate != null && log!.heartRate! > 0) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    'Nhịp tim: ${log!.heartRate} l/p',
+                    textAlign: TextAlign.left,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w500,
+                      fontFeatures: [FontFeature.tabularFigures()],
+                      color: AppColors.iceTextSlate,
+                      height: 1.35,
+                    ),
+                  ),
+                ],
+              ] else ...[
+                const FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
                   child: Text(
-                    'mmHg',
+                    '-- / --',
                     textAlign: TextAlign.left,
                     style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w500,
+                      fontSize: 28,
+                      fontWeight: FontWeight.w700,
                       color: AppColors.iceTextSlate,
-                      height: 1.4,
+                      height: 1.25,
                     ),
                   ),
                 ),
               ],
-            ),
-            if (log!.heartRate != null && log!.heartRate! > 0) ...[
-              const SizedBox(height: 8),
-              Text(
-                'Nhịp tim: ${log!.heartRate} lần/phút',
-                textAlign: TextAlign.left,
-                style: const TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w500,
-                  fontFeatures: [FontFeature.tabularFigures()],
-                  color: AppColors.iceTextSlate,
-                  height: 1.4,
-                ),
-              ),
             ],
-            const SizedBox(height: 8),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(
-                color: bg,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: badgeBorder, width: 1.5),
-              ),
-              child: Text(
-                log!.statusLabelVi,
-                textAlign: TextAlign.left,
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                  color: fg,
-                  height: 1.4,
-                ),
-              ),
+          ),
+          const SizedBox(height: 10),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            decoration: BoxDecoration(
+              color: log != null ? bg : AppColors.surfaceLight,
+              borderRadius: BorderRadius.circular(8),
             ),
-          ] else ...[
-            const Text(
-              '-- / --',
+            child: Text(
+              log != null ? log!.statusLabelVi : emptyHint,
               textAlign: TextAlign.left,
               style: TextStyle(
-                fontSize: 28,
-                fontWeight: FontWeight.w700,
-                color: AppColors.iceTextSlate,
-                height: 1.3,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: log != null ? fg : AppColors.iceTextSlate,
+                height: 1.35,
               ),
             ),
-            const SizedBox(height: 8),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              decoration: BoxDecoration(
-                color: AppColors.iceBackground,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(color: AppColors.checkboxBorder, width: 1.5),
-              ),
-              child: Text(
-                emptyHint,
-                textAlign: TextAlign.left,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.iceTextSlate,
-                  height: 1.4,
-                ),
-              ),
-            ),
-          ],
+          ),
         ],
       ),
     );

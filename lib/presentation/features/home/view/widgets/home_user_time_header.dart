@@ -3,9 +3,11 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../common_widgets/layout/app_layout_tokens.dart';
+import '../../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 
 /// Khối định danh bệnh nhân & thời gian thực trên Trang chủ Sổ Tay Y Tế:
-/// Nền trắng sạch, bo góc 16px, viền 1.5px rõ nét, căn lề trái, không tràn trên màn hình 360px.
+/// Phong cách Modern Healthcare (Apple Health): thẻ trắng đổ bóng siêu mịn, không viền cứng.
 class HomeUserTimeHeader extends StatefulWidget {
   final String fullName;
   final String ageLabel;
@@ -99,8 +101,7 @@ class _HomeUserTimeHeaderState extends State<HomeUserTimeHeader> {
       height: 56,
       decoration: BoxDecoration(
         color: AppColors.iceAccentCream,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.iceBorderCream, width: 1.5),
+        borderRadius: BorderRadius.circular(14),
         image: provider != null
             ? DecorationImage(image: provider, fit: BoxFit.cover)
             : null,
@@ -126,14 +127,8 @@ class _HomeUserTimeHeaderState extends State<HomeUserTimeHeader> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: AppColors.surfaceLight,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.checkboxBorder, width: 1.5),
-          ),
+        SeniorCard(
+          padding: const EdgeInsets.all(AppLayoutTokens.heroCardPadding),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -198,7 +193,7 @@ class _HomeUserTimeHeaderState extends State<HomeUserTimeHeader> {
               SizedBox(
                 width: double.infinity,
                 child: Material(
-                  color: AppColors.surfaceLight,
+                  color: AppColors.iceDangerBg,
                   borderRadius: BorderRadius.circular(12),
                   child: InkWell(
                     onTap: widget.onOpenEmergencyCard,
@@ -253,28 +248,37 @@ class _HomeUserTimeHeaderState extends State<HomeUserTimeHeader> {
           ),
         ),
         const SizedBox(height: 16),
-        Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: AppColors.surfaceLight,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.checkboxBorder, width: 1.5),
-          ),
+        SeniorCard(
+          padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Sổ Tay Y Tế • Nhật ký hôm nay',
-                textAlign: TextAlign.left,
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.primary,
-                  height: 1.4,
-                ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  const PastelIconBadge(
+                    icon: Icons.wb_sunny_outlined,
+                    iconColor: AppColors.primary,
+                    backgroundColor: AppColors.iceAccentCream,
+                    size: 44,
+                    iconSize: 22,
+                  ),
+                  const SizedBox(width: 12),
+                  const Expanded(
+                    child: Text(
+                      'Sổ Tay Y Tế • Nhật ký hôm nay',
+                      textAlign: TextAlign.left,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.primary,
+                        height: 1.4,
+                      ),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: 12),
               Wrap(
                 crossAxisAlignment: WrapCrossAlignment.end,
                 spacing: 12,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../domain/entities/daily_health_task.dart';
 import '../../../../../domain/entities/medication_popup_reminder.dart';
+import '../../../../common_widgets/layout/app_layout_tokens.dart';
 import '../../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 
 /// Khối Tiến độ thuốc & Việc cần làm hằng ngày:
@@ -40,7 +41,7 @@ class HomeMedicationTasksSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SeniorCard(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -152,10 +153,10 @@ class HomeMedicationTasksSection extends StatelessWidget {
                     ),
                     if (i < tasks.length - 1)
                       const Padding(
-                        padding: EdgeInsets.symmetric(horizontal: 16),
+                        padding: EdgeInsets.symmetric(horizontal: 20),
                         child: Divider(
                           height: 1,
-                          thickness: 1.5,
+                          thickness: 1,
                           color: AppColors.divider,
                         ),
                       ),
@@ -194,7 +195,7 @@ class _CleanChecklistRow extends StatelessWidget {
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 56),
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -267,12 +268,6 @@ class _CleanChecklistRow extends StatelessWidget {
                             ? AppColors.reportTealSoft
                             : AppColors.iceAccentCream,
                         borderRadius: BorderRadius.circular(8),
-                        border: Border.all(
-                          color: done
-                              ? AppColors.reportTeal
-                              : AppColors.iceBorderCream,
-                          width: 1.5,
-                        ),
                       ),
                       child: Text(
                         statusText,

@@ -10,7 +10,7 @@ import '../../prescriptions/view/prescriptions_screen.dart';
 import '../../profile/view/profile_screen.dart';
 
 /// Màn hình khung chính chuẩn người lớn tuổi (45-70 tuổi):
-/// Thanh điều hướng dưới chữ to, icon lớn và nút Trợ lý Y tế bo góc 12px, viền 1.5px rõ nét.
+/// Thanh điều hướng dưới chữ to, icon lớn và nút Trợ lý Y tế bo góc 12px, viền 1.5px nổi bật.
 class MainShellScreen extends StatefulWidget {
   final int initialIndex;
 
@@ -92,44 +92,55 @@ class _FloatingAssistantButton extends StatelessWidget {
     return Semantics(
       button: true,
       label: 'Trợ lý Y tế',
-      child: Material(
-        color: AppColors.surfaceLight,
-        borderRadius: BorderRadius.circular(12),
-        child: InkWell(
-          onTap: onTap,
+      child: Container(
+        decoration: BoxDecoration(
+          color: AppColors.surfaceLight,
           borderRadius: BorderRadius.circular(12),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 52),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              decoration: BoxDecoration(
-                color: AppColors.surfaceLight,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: AppColors.primary,
-                  width: 1.5,
-                ),
-              ),
-              child: const Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.support_agent_rounded,
+          boxShadow: AppColors.softCardShadow,
+        ),
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(12),
+          child: InkWell(
+            onTap: onTap,
+            borderRadius: BorderRadius.circular(12),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 52),
+              child: Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
                     color: AppColors.primary,
-                    size: 24,
+                    width: 1.5,
                   ),
-                  SizedBox(width: 8),
-                  Text(
-                    'Trợ lý Y tế',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
+                ),
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.support_agent_rounded,
                       color: AppColors.primary,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      height: 1.4,
+                      size: 24,
                     ),
-                  ),
-                ],
+                    SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        'Trợ lý Y tế',
+                        textAlign: TextAlign.center,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: AppColors.primary,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

@@ -125,26 +125,24 @@ class _AddEditDoctorSheetState extends State<AddEditDoctorSheet> {
     }
     return Row(
       children: [
-        Container(
-          width: 64,
-          height: 64,
-          decoration: BoxDecoration(
-            color: AppColors.iceAccentCream,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.iceBorderCream, width: 1.5),
-            image: img != null
-                ? DecorationImage(image: img, fit: BoxFit.cover)
-                : null,
+        if (img == null)
+          const PastelIconBadge(
+            icon: Icons.medical_services_rounded,
+            iconColor: AppColors.primary,
+            backgroundColor: AppColors.iceAccentCream,
+            size: 64,
+            iconSize: 30,
+          )
+        else
+          Container(
+            width: 64,
+            height: 64,
+            decoration: BoxDecoration(
+              color: AppColors.iceAccentCream,
+              borderRadius: BorderRadius.circular(14),
+              image: DecorationImage(image: img, fit: BoxFit.cover),
+            ),
           ),
-          alignment: Alignment.center,
-          child: img == null
-              ? const Icon(
-                  Icons.medical_services_rounded,
-                  size: 30,
-                  color: AppColors.primary,
-                )
-              : null,
-        ),
         const SizedBox(width: 16),
         Expanded(
           child: SeniorActionButton(
@@ -171,9 +169,7 @@ class _AddEditDoctorSheetState extends State<AddEditDoctorSheet> {
       decoration: const BoxDecoration(
         color: AppColors.iceBackground,
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-        border: Border(
-          top: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
-        ),
+        boxShadow: AppColors.softCardShadow,
       ),
       padding: EdgeInsets.fromLTRB(16, 16, 16, 24 + bottomInset + bottomPad),
       child: SingleChildScrollView(
@@ -315,11 +311,8 @@ class _AddEditDoctorSheetState extends State<AddEditDoctorSheet> {
             Container(
               decoration: BoxDecoration(
                 color: AppColors.surfaceLight,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: AppColors.checkboxBorder,
-                  width: 1.5,
-                ),
+                borderRadius: BorderRadius.circular(16),
+                boxShadow: AppColors.softCardShadow,
               ),
               child: SwitchListTile(
                 contentPadding: const EdgeInsets.symmetric(

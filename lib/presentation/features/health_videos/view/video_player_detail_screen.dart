@@ -9,8 +9,8 @@ import '../../../common_widgets/layout/app_layout_tokens.dart';
 import '../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 
 /// Trình phát Video sức khỏe trực quan cho người lớn tuổi (45-70 tuổi):
-/// Bỏ thanh trượt Slider ẩn, thay bằng các nút bấm vật lý rõ ràng (Tạm dừng / Phát tiếp, Lùi 15 giây, Tiến 15 giây),
-/// nền thẻ trắng sạch, bo góc 16px, viền 1.5px, không gradient/bóng mờ.
+/// Bỏ thanh trượt Slider ẩn, thay bằng các nút bấm vật lý rõ ràng (Tạm dừng / Phát tiếp, lưới 2 cột Lùi 15 giây / Tiến 15 giây),
+/// nền thẻ trắng sạch đổ bóng siêu mịn, bo góc 16px, không viền cứng trên Card.
 class VideoPlayerDetailScreen extends StatefulWidget {
   final HealthVideo video;
   final VoidCallback? onToggleSave;
@@ -127,7 +127,7 @@ class _VideoPlayerDetailScreenState extends State<VideoPlayerDetailScreen> {
         children: [
           // KHUNG TRÌNH PHÁT VIDEO CỠ LỚN
           SeniorCard(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -136,11 +136,7 @@ class _VideoPlayerDetailScreenState extends State<VideoPlayerDetailScreen> {
                   width: double.infinity,
                   decoration: BoxDecoration(
                     color: AppColors.backgroundDark,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: AppColors.checkboxBorder,
-                      width: 1.5,
-                    ),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                   clipBehavior: Clip.antiAlias,
                   child: Stack(
@@ -172,10 +168,6 @@ class _VideoPlayerDetailScreenState extends State<VideoPlayerDetailScreen> {
                                   decoration: BoxDecoration(
                                     color: AppColors.surfaceLight,
                                     borderRadius: BorderRadius.circular(8),
-                                    border: Border.all(
-                                      color: AppColors.checkboxBorder,
-                                      width: 1.5,
-                                    ),
                                   ),
                                   child: Row(
                                     mainAxisSize: MainAxisSize.min,
@@ -214,10 +206,6 @@ class _VideoPlayerDetailScreenState extends State<VideoPlayerDetailScreen> {
                                   decoration: BoxDecoration(
                                     color: AppColors.surfaceLight,
                                     borderRadius: BorderRadius.circular(8),
-                                    border: Border.all(
-                                      color: AppColors.checkboxBorder,
-                                      width: 1.5,
-                                    ),
                                   ),
                                   child: Text(
                                     '${_formatClock(_elapsedSeconds)} / ${_formatClock(_totalSeconds)}',
@@ -236,14 +224,10 @@ class _VideoPlayerDetailScreenState extends State<VideoPlayerDetailScreen> {
                             ),
                             Container(
                               width: double.infinity,
-                              padding: const EdgeInsets.all(12),
+                              padding: const EdgeInsets.all(14),
                               decoration: BoxDecoration(
                                 color: AppColors.surfaceLight,
                                 borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: AppColors.checkboxBorder,
-                                  width: 1.5,
-                                ),
                               ),
                               child: Text(
                                 currentStepText,
@@ -290,31 +274,34 @@ class _VideoPlayerDetailScreenState extends State<VideoPlayerDetailScreen> {
                 ),
                 const SizedBox(height: 12),
 
-                // 2 nút bấm vật lý rõ ràng thay cho thao tác kéo tua
-                Row(
-                  children: [
-                    Expanded(
-                      child: _PlayerOutlineBtn(
-                        icon: Icons.replay_10_rounded,
-                        label: 'Lùi 15 giây',
-                        onTap: () => setState(() {
-                          _elapsedSeconds =
-                              (_elapsedSeconds - 15).clamp(0, _totalSeconds);
-                        }),
+                // 2 nút bấm vật lý rõ ràng dạng lưới 2 cột thay cho thao tác kéo tua
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: _PlayerOutlineBtn(
+                          icon: Icons.replay_10_rounded,
+                          label: 'Lùi 15 giây',
+                          onTap: () => setState(() {
+                            _elapsedSeconds =
+                                (_elapsedSeconds - 15).clamp(0, _totalSeconds);
+                          }),
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: _PlayerOutlineBtn(
-                        icon: Icons.forward_10_rounded,
-                        label: 'Tiến 15 giây',
-                        onTap: () => setState(() {
-                          _elapsedSeconds =
-                              (_elapsedSeconds + 15).clamp(0, _totalSeconds);
-                        }),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: _PlayerOutlineBtn(
+                          icon: Icons.forward_10_rounded,
+                          label: 'Tiến 15 giây',
+                          onTap: () => setState(() {
+                            _elapsedSeconds =
+                                (_elapsedSeconds + 15).clamp(0, _totalSeconds);
+                          }),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -347,7 +334,7 @@ class _VideoPlayerDetailScreenState extends State<VideoPlayerDetailScreen> {
 
           // Thông tin chi tiết & Các bước tập chữ to căn lề trái
           SeniorCard(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -359,10 +346,6 @@ class _VideoPlayerDetailScreenState extends State<VideoPlayerDetailScreen> {
                   decoration: BoxDecoration(
                     color: AppColors.iceAccentCream,
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: AppColors.iceBorderCream,
-                      width: 1.5,
-                    ),
                   ),
                   child: Text(
                     '${v.category} • Thời lượng: ${v.durationLabel}',
@@ -412,7 +395,7 @@ class _VideoPlayerDetailScreenState extends State<VideoPlayerDetailScreen> {
                   const SizedBox(height: 16),
                   const Divider(
                     height: 1,
-                    thickness: 1.5,
+                    thickness: 1,
                     color: AppColors.divider,
                   ),
                   const SizedBox(height: 16),
@@ -438,23 +421,37 @@ class _VideoPlayerDetailScreenState extends State<VideoPlayerDetailScreen> {
                         color: i == _activeStepIndex
                             ? AppColors.reportTealSoft
                             : AppColors.iceBackground,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: i == _activeStepIndex
-                              ? AppColors.reportTeal
-                              : AppColors.checkboxBorder,
-                          width: 1.5,
-                        ),
+                        borderRadius: BorderRadius.circular(14),
                       ),
-                      child: Text(
-                        v.keySteps[i],
-                        textAlign: TextAlign.left,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w500,
-                          color: AppColors.iceTextNavy,
-                          height: 1.45,
-                        ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          PastelIconBadge(
+                            icon: i == _activeStepIndex
+                                ? Icons.play_arrow_rounded
+                                : Icons.check_circle_outline_rounded,
+                            iconColor: i == _activeStepIndex
+                                ? AppColors.reportTeal
+                                : AppColors.primary,
+                            backgroundColor: AppColors.surfaceLight,
+                            size: 44,
+                            iconSize: 22,
+                            isCircle: true,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              v.keySteps[i],
+                              textAlign: TextAlign.left,
+                              style: const TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w500,
+                                color: AppColors.iceTextNavy,
+                                height: 1.45,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],

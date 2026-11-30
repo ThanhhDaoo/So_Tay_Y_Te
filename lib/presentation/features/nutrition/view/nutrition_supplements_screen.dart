@@ -98,7 +98,6 @@ class _NutritionSupplementsScreenState
           insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
-            side: const BorderSide(color: AppColors.checkboxBorder, width: 1.5),
           ),
           title: const Text(
             'Thêm Ghi Chú Ăn Uống',
@@ -225,9 +224,7 @@ class _NutritionSupplementsScreenState
             decoration: const BoxDecoration(
               color: AppColors.iceBackground,
               borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-              border: Border(
-                top: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
-              ),
+              boxShadow: AppColors.softCardShadow,
             ),
             padding:
                 EdgeInsets.fromLTRB(16, 16, 16, 24 + bottomInset + bottomPad),
@@ -411,7 +408,7 @@ class _NutritionSupplementsScreenState
                           onTap: () => setState(() => _activeTab = 0),
                         ),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: 16),
                       Expanded(
                         child: _BigTabButton(
                           icon: Icons.medication_outlined,
@@ -573,48 +570,47 @@ class _BigTabButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: isSelected ? AppColors.iceAccentCream : AppColors.surfaceLight,
-      borderRadius: BorderRadius.circular(12),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 56),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color:
-                    isSelected ? AppColors.primary : AppColors.checkboxBorder,
-                width: 1.5,
-              ),
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(
-                  icon,
-                  size: 22,
-                  color:
-                      isSelected ? AppColors.primary : AppColors.iceTextSlate,
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  label,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
+    return Container(
+      decoration: BoxDecoration(
+        color: isSelected ? AppColors.iceAccentCream : AppColors.surfaceLight,
+        borderRadius: BorderRadius.circular(14),
+        boxShadow: isSelected ? null : AppColors.softCardShadow,
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(14),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(14),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 56),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    icon,
+                    size: 22,
                     color:
-                        isSelected ? AppColors.primary : AppColors.iceTextNavy,
-                    height: 1.35,
+                        isSelected ? AppColors.primary : AppColors.iceTextSlate,
                   ),
-                ),
-              ],
+                  const SizedBox(height: 4),
+                  Text(
+                    label,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color:
+                          isSelected ? AppColors.primary : AppColors.iceTextNavy,
+                      height: 1.35,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -636,44 +632,45 @@ class _HealthTagButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: selected ? AppColors.iceAccentCream : AppColors.surfaceLight,
-      borderRadius: BorderRadius.circular(12),
-      child: InkWell(
-        onTap: onTap,
+    return Container(
+      decoration: BoxDecoration(
+        color: selected ? AppColors.iceAccentCream : AppColors.surfaceLight,
         borderRadius: BorderRadius.circular(12),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: selected ? AppColors.primary : AppColors.checkboxBorder,
-                width: 1.5,
-              ),
-            ),
-            alignment: Alignment.center,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  selected ? Icons.check_circle_rounded : Icons.label_outline,
-                  size: 18,
-                  color: selected ? AppColors.primary : AppColors.iceTextSlate,
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  label,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: selected ? AppColors.primary : AppColors.iceTextNavy,
-                    height: 1.4,
+        boxShadow: selected ? null : AppColors.softCardShadow,
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(12),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              alignment: Alignment.center,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    selected ? Icons.check_circle_rounded : Icons.label_outline,
+                    size: 18,
+                    color: selected ? AppColors.primary : AppColors.iceTextSlate,
                   ),
-                ),
-              ],
+                  const SizedBox(width: 6),
+                  Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color:
+                          selected ? AppColors.primary : AppColors.iceTextNavy,
+                      height: 1.4,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -834,51 +831,61 @@ class _NutritionRuleCard extends StatelessWidget {
     final badgeBg =
         isPositive ? AppColors.reportTealSoft : AppColors.iceDangerBg;
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceLight,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.checkboxBorder, width: 1.5),
-      ),
+    return SeniorCard(
+      padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Wrap(
-            spacing: 8,
-            runSpacing: 6,
-            crossAxisAlignment: WrapCrossAlignment.center,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: badgeBg,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: accent, width: 1.5),
-                ),
-                child: Text(
-                  isPositive ? 'NÊN ĂN' : 'NÊN KIÊNG',
-                  textAlign: TextAlign.left,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: accent,
-                    height: 1.4,
-                  ),
-                ),
+              PastelIconBadge(
+                icon: isPositive
+                    ? Icons.eco_rounded
+                    : Icons.no_food_rounded,
+                iconColor: accent,
+                backgroundColor: badgeBg,
+                size: 44,
+                iconSize: 22,
               ),
-              Text(
-                item.healthTag,
-                textAlign: TextAlign.left,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w500,
-                  color: AppColors.iceTextSlate,
-                  height: 1.4,
+              const SizedBox(width: 12),
+              Expanded(
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: badgeBg,
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                      child: Text(
+                        isPositive ? 'NÊN ĂN' : 'NÊN KIÊNG',
+                        textAlign: TextAlign.left,
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: accent,
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
+                    Text(
+                      item.healthTag,
+                      textAlign: TextAlign.left,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.iceTextSlate,
+                        height: 1.4,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
@@ -945,24 +952,23 @@ class _SupplementBigCard extends StatelessWidget {
         img = FileImage(File(path));
       }
     }
+    if (img == null) {
+      return const PastelIconBadge(
+        icon: Icons.medication_liquid_rounded,
+        iconColor: AppColors.primary,
+        backgroundColor: AppColors.iceAccentCream,
+        size: 72,
+        iconSize: 32,
+      );
+    }
     return Container(
       width: 72,
       height: 72,
       decoration: BoxDecoration(
         color: AppColors.iceAccentCream,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.checkboxBorder, width: 1.5),
-        image:
-            img != null ? DecorationImage(image: img, fit: BoxFit.cover) : null,
+        borderRadius: BorderRadius.circular(14),
+        image: DecorationImage(image: img, fit: BoxFit.cover),
       ),
-      alignment: Alignment.center,
-      child: img == null
-          ? const Icon(
-              Icons.medication_liquid_rounded,
-              size: 32,
-              color: AppColors.primary,
-            )
-          : null,
     );
   }
 
@@ -972,11 +978,9 @@ class _SupplementBigCard extends StatelessWidget {
     final statusColor = usingNow ? AppColors.reportTeal : AppColors.primary;
     final statusBg =
         usingNow ? AppColors.reportTealSoft : AppColors.iceAccentCream;
-    final statusBorder =
-        usingNow ? AppColors.reportTeal : AppColors.iceBorderCream;
 
     return SeniorCard(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -997,7 +1001,6 @@ class _SupplementBigCard extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: statusBg,
                         borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: statusBorder, width: 1.5),
                       ),
                       child: Text(
                         usingNow ? 'Đang sử dụng' : 'Đang tham khảo',
@@ -1054,11 +1057,7 @@ class _SupplementBigCard extends StatelessWidget {
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: AppColors.iceBackground,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: AppColors.checkboxBorder,
-                width: 1.5,
-              ),
+              borderRadius: BorderRadius.circular(14),
             ),
             child: Text(
               'Liều dùng: ${item.dosageGuide}',
@@ -1079,7 +1078,7 @@ class _SupplementBigCard extends StatelessWidget {
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: AppColors.iceAllergyBg,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(14),
                 border: Border.all(
                   color: AppColors.iceAllergyBorder,
                   width: 1.5,
@@ -1108,28 +1107,31 @@ class _SupplementBigCard extends StatelessWidget {
             onPressed: onToggleStatus,
           ),
           const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: _SupplementOutlineBtn(
-                  icon: Icons.edit_outlined,
-                  label: 'Chỉnh sửa',
-                  color: AppColors.primary,
-                  borderColor: AppColors.checkboxBorder,
-                  onTap: onEdit,
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: _SupplementOutlineBtn(
+                    icon: Icons.edit_outlined,
+                    label: 'Chỉnh sửa',
+                    color: AppColors.primary,
+                    borderColor: AppColors.checkboxBorder,
+                    onTap: onEdit,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _SupplementOutlineBtn(
-                  icon: Icons.delete_outline_rounded,
-                  label: 'Xóa',
-                  color: AppColors.iceDangerText,
-                  borderColor: AppColors.iceDangerText,
-                  onTap: onDelete,
+                const SizedBox(width: 16),
+                Expanded(
+                  child: _SupplementOutlineBtn(
+                    icon: Icons.delete_outline_rounded,
+                    label: 'Xóa',
+                    color: AppColors.iceDangerText,
+                    borderColor: AppColors.iceDangerText,
+                    onTap: onDelete,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),

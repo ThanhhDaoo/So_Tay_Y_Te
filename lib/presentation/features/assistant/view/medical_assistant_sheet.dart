@@ -174,7 +174,6 @@ class _MedicalAssistantSheetState extends State<MedicalAssistantSheet> {
           insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
-            side: const BorderSide(color: AppColors.checkboxBorder, width: 1.5),
           ),
           title: const Text(
             'Cấu hình Trợ lý Gemini AI',
@@ -354,9 +353,6 @@ class _MedicalAssistantSheetState extends State<MedicalAssistantSheet> {
           decoration: const BoxDecoration(
             color: AppColors.iceBackground,
             borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-            border: Border(
-              top: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
-            ),
           ),
           child: ListenableBuilder(
             listenable: _viewModel,
@@ -368,17 +364,18 @@ class _MedicalAssistantSheetState extends State<MedicalAssistantSheet> {
                 children: [
                   // Header
                   Container(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
                     decoration: const BoxDecoration(
                       color: AppColors.surfaceLight,
                       borderRadius:
                           BorderRadius.vertical(top: Radius.circular(16)),
-                      border: Border(
-                        bottom: BorderSide(
-                          color: AppColors.checkboxBorder,
-                          width: 1.5,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Color(0x0A1E293B),
+                          blurRadius: 12,
+                          offset: Offset(0, 2),
                         ),
-                      ),
+                      ],
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -386,23 +383,12 @@ class _MedicalAssistantSheetState extends State<MedicalAssistantSheet> {
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
-                            Container(
-                              width: 40,
-                              height: 40,
-                              decoration: BoxDecoration(
-                                color: AppColors.iceAccentCream,
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: AppColors.iceBorderCream,
-                                  width: 1.5,
-                                ),
-                              ),
-                              alignment: Alignment.center,
-                              child: const Icon(
-                                Icons.health_and_safety_rounded,
-                                color: AppColors.primary,
-                                size: 22,
-                              ),
+                            const PastelIconBadge(
+                              icon: Icons.health_and_safety_rounded,
+                              iconColor: AppColors.primary,
+                              backgroundColor: AppColors.iceAccentCream,
+                              size: 46,
+                              iconSize: 24,
                             ),
                             const SizedBox(width: 12),
                             Expanded(
@@ -607,12 +593,13 @@ class _MedicalAssistantSheetState extends State<MedicalAssistantSheet> {
                     ),
                     decoration: const BoxDecoration(
                       color: AppColors.surfaceLight,
-                      border: Border(
-                        top: BorderSide(
-                          color: AppColors.checkboxBorder,
-                          width: 1.5,
+                      boxShadow: [
+                        BoxShadow(
+                          color: Color(0x0D1E293B),
+                          blurRadius: 16,
+                          offset: Offset(0, -4),
                         ),
-                      ),
+                      ],
                     ),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.end,
@@ -817,14 +804,11 @@ class _MessageBubble extends StatelessWidget {
           ],
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
               color: isUser ? AppColors.iceAccentCream : AppColors.surfaceLight,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: isUser ? AppColors.primary : AppColors.checkboxBorder,
-                width: 1.5,
-              ),
+              boxShadow: isUser ? null : AppColors.softCardShadow,
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -902,11 +886,10 @@ class _SourceBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (label, bg, fg, border, icon) = switch (source) {
+    final (label, bg, fg, icon) = switch (source) {
       AssistantReplySource.localDatabase => (
           'Dữ liệu Sổ Tay (Offline)',
           AppColors.reportTealSoft,
-          AppColors.reportTeal,
           AppColors.reportTeal,
           Icons.folder_special_rounded,
         ),
@@ -914,24 +897,21 @@ class _SourceBadge extends StatelessWidget {
           'Tham khảo AI (Gemini)',
           AppColors.iceAccentCream,
           AppColors.primary,
-          AppColors.iceBorderCream,
           Icons.auto_awesome_rounded,
         ),
       AssistantReplySource.localSymptomFallback => (
           'Hướng dẫn Tham khảo An toàn',
           AppColors.iceAllergyBg,
           AppColors.iceCriticalBadge,
-          AppColors.iceAllergyBorder,
           Icons.shield_outlined,
         ),
     };
 
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
         color: bg,
         borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: border, width: 1.5),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -1028,7 +1008,7 @@ class _TypingIndicatorBubble extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.surfaceLight,
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.checkboxBorder, width: 1.5),
+          boxShadow: AppColors.softCardShadow,
         ),
         child: const Row(
           mainAxisSize: MainAxisSize.min,

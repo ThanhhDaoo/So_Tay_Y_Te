@@ -1,6 +1,5 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../domain/entities/doctor_contact.dart';
 import '../../../common_widgets/layout/app_layout.dart';
@@ -144,27 +143,12 @@ class _MyDoctorsScreenState extends State<MyDoctorsScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Container(
-                        width: 48,
-                        height: 48,
-                        decoration: BoxDecoration(
-                          color: AppColors.iceAccentCream,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: AppColors.iceBorderCream,
-                            width: 1.5,
-                          ),
-                        ),
-                        alignment: Alignment.center,
-                        child: SvgPicture.asset(
-                          'assets/icons/ic_doctor_bag.svg',
-                          width: 24,
-                          height: 24,
-                          colorFilter: const ColorFilter.mode(
-                            AppColors.primary,
-                            BlendMode.srcIn,
-                          ),
-                        ),
+                      const PastelIconBadge(
+                        svgAsset: 'assets/icons/ic_doctor_bag.svg',
+                        iconColor: AppColors.primary,
+                        backgroundColor: AppColors.iceAccentCream,
+                        size: 48,
+                        iconSize: 24,
                       ),
                       const SizedBox(height: 16),
                       const Text(
@@ -232,36 +216,30 @@ class _DoctorEditorialCard extends StatelessWidget {
         provider = FileImage(File(path));
       }
     }
+    if (provider == null) {
+      return const PastelIconBadge(
+        svgAsset: 'assets/icons/ic_doctor_bag.svg',
+        iconColor: AppColors.primary,
+        backgroundColor: AppColors.iceAccentCream,
+        size: 64,
+        iconSize: 28,
+      );
+    }
     return Container(
       width: 64,
       height: 64,
       decoration: BoxDecoration(
         color: AppColors.iceAccentCream,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.iceBorderCream, width: 1.5),
-        image: provider != null
-            ? DecorationImage(image: provider, fit: BoxFit.cover)
-            : null,
+        borderRadius: BorderRadius.circular(14),
+        image: DecorationImage(image: provider, fit: BoxFit.cover),
       ),
-      alignment: Alignment.center,
-      child: provider == null
-          ? SvgPicture.asset(
-              'assets/icons/ic_doctor_bag.svg',
-              width: 26,
-              height: 26,
-              colorFilter: const ColorFilter.mode(
-                AppColors.primary,
-                BlendMode.srcIn,
-              ),
-            )
-          : null,
     );
   }
 
   @override
   Widget build(BuildContext context) {
     return SeniorCard(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -285,10 +263,6 @@ class _DoctorEditorialCard extends StatelessWidget {
                           decoration: BoxDecoration(
                             color: AppColors.reportTealSoft,
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(
-                              color: AppColors.reportTeal,
-                              width: 1.5,
-                            ),
                           ),
                           child: const Text(
                             'Bác sĩ theo dõi chính',
@@ -321,10 +295,6 @@ class _DoctorEditorialCard extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: AppColors.iceAccentCream,
                         borderRadius: BorderRadius.circular(8),
-                        border: Border.all(
-                          color: AppColors.iceBorderCream,
-                          width: 1.5,
-                        ),
                       ),
                       child: Text(
                         doctor.specialty,
@@ -362,11 +332,7 @@ class _DoctorEditorialCard extends StatelessWidget {
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: AppColors.iceBackground,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: AppColors.checkboxBorder,
-                  width: 1.5,
-                ),
+                borderRadius: BorderRadius.circular(14),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -411,28 +377,31 @@ class _DoctorEditorialCard extends StatelessWidget {
             onPressed: onCallNow,
           ),
           const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(
-                child: _CardOutlineBtn(
-                  icon: Icons.edit_outlined,
-                  label: 'Chỉnh sửa',
-                  color: AppColors.primary,
-                  borderColor: AppColors.checkboxBorder,
-                  onTap: onEdit,
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: _CardOutlineBtn(
+                    icon: Icons.edit_outlined,
+                    label: 'Chỉnh sửa',
+                    color: AppColors.primary,
+                    borderColor: AppColors.checkboxBorder,
+                    onTap: onEdit,
+                  ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _CardOutlineBtn(
-                  icon: Icons.delete_outline_rounded,
-                  label: 'Xóa',
-                  color: AppColors.iceDangerText,
-                  borderColor: AppColors.iceDangerText,
-                  onTap: onDelete,
+                const SizedBox(width: 16),
+                Expanded(
+                  child: _CardOutlineBtn(
+                    icon: Icons.delete_outline_rounded,
+                    label: 'Xóa',
+                    color: AppColors.iceDangerText,
+                    borderColor: AppColors.iceDangerText,
+                    onTap: onDelete,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),

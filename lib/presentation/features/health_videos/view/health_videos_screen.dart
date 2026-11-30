@@ -153,46 +153,47 @@ class _CategoryFilterButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: selected ? AppColors.iceAccentCream : AppColors.surfaceLight,
-      borderRadius: BorderRadius.circular(12),
-      child: InkWell(
-        onTap: onTap,
+    return Container(
+      decoration: BoxDecoration(
+        color: selected ? AppColors.iceAccentCream : AppColors.surfaceLight,
         borderRadius: BorderRadius.circular(12),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: selected ? AppColors.primary : AppColors.checkboxBorder,
-                width: 1.5,
-              ),
-            ),
-            alignment: Alignment.center,
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  selected
-                      ? Icons.check_circle_rounded
-                      : Icons.video_collection_outlined,
-                  size: 18,
-                  color: selected ? AppColors.primary : AppColors.iceTextSlate,
-                ),
-                const SizedBox(width: 8),
-                Text(
-                  label,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: selected ? AppColors.primary : AppColors.iceTextNavy,
-                    height: 1.4,
+        boxShadow: selected ? null : AppColors.softCardShadow,
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(12),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              alignment: Alignment.center,
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    selected
+                        ? Icons.check_circle_rounded
+                        : Icons.video_collection_outlined,
+                    size: 18,
+                    color: selected ? AppColors.primary : AppColors.iceTextSlate,
                   ),
-                ),
-              ],
+                  const SizedBox(width: 8),
+                  Text(
+                    label,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color:
+                          selected ? AppColors.primary : AppColors.iceTextNavy,
+                      height: 1.4,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -218,7 +219,7 @@ class _HealthVideoEditorialCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return SeniorCard(
       onTap: onPlay,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -227,8 +228,7 @@ class _HealthVideoEditorialCard extends StatelessWidget {
             width: double.infinity,
             decoration: BoxDecoration(
               color: AppColors.iceAccentCream,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.checkboxBorder, width: 1.5),
+              borderRadius: BorderRadius.circular(14),
             ),
             clipBehavior: Clip.antiAlias,
             child: Stack(
@@ -250,10 +250,7 @@ class _HealthVideoEditorialCard extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: AppColors.surfaceLight,
                         borderRadius: BorderRadius.circular(8),
-                        border: Border.all(
-                          color: AppColors.checkboxBorder,
-                          width: 1.5,
-                        ),
+                        boxShadow: AppColors.softCardShadow,
                       ),
                       child: Text(
                         video.category,
@@ -281,10 +278,7 @@ class _HealthVideoEditorialCard extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: AppColors.surfaceLight,
                       borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: AppColors.primary,
-                        width: 1.5,
-                      ),
+                      boxShadow: AppColors.softCardShadow,
                     ),
                     child: const Row(
                       mainAxisSize: MainAxisSize.min,
@@ -319,10 +313,7 @@ class _HealthVideoEditorialCard extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: AppColors.surfaceLight,
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: AppColors.checkboxBorder,
-                        width: 1.5,
-                      ),
+                      boxShadow: AppColors.softCardShadow,
                     ),
                     child: Text(
                       video.durationLabel,
