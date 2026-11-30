@@ -149,7 +149,6 @@ class _PrescriptionOcrResultModalState
         insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: AppColors.checkboxBorder, width: 1.5),
         ),
         titlePadding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
         contentPadding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
@@ -360,9 +359,7 @@ class _PrescriptionOcrResultModalState
         decoration: const BoxDecoration(
           color: AppColors.surfaceLight,
           borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-          border: Border(
-            top: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
-          ),
+          boxShadow: AppColors.softCardShadow,
         ),
         padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottomPadding),
         child: Column(
@@ -458,10 +455,6 @@ class _PrescriptionOcrResultModalState
                 decoration: BoxDecoration(
                   color: AppColors.iceBackground,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: AppColors.checkboxBorder,
-                    width: 1.5,
-                  ),
                 ),
                 child: const Row(
                   children: [
@@ -589,10 +582,6 @@ class _PrescriptionOcrResultModalState
                         decoration: BoxDecoration(
                           color: AppColors.iceBackground,
                           borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color: AppColors.checkboxBorder,
-                            width: 1.5,
-                          ),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -721,10 +710,6 @@ class _PrescriptionOcrResultModalState
                                 decoration: BoxDecoration(
                                   color: AppColors.iceAllergyBg,
                                   borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(
-                                    color: AppColors.iceAllergyBorder,
-                                    width: 1.5,
-                                  ),
                                 ),
                                 child: Text(
                                   _result!.rawText.trim().isEmpty
@@ -748,10 +733,7 @@ class _PrescriptionOcrResultModalState
                                   decoration: BoxDecoration(
                                     color: AppColors.surfaceLight,
                                     borderRadius: BorderRadius.circular(12),
-                                    border: Border.all(
-                                      color: AppColors.checkboxBorder,
-                                      width: 1.5,
-                                    ),
+                                    boxShadow: AppColors.softCardShadow,
                                   ),
                                   child: Column(
                                     crossAxisAlignment:
@@ -779,90 +761,110 @@ class _PrescriptionOcrResultModalState
                                         ),
                                       ),
                                       const SizedBox(height: 16),
-                                      Wrap(
-                                        spacing: 16,
-                                        runSpacing: 8,
-                                        children: [
-                                          OutlinedButton.icon(
-                                            onPressed: () =>
-                                                _showAddOrEditMedDialog(
-                                              editIndex: idx,
-                                            ),
-                                            style: OutlinedButton.styleFrom(
-                                              backgroundColor:
-                                                  AppColors.surfaceLight,
-                                              foregroundColor:
-                                                  AppColors.primary,
-                                              minimumSize: const Size(0, 48),
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                horizontal: 16,
-                                                vertical: 8,
-                                              ),
-                                              side: const BorderSide(
-                                                color: AppColors.primary,
-                                                width: 1.5,
-                                              ),
-                                              shape: RoundedRectangleBorder(
-                                                borderRadius:
-                                                    BorderRadius.circular(12),
-                                              ),
-                                            ),
-                                            icon: const Icon(
-                                              Icons.edit_outlined,
-                                              size: 20,
-                                              color: AppColors.primary,
-                                            ),
-                                            label: const Text(
-                                              'Sửa',
-                                              textAlign: TextAlign.center,
-                                              style: TextStyle(
-                                                fontSize: 16,
-                                                fontWeight: FontWeight.w600,
-                                                color: AppColors.primary,
-                                                height: 1.4,
-                                              ),
-                                            ),
-                                          ),
-                                          OutlinedButton.icon(
-                                            onPressed: () =>
-                                                _confirmRemoveMedicine(idx),
-                                            style: OutlinedButton.styleFrom(
-                                              backgroundColor:
-                                                  AppColors.surfaceLight,
-                                              foregroundColor: AppColors.error,
-                                              minimumSize: const Size(0, 48),
-                                              padding:
-                                                  const EdgeInsets.symmetric(
-                                                horizontal: 16,
-                                                vertical: 8,
-                                              ),
-                                              side: const BorderSide(
-                                                color: AppColors.error,
-                                                width: 1.5,
-                                              ),
-                                              shape: RoundedRectangleBorder(
-                                                borderRadius:
-                                                    BorderRadius.circular(12),
+                                      IntrinsicHeight(
+                                        child: Row(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.stretch,
+                                          children: [
+                                            Expanded(
+                                              child: OutlinedButton.icon(
+                                                onPressed: () =>
+                                                    _showAddOrEditMedDialog(
+                                                  editIndex: idx,
+                                                ),
+                                                style: OutlinedButton.styleFrom(
+                                                  backgroundColor:
+                                                      AppColors.surfaceLight,
+                                                  foregroundColor:
+                                                      AppColors.primary,
+                                                  minimumSize:
+                                                      const Size(0, 48),
+                                                  padding: const EdgeInsets
+                                                      .symmetric(
+                                                    horizontal: 12,
+                                                    vertical: 8,
+                                                  ),
+                                                  side: const BorderSide(
+                                                    color: AppColors.primary,
+                                                    width: 1.5,
+                                                  ),
+                                                  shape: RoundedRectangleBorder(
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                      12,
+                                                    ),
+                                                  ),
+                                                ),
+                                                icon: const Icon(
+                                                  Icons.edit_outlined,
+                                                  size: 20,
+                                                  color: AppColors.primary,
+                                                ),
+                                                label: const Text(
+                                                  'Sửa',
+                                                  textAlign: TextAlign.center,
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: TextStyle(
+                                                    fontSize: 16,
+                                                    fontWeight: FontWeight.w600,
+                                                    color: AppColors.primary,
+                                                    height: 1.4,
+                                                  ),
+                                                ),
                                               ),
                                             ),
-                                            icon: const Icon(
-                                              Icons.delete_outline_rounded,
-                                              size: 20,
-                                              color: AppColors.error,
-                                            ),
-                                            label: const Text(
-                                              'Xóa',
-                                              textAlign: TextAlign.center,
-                                              style: TextStyle(
-                                                fontSize: 16,
-                                                fontWeight: FontWeight.w600,
-                                                color: AppColors.error,
-                                                height: 1.4,
+                                            const SizedBox(width: 12),
+                                            Expanded(
+                                              child: OutlinedButton.icon(
+                                                onPressed: () =>
+                                                    _confirmRemoveMedicine(idx),
+                                                style: OutlinedButton.styleFrom(
+                                                  backgroundColor:
+                                                      AppColors.surfaceLight,
+                                                  foregroundColor:
+                                                      AppColors.error,
+                                                  minimumSize:
+                                                      const Size(0, 48),
+                                                  padding: const EdgeInsets
+                                                      .symmetric(
+                                                    horizontal: 12,
+                                                    vertical: 8,
+                                                  ),
+                                                  side: const BorderSide(
+                                                    color: AppColors.error,
+                                                    width: 1.5,
+                                                  ),
+                                                  shape: RoundedRectangleBorder(
+                                                    borderRadius:
+                                                        BorderRadius.circular(
+                                                      12,
+                                                    ),
+                                                  ),
+                                                ),
+                                                icon: const Icon(
+                                                  Icons.delete_outline_rounded,
+                                                  size: 20,
+                                                  color: AppColors.error,
+                                                ),
+                                                label: const Text(
+                                                  'Xóa',
+                                                  textAlign: TextAlign.center,
+                                                  maxLines: 1,
+                                                  overflow:
+                                                      TextOverflow.ellipsis,
+                                                  style: TextStyle(
+                                                    fontSize: 16,
+                                                    fontWeight: FontWeight.w600,
+                                                    color: AppColors.error,
+                                                    height: 1.4,
+                                                  ),
+                                                ),
                                               ),
                                             ),
-                                          ),
-                                        ],
+                                          ],
+                                        ),
                                       ),
                                     ],
                                   ),
@@ -920,10 +922,7 @@ class _PrescriptionOcrResultModalState
                                   decoration: BoxDecoration(
                                     color: AppColors.surfaceLight,
                                     borderRadius: BorderRadius.circular(12),
-                                    border: Border.all(
-                                      color: AppColors.checkboxBorder,
-                                      width: 1.5,
-                                    ),
+                                    boxShadow: AppColors.softCardShadow,
                                   ),
                                   child: Text(
                                     _result!.rawText,

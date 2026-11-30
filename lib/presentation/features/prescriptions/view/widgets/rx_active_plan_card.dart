@@ -56,7 +56,6 @@ class RxActivePlanCard extends StatelessWidget {
       ),
       child: CleanCard(
         onTap: () => _openPlanDetailSheet(context),
-        borderColor: AppColors.checkboxBorder,
         padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -84,10 +83,6 @@ class RxActivePlanCard extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: AppColors.iceAccentCream,
                     borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: AppColors.iceBorderCream,
-                      width: 1.5,
-                    ),
                   ),
                   child: Text(
                     plan.statusLabel,
@@ -178,9 +173,7 @@ class RxActivePlanCard extends StatelessWidget {
         decoration: const BoxDecoration(
           color: AppColors.iceBackground,
           borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-          border: Border(
-            top: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
-          ),
+          boxShadow: AppColors.softCardShadow,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -261,7 +254,6 @@ class RxActivePlanCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     CleanCard(
-                      borderColor: AppColors.checkboxBorder,
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [

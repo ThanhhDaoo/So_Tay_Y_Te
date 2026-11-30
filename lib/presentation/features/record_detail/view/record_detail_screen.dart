@@ -310,10 +310,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
           decoration: BoxDecoration(
             color: AppColors.surfaceLight,
             borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: AppColors.checkboxBorder,
-              width: 1.5,
-            ),
+            boxShadow: AppColors.softCardShadow,
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -463,91 +460,100 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
         title: 'Chi Tiết Bệnh Án',
         onBack: () => Navigator.of(context).pop(),
       ),
-      body: ListView(
+      body: SingleChildScrollView(
         padding: EdgeInsets.fromLTRB(
           AppLayoutTokens.screenPadding,
           16,
           AppLayoutTokens.screenPadding,
           32 + bottomPadding,
         ),
-        children: [
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
           // Hàng nút phụ Tải PDF & Chia sẻ rộng rãi 2 cột, cao 48px, không cắt chữ trên 360px
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: () => _exportPdf(context),
-                  style: OutlinedButton.styleFrom(
-                    backgroundColor: AppColors.surfaceLight,
-                    foregroundColor: AppColors.primary,
-                    minimumSize: const Size(0, 48),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 12,
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () => _exportPdf(context),
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor: AppColors.surfaceLight,
+                      foregroundColor: AppColors.primary,
+                      minimumSize: const Size(0, 48),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 12,
+                      ),
+                      side: const BorderSide(
+                        color: AppColors.primary,
+                        width: 1.5,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
-                    side: const BorderSide(
+                    icon: const Icon(
+                      Icons.picture_as_pdf_outlined,
+                      size: 20,
                       color: AppColors.primary,
-                      width: 1.5,
                     ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  icon: const Icon(
-                    Icons.picture_as_pdf_outlined,
-                    size: 20,
-                    color: AppColors.primary,
-                  ),
-                  label: const Text(
-                    'Tải PDF',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.primary,
-                      height: 1.4,
+                    label: const Text(
+                      'Tải PDF',
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.primary,
+                        height: 1.4,
+                      ),
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 16),
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: () => _sharePdf(context),
-                  style: OutlinedButton.styleFrom(
-                    backgroundColor: AppColors.surfaceLight,
-                    foregroundColor: AppColors.primary,
-                    minimumSize: const Size(0, 48),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 12,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: () => _sharePdf(context),
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor: AppColors.surfaceLight,
+                      foregroundColor: AppColors.primary,
+                      minimumSize: const Size(0, 48),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 12,
+                      ),
+                      side: const BorderSide(
+                        color: AppColors.primary,
+                        width: 1.5,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
-                    side: const BorderSide(
+                    icon: const Icon(
+                      Icons.share_outlined,
+                      size: 20,
                       color: AppColors.primary,
-                      width: 1.5,
                     ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  icon: const Icon(
-                    Icons.share_outlined,
-                    size: 20,
-                    color: AppColors.primary,
-                  ),
-                  label: const Text(
-                    'Chia sẻ',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.primary,
-                      height: 1.4,
+                    label: const Text(
+                      'Chia sẻ',
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.primary,
+                        height: 1.4,
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
           const SizedBox(height: 16),
 
@@ -580,10 +586,6 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
                       decoration: BoxDecoration(
                         color: AppColors.iceBackground,
                         borderRadius: BorderRadius.circular(8),
-                        border: Border.all(
-                          color: AppColors.checkboxBorder,
-                          width: 1.5,
-                        ),
                       ),
                       child: Text(
                         '#${_event.id.toUpperCase()}',
@@ -681,58 +683,70 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: _buildVitalTile(
-                        label: 'Huyết áp',
-                        value: (_event.bloodPressure != null &&
-                                _event.bloodPressure!.trim().isNotEmpty)
-                            ? _event.bloodPressure!.trim()
-                            : '--',
-                        unit: 'mmHg',
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: _buildVitalTile(
+                          label: 'Huyết áp',
+                          value: (_event.bloodPressure != null &&
+                                  _event.bloodPressure!.trim().isNotEmpty)
+                              ? _event.bloodPressure!.trim()
+                              : '--',
+                          unit: 'mmHg',
+                          icon: Icons.monitor_heart_outlined,
+                          accent: AppColors.reportTeal,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: AppLayoutTokens.cardGap),
-                    Expanded(
-                      child: _buildVitalTile(
-                        label: 'Nhịp tim',
-                        value: (_event.heartRate != null &&
-                                _event.heartRate!.trim().isNotEmpty)
-                            ? _event.heartRate!.trim()
-                            : '--',
-                        unit: 'bpm',
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _buildVitalTile(
+                          label: 'Nhịp tim',
+                          value: (_event.heartRate != null &&
+                                  _event.heartRate!.trim().isNotEmpty)
+                              ? _event.heartRate!.trim()
+                              : '--',
+                          unit: 'bpm',
+                          icon: Icons.favorite_border_rounded,
+                          accent: AppColors.primary,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-                const SizedBox(height: AppLayoutTokens.cardGap),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: _buildVitalTile(
-                        label: 'SpO2 (Oxy máu)',
-                        value: (_event.spo2 != null &&
-                                _event.spo2!.trim().isNotEmpty)
-                            ? _event.spo2!.trim()
-                            : '--',
-                        unit: '%',
+                const SizedBox(height: 12),
+                IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: _buildVitalTile(
+                          label: 'SpO2 (Oxy máu)',
+                          value: (_event.spo2 != null &&
+                                  _event.spo2!.trim().isNotEmpty)
+                              ? _event.spo2!.trim()
+                              : '--',
+                          unit: '%',
+                          icon: Icons.air_rounded,
+                          accent: AppColors.accent,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: AppLayoutTokens.cardGap),
-                    Expanded(
-                      child: _buildVitalTile(
-                        label: 'Nhiệt độ cơ thể',
-                        value: (_event.temperature != null &&
-                                _event.temperature!.trim().isNotEmpty)
-                            ? _event.temperature!.trim()
-                            : '--',
-                        unit: '°C',
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: _buildVitalTile(
+                          label: 'Nhiệt độ cơ thể',
+                          value: (_event.temperature != null &&
+                                  _event.temperature!.trim().isNotEmpty)
+                              ? _event.temperature!.trim()
+                              : '--',
+                          unit: '°C',
+                          icon: Icons.thermostat_rounded,
+                          accent: AppColors.iceCriticalBadge,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -770,10 +784,10 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
                           ),
                           if (i < medicines.length - 1)
                             const Padding(
-                              padding: EdgeInsets.symmetric(vertical: 16),
+                              padding: EdgeInsets.symmetric(vertical: 10),
                               child: Divider(
                                 height: 1,
-                                thickness: 1.5,
+                                thickness: 1,
                                 color: AppColors.divider,
                               ),
                             ),
@@ -813,7 +827,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
                             imagePath: attachments[i],
                           ),
                           if (i < attachments.length - 1)
-                            const SizedBox(height: 16),
+                            const SizedBox(height: 10),
                         ],
                       ],
                     ),
@@ -922,7 +936,8 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
               ),
             ],
           ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -931,6 +946,8 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
     required String label,
     required String value,
     required String unit,
+    required IconData icon,
+    required Color accent,
   }) {
     final hasValue = value != '--';
     return CleanCard(
@@ -938,19 +955,32 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            label,
-            textAlign: TextAlign.left,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w500,
-              color: AppColors.iceTextSlate,
-              height: 1.4,
-            ),
+          Row(
+            children: [
+              PastelIconBadge(
+                icon: icon,
+                iconColor: accent,
+                size: 44,
+                iconSize: 22,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  label,
+                  textAlign: TextAlign.left,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.iceTextSlate,
+                    height: 1.35,
+                  ),
+                ),
+              ),
+            ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
@@ -1003,11 +1033,10 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
       onTap: () => _showImagePreview(context, title, imagePath),
       borderRadius: BorderRadius.circular(12),
       child: Container(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: AppColors.iceBackground,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: AppColors.checkboxBorder, width: 1.5),
         ),
         child: Row(
           children: [
@@ -1115,19 +1144,18 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Container(
-          width: 32,
-          height: 32,
+          width: 44,
+          height: 44,
           decoration: BoxDecoration(
             color: AppColors.iceAccentCream,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: AppColors.iceBorderCream, width: 1.5),
+            borderRadius: BorderRadius.circular(14),
           ),
           alignment: Alignment.center,
           child: Text(
             stt,
             style: const TextStyle(
               fontSize: 16,
-              fontWeight: FontWeight.w600,
+              fontWeight: FontWeight.w700,
               color: AppColors.primary,
               height: 1.4,
             ),

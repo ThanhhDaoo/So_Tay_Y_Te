@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../common_widgets/layout/app_layout.dart';
+import '../../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 import '../../viewmodel/prescriptions_state.dart';
 
 /// Thẻ hiển thị một cữ uống thuốc chuẩn Trợ năng cho người lớn tuổi:
@@ -50,7 +51,6 @@ class _RxDoseSlotCardState extends State<RxDoseSlotCard> {
     return CleanCard(
       onTap:
           isCompleted ? () => setState(() => _isExpanded = !_isExpanded) : null,
-      borderColor: isDueSoon ? AppColors.primary : AppColors.checkboxBorder,
       padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -87,13 +87,11 @@ class _RxDoseSlotCardState extends State<RxDoseSlotCard> {
     MedicationDoseSlot slot, {
     required bool isCompleted,
   }) {
-    final (boxBg, boxBorder, badgeBg, badgeBorder, badgeTextColor) =
-        switch (slot.status) {
+    final (boxBg, iconColor, badgeBg, badgeTextColor) = switch (slot.status) {
       DoseSlotStatus.completed => (
         AppColors.reportTealSoft,
         AppColors.reportTeal,
         AppColors.reportTealSoft,
-        AppColors.reportTeal,
         AppColors.reportTeal,
       ),
       DoseSlotStatus.dueSoon => (
@@ -101,13 +99,11 @@ class _RxDoseSlotCardState extends State<RxDoseSlotCard> {
         AppColors.iceDangerText,
         AppColors.iceDangerBg,
         AppColors.iceDangerText,
-        AppColors.iceDangerText,
       ),
       DoseSlotStatus.upcoming => (
         AppColors.iceAccentCream,
-        AppColors.iceBorderCream,
+        AppColors.primary,
         AppColors.iceBackground,
-        AppColors.checkboxBorder,
         AppColors.iceTextSlate,
       ),
     };
@@ -118,20 +114,12 @@ class _RxDoseSlotCardState extends State<RxDoseSlotCard> {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: boxBg,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: boxBorder, width: 1.5),
-              ),
-              alignment: Alignment.center,
-              child: SvgPicture.asset(
-                slot.slotIconAsset,
-                width: 20,
-                height: 20,
-              ),
+            PastelIconBadge(
+              svgAsset: slot.slotIconAsset,
+              iconColor: iconColor,
+              backgroundColor: boxBg,
+              size: 46,
+              iconSize: 22,
             ),
             const SizedBox(width: 16),
             Expanded(
@@ -179,7 +167,6 @@ class _RxDoseSlotCardState extends State<RxDoseSlotCard> {
                         decoration: BoxDecoration(
                           color: badgeBg,
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: badgeBorder, width: 1.5),
                         ),
                         child: Text(
                           slot.statusBadge,
@@ -199,12 +186,8 @@ class _RxDoseSlotCardState extends State<RxDoseSlotCard> {
                             vertical: 4,
                           ),
                           decoration: BoxDecoration(
-                            color: AppColors.surfaceLight,
+                            color: AppColors.iceBackground,
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(
-                              color: AppColors.checkboxBorder,
-                              width: 1.5,
-                            ),
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
@@ -389,10 +372,6 @@ class _MedicationCleanRow extends StatelessWidget {
                       decoration: BoxDecoration(
                         color: AppColors.iceDangerBg,
                         borderRadius: BorderRadius.circular(8),
-                        border: Border.all(
-                          color: AppColors.iceDangerText,
-                          width: 1.5,
-                        ),
                       ),
                       child: Text(
                         item.quantityBadge!,

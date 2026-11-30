@@ -27,7 +27,6 @@ class RxAdherenceSummaryCard extends StatelessWidget {
     final progressValue = (adherencePercent / 100.0).clamp(0.0, 1.0);
 
     return CleanCard(
-      borderColor: AppColors.checkboxBorder,
       padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -55,10 +54,6 @@ class RxAdherenceSummaryCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: AppColors.iceAccentCream,
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: AppColors.iceBorderCream,
-                    width: 1.5,
-                  ),
                 ),
                 child: Text(
                   '$completedCount/$totalCount cữ',

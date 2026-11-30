@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../common_widgets/layout/app_layout.dart';
+import '../../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 import '../../viewmodel/timeline_state.dart';
 
 /// Thẻ hiển thị một đợt khám / tiêm chủng trên Dòng Thời Gian Bệnh Án:
@@ -78,20 +79,17 @@ class TimelineRecordCard extends StatelessWidget {
   }
 
   Widget _buildDateAndStatusRow() {
-    final (badgeBg, badgeBorder, badgeText) = switch (record.statusStyle) {
+    final (badgeBg, badgeText) = switch (record.statusStyle) {
       TimelineStatusStyle.highlightCream => (
         AppColors.iceAccentCream,
-        AppColors.iceBorderCream,
         AppColors.primary,
       ),
       TimelineStatusStyle.neutralSoft => (
         AppColors.iceBackground,
-        AppColors.checkboxBorder,
         AppColors.iceTextSlate,
       ),
       TimelineStatusStyle.mutedChip => (
         AppColors.iceAccentCream,
-        AppColors.iceBorderCream,
         AppColors.iceTextNavy,
       ),
     };
@@ -134,7 +132,6 @@ class TimelineRecordCard extends StatelessWidget {
           decoration: BoxDecoration(
             color: badgeBg,
             borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: badgeBorder, width: 1.5),
           ),
           child: Text(
             record.statusLabel,
@@ -283,9 +280,7 @@ class TimelineRecordCard extends StatelessWidget {
         decoration: const BoxDecoration(
           color: AppColors.iceBackground,
           borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-          border: Border(
-            top: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
-          ),
+          boxShadow: AppColors.softCardShadow,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -451,10 +446,13 @@ class TimelineRecordCard extends StatelessWidget {
                             Row(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                SvgPicture.asset(
-                                  'assets/icons/ic_prescription_pill.svg',
-                                  width: 24,
-                                  height: 24,
+                                const PastelIconBadge(
+                                  svgAsset:
+                                      'assets/icons/ic_prescription_pill.svg',
+                                  iconColor: AppColors.primary,
+                                  backgroundColor: AppColors.iceAccentCream,
+                                  size: 44,
+                                  iconSize: 22,
                                 ),
                                 const SizedBox(width: 16),
                                 Expanded(

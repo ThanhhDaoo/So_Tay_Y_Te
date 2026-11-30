@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 
@@ -50,7 +49,6 @@ class SpecialHistoryNoticeCard extends StatelessWidget {
         insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: AppColors.checkboxBorder, width: 1.5),
         ),
         titlePadding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
         contentPadding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
@@ -195,34 +193,26 @@ class SpecialHistoryNoticeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: AppColors.surfaceLight,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: AppColors.iceCriticalBadge,
-          width: 1.5,
-        ),
+        boxShadow: AppColors.softCardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Padding(
-                padding: const EdgeInsets.only(top: 2),
-                child: SvgPicture.asset(
-                  'assets/icons/ic_prof_allergy_alert.svg',
-                  width: 22,
-                  height: 22,
-                  colorFilter: const ColorFilter.mode(
-                    AppColors.iceCriticalBadge,
-                    BlendMode.srcIn,
-                  ),
-                ),
+              const PastelIconBadge(
+                svgAsset: 'assets/icons/ic_prof_allergy_alert.svg',
+                iconColor: AppColors.iceCriticalBadge,
+                backgroundColor: AppColors.iceAllergyBg,
+                size: 44,
+                iconSize: 22,
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 12),
               const Expanded(
                 child: Text(
                   'LƯU Ý ĐẶC BIỆT KHI KHÁM BỆNH',
@@ -244,10 +234,6 @@ class SpecialHistoryNoticeCard extends StatelessWidget {
             decoration: BoxDecoration(
               color: AppColors.iceAllergyBg,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: AppColors.iceAllergyBorder,
-                width: 1.5,
-              ),
             ),
             child: Text(
               _effectiveDisplayNote(),

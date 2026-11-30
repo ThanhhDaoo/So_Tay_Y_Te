@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../common_widgets/layout/app_layout.dart';
+import '../../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 
 /// Lưới Bento 2x2 hiển thị các chỉ số sinh hiệu mới nhất:
 /// Số liệu Cấp 1 (28px Bold), nhãn 16px, bo góc 16px, viền 1.5px rõ nét.
@@ -82,62 +82,70 @@ class TimelineVitalsBento extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: _VitalMetricTile(
-                  label: 'Huyết áp',
-                  iconAsset: 'assets/icons/ic_blood_pressure.svg',
-                  value: bpText,
-                  unit: 'mmHg',
-                  statusText: bpNote,
-                  isRecorded: hasBp,
-                  onTap: onViewReports,
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: _VitalMetricTile(
+                    label: 'Huyết áp',
+                    iconAsset: 'assets/icons/ic_blood_pressure.svg',
+                    accentColor: AppColors.reportTeal,
+                    value: bpText,
+                    unit: 'mmHg',
+                    statusText: bpNote,
+                    isRecorded: hasBp,
+                    onTap: onViewReports,
+                  ),
                 ),
-              ),
-              const SizedBox(width: AppLayoutTokens.cardGap),
-              Expanded(
-                child: _VitalMetricTile(
-                  label: 'Nhịp tim',
-                  iconAsset: 'assets/icons/ic_heart_rate.svg',
-                  value: hrText,
-                  unit: 'bpm',
-                  statusText: hrNote,
-                  isRecorded: hasHr,
-                  onTap: onViewReports,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _VitalMetricTile(
+                    label: 'Nhịp tim',
+                    iconAsset: 'assets/icons/ic_heart_rate.svg',
+                    accentColor: AppColors.primary,
+                    value: hrText,
+                    unit: 'bpm',
+                    statusText: hrNote,
+                    isRecorded: hasHr,
+                    onTap: onViewReports,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-          const SizedBox(height: AppLayoutTokens.cardGap),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: _VitalMetricTile(
-                  label: 'SpO2',
-                  iconAsset: 'assets/icons/ic_spo2_lungs.svg',
-                  value: spo2Text,
-                  unit: '%',
-                  statusText: spo2Note,
-                  isRecorded: hasSpo2,
-                  onTap: onViewReports,
+          const SizedBox(height: 12),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: _VitalMetricTile(
+                    label: 'SpO2',
+                    iconAsset: 'assets/icons/ic_spo2_lungs.svg',
+                    accentColor: AppColors.accent,
+                    value: spo2Text,
+                    unit: '%',
+                    statusText: spo2Note,
+                    isRecorded: hasSpo2,
+                    onTap: onViewReports,
+                  ),
                 ),
-              ),
-              const SizedBox(width: AppLayoutTokens.cardGap),
-              Expanded(
-                child: _VitalMetricTile(
-                  label: 'Đường huyết',
-                  iconAsset: 'assets/icons/ic_blood_glucose.svg',
-                  value: bsText,
-                  unit: 'mg/dL',
-                  statusText: bsNote,
-                  isRecorded: hasBs,
-                  onTap: onViewReports,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _VitalMetricTile(
+                    label: 'Đường huyết',
+                    iconAsset: 'assets/icons/ic_blood_glucose.svg',
+                    accentColor: AppColors.iceCriticalBadge,
+                    value: bsText,
+                    unit: 'mg/dL',
+                    statusText: bsNote,
+                    isRecorded: hasBs,
+                    onTap: onViewReports,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
@@ -148,6 +156,7 @@ class TimelineVitalsBento extends StatelessWidget {
 class _VitalMetricTile extends StatelessWidget {
   final String label;
   final String iconAsset;
+  final Color accentColor;
   final String value;
   final String unit;
   final String statusText;
@@ -157,6 +166,7 @@ class _VitalMetricTile extends StatelessWidget {
   const _VitalMetricTile({
     required this.label,
     required this.iconAsset,
+    required this.accentColor,
     required this.value,
     required this.unit,
     required this.statusText,
@@ -172,30 +182,24 @@ class _VitalMetricTile extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Expanded(
-                child: Text(
-                  label,
-                  textAlign: TextAlign.left,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.iceTextSlate,
-                    height: 1.4,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              SvgPicture.asset(
-                iconAsset,
-                width: 20,
-                height: 20,
-              ),
-            ],
+          PastelIconBadge(
+            svgAsset: iconAsset,
+            iconColor: accentColor,
+            size: 44,
+            iconSize: 22,
+          ),
+          const SizedBox(height: 12),
+          Text(
+            label,
+            textAlign: TextAlign.left,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 16,
+              fontWeight: FontWeight.w500,
+              color: AppColors.iceTextSlate,
+              height: 1.4,
+            ),
           ),
           const SizedBox(height: 8),
           FittedBox(

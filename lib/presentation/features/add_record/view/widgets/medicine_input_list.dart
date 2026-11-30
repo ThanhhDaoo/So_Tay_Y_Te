@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../domain/entities/medicine.dart';
+import '../../../../common_widgets/layout/clean_card.dart';
 import '../../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 
 class MedicineInputList extends StatelessWidget {
@@ -63,15 +64,9 @@ class MedicineInputList extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         if (medicines.isEmpty)
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: AppColors.surfaceLight,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: AppColors.checkboxBorder, width: 1.5),
-            ),
-            child: const Text(
+          const CleanCard(
+            padding: EdgeInsets.all(20),
+            child: Text(
               'Chưa có loại thuốc nào được thêm.',
               textAlign: TextAlign.left,
               style: TextStyle(
@@ -87,32 +82,22 @@ class MedicineInputList extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               for (int idx = 0; idx < medicines.length; idx++) ...[
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: AppColors.surfaceLight,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: AppColors.checkboxBorder,
-                      width: 1.5,
-                    ),
-                  ),
+                CleanCard(
+                  padding: const EdgeInsets.all(20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Padding(
-                            padding: EdgeInsets.only(top: 2),
-                            child: Icon(
-                              Icons.medication_outlined,
-                              size: 24,
-                              color: AppColors.primary,
-                            ),
+                          const PastelIconBadge(
+                            icon: Icons.medication_outlined,
+                            iconColor: AppColors.primary,
+                            backgroundColor: AppColors.iceAccentCream,
+                            size: 44,
+                            iconSize: 22,
                           ),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: 12),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -127,7 +112,7 @@ class MedicineInputList extends StatelessWidget {
                                     height: 1.4,
                                   ),
                                 ),
-                                const SizedBox(height: 8),
+                                const SizedBox(height: 6),
                                 Text(
                                   '${medicines[idx].dosage} • ${medicines[idx].frequency}',
                                   textAlign: TextAlign.left,
@@ -144,92 +129,104 @@ class MedicineInputList extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 16),
-                      Wrap(
-                        spacing: 16,
-                        runSpacing: 8,
-                        children: [
-                          if (onEditMedicine != null)
-                            OutlinedButton.icon(
-                              onPressed: () => onEditMedicine!(idx),
-                              style: OutlinedButton.styleFrom(
-                                backgroundColor: AppColors.surfaceLight,
-                                foregroundColor: AppColors.primary,
-                                minimumSize: const Size(0, 48),
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                  vertical: 8,
-                                ),
-                                side: const BorderSide(
-                                  color: AppColors.primary,
-                                  width: 1.5,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
+                      IntrinsicHeight(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (onEditMedicine != null) ...[
+                              Expanded(
+                                child: OutlinedButton.icon(
+                                  onPressed: () => onEditMedicine!(idx),
+                                  style: OutlinedButton.styleFrom(
+                                    backgroundColor: AppColors.surfaceLight,
+                                    foregroundColor: AppColors.primary,
+                                    minimumSize: const Size(0, 48),
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 8,
+                                    ),
+                                    side: const BorderSide(
+                                      color: AppColors.primary,
+                                      width: 1.5,
+                                    ),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                  ),
+                                  icon: const Icon(
+                                    Icons.edit_outlined,
+                                    size: 20,
+                                    color: AppColors.primary,
+                                  ),
+                                  label: const Text(
+                                    'Sửa thuốc',
+                                    textAlign: TextAlign.center,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: TextStyle(
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.w600,
+                                      color: AppColors.primary,
+                                      height: 1.4,
+                                    ),
+                                  ),
                                 ),
                               ),
-                              icon: const Icon(
-                                Icons.edit_outlined,
-                                size: 20,
-                                color: AppColors.primary,
-                              ),
-                              label: const Text(
-                                'Sửa thuốc',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.primary,
-                                  height: 1.4,
+                              const SizedBox(width: 12),
+                            ],
+                            Expanded(
+                              child: OutlinedButton.icon(
+                                onPressed: () async {
+                                  final confirmed =
+                                      await SeniorConfirmDialog.show(
+                                    context,
+                                    title: 'Xóa thuốc khỏi toa?',
+                                    message:
+                                        'Bạn có chắc muốn xóa "${medicines[idx].name}" khỏi danh sách thuốc kê đơn không?',
+                                    cancelLabel: 'Không, giữ lại',
+                                    confirmLabel: 'Có, xóa đi',
+                                  );
+                                  if (confirmed) {
+                                    onRemoveMedicine?.call(idx);
+                                  }
+                                },
+                                style: OutlinedButton.styleFrom(
+                                  backgroundColor: AppColors.surfaceLight,
+                                  foregroundColor: AppColors.error,
+                                  minimumSize: const Size(0, 48),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 8,
+                                  ),
+                                  side: const BorderSide(
+                                    color: AppColors.error,
+                                    width: 1.5,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                ),
+                                icon: const Icon(
+                                  Icons.delete_outline_rounded,
+                                  size: 20,
+                                  color: AppColors.error,
+                                ),
+                                label: const Text(
+                                  'Xóa',
+                                  textAlign: TextAlign.center,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.error,
+                                    height: 1.4,
+                                  ),
                                 ),
                               ),
                             ),
-                          OutlinedButton.icon(
-                            onPressed: () async {
-                              final confirmed = await SeniorConfirmDialog.show(
-                                context,
-                                title: 'Xóa thuốc khỏi toa?',
-                                message:
-                                    'Bạn có chắc muốn xóa "${medicines[idx].name}" khỏi danh sách thuốc kê đơn không?',
-                                cancelLabel: 'Không, giữ lại',
-                                confirmLabel: 'Có, xóa đi',
-                              );
-                              if (confirmed) {
-                                onRemoveMedicine?.call(idx);
-                              }
-                            },
-                            style: OutlinedButton.styleFrom(
-                              backgroundColor: AppColors.surfaceLight,
-                              foregroundColor: AppColors.error,
-                              minimumSize: const Size(0, 48),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 8,
-                              ),
-                              side: const BorderSide(
-                                color: AppColors.error,
-                                width: 1.5,
-                              ),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                            ),
-                            icon: const Icon(
-                              Icons.delete_outline_rounded,
-                              size: 20,
-                              color: AppColors.error,
-                            ),
-                            label: const Text(
-                              'Xóa',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.error,
-                                height: 1.4,
-                              ),
-                            ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ],
                   ),

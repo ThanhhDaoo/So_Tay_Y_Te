@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../common_widgets/layout/app_layout.dart';
+import '../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 import '../../../routes/app_routes.dart';
 import '../../emergency_card/view/widgets/ice_bottom_nav_bar.dart';
 import '../../main_shell/view/main_shell_screen.dart';
@@ -131,52 +132,37 @@ class _PrescriptionsScreenState extends State<PrescriptionsScreen> {
                           },
                         ),
                         const SizedBox(height: 16),
-                        Material(
-                          color: AppColors.surfaceLight,
-                          borderRadius: BorderRadius.circular(12),
-                          child: InkWell(
-                            onTap: _viewModel.testSendInstantReminder,
-                            borderRadius: BorderRadius.circular(12),
-                            child: ConstrainedBox(
-                              constraints: const BoxConstraints(minHeight: 52),
-                              child: Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 16,
-                                  vertical: 12,
-                                ),
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(
-                                    color: AppColors.checkboxBorder,
-                                    width: 1.5,
+                        CleanCard(
+                          onTap: _viewModel.testSendInstantReminder,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 20,
+                            vertical: 16,
+                          ),
+                          child: const Row(
+                            children: [
+                              PastelIconBadge(
+                                icon: Icons.notifications_active_outlined,
+                                iconColor: AppColors.primary,
+                                backgroundColor: AppColors.iceAccentCream,
+                                size: 44,
+                                iconSize: 22,
+                              ),
+                              SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  'Bấm để thử chuông báo thức uống thuốc ngay lập tức',
+                                  textAlign: TextAlign.left,
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w500,
+                                    color: AppColors.iceTextNavy,
+                                    height: 1.4,
                                   ),
                                 ),
-                                child: const Row(
-                                  children: [
-                                    Icon(
-                                      Icons.notifications_active_outlined,
-                                      size: 22,
-                                      color: AppColors.primary,
-                                    ),
-                                    SizedBox(width: 8),
-                                    Expanded(
-                                      child: Text(
-                                        'Bấm để thử chuông báo thức uống thuốc ngay lập tức',
-                                        textAlign: TextAlign.left,
-                                        maxLines: 2,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: TextStyle(
-                                          fontSize: 16,
-                                          fontWeight: FontWeight.w500,
-                                          color: AppColors.iceTextNavy,
-                                          height: 1.4,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
                               ),
-                            ),
+                            ],
                           ),
                         ),
                         const SizedBox(height: AppLayoutTokens.sectionGap),
@@ -192,12 +178,8 @@ class _PrescriptionsScreenState extends State<PrescriptionsScreen> {
                               vertical: 4,
                             ),
                             decoration: BoxDecoration(
-                              color: AppColors.surfaceLight,
+                              color: AppColors.iceAccentCream,
                               borderRadius: BorderRadius.circular(8),
-                              border: Border.all(
-                                color: AppColors.checkboxBorder,
-                                width: 1.5,
-                              ),
                             ),
                             child: Text(
                               'Ngày ${now.day}/${now.month}/${now.year}',
@@ -205,37 +187,25 @@ class _PrescriptionsScreenState extends State<PrescriptionsScreen> {
                               style: const TextStyle(
                                 fontSize: 15,
                                 fontWeight: FontWeight.w600,
-                                color: AppColors.iceTextSlate,
+                                color: AppColors.primary,
                                 height: 1.4,
                               ),
                             ),
                           ),
                           child: state.slots.isEmpty
                               ? CleanCard(
-                                  borderColor: AppColors.checkboxBorder,
                                   padding: const EdgeInsets.all(20),
                                   child: Column(
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
-                                      Container(
-                                        width: 48,
-                                        height: 48,
-                                        decoration: BoxDecoration(
-                                          color: AppColors.iceAccentCream,
-                                          borderRadius:
-                                              BorderRadius.circular(12),
-                                          border: Border.all(
-                                            color: AppColors.iceBorderCream,
-                                            width: 1.5,
-                                          ),
-                                        ),
-                                        alignment: Alignment.center,
-                                        child: const Icon(
-                                          Icons.notifications_off_outlined,
-                                          size: 28,
-                                          color: AppColors.primary,
-                                        ),
+                                      const PastelIconBadge(
+                                        icon: Icons.notifications_off_outlined,
+                                        iconColor: AppColors.primary,
+                                        backgroundColor:
+                                            AppColors.iceAccentCream,
+                                        size: 48,
+                                        iconSize: 26,
                                       ),
                                       const SizedBox(height: 16),
                                       const Text(

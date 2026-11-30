@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../common_widgets/layout/app_layout.dart';
+import '../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 import '../../../routes/app_routes.dart';
 import '../../emergency_card/view/widgets/ice_bottom_nav_bar.dart';
 import '../../main_shell/view/main_shell_screen.dart';
@@ -136,12 +137,8 @@ class _TimelineScreenState extends State<TimelineScreen> {
                               vertical: 8,
                             ),
                             decoration: BoxDecoration(
-                              color: AppColors.surfaceLight,
+                              color: AppColors.iceAccentCream,
                               borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: AppColors.primary,
-                                width: 1.5,
-                              ),
                             ),
                             child: Text(
                               'Năm $activeYear',
@@ -209,23 +206,12 @@ class _TimelineScreenState extends State<TimelineScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: AppColors.iceAccentCream,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: AppColors.iceBorderCream,
-                    width: 1.5,
-                  ),
-                ),
-                alignment: Alignment.center,
-                child: const Icon(
-                  Icons.search_off_rounded,
-                  size: 28,
-                  color: AppColors.primary,
-                ),
+              const PastelIconBadge(
+                icon: Icons.search_off_rounded,
+                iconColor: AppColors.primary,
+                backgroundColor: AppColors.iceAccentCream,
+                size: 48,
+                iconSize: 26,
               ),
               const SizedBox(height: 16),
               const Text(
@@ -294,23 +280,12 @@ class _TimelineScreenState extends State<TimelineScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(
-                color: AppColors.iceAccentCream,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: AppColors.iceBorderCream,
-                  width: 1.5,
-                ),
-              ),
-              alignment: Alignment.center,
-              child: const Icon(
-                Icons.medical_information_outlined,
-                size: 28,
-                color: AppColors.primary,
-              ),
+            const PastelIconBadge(
+              icon: Icons.medical_information_outlined,
+              iconColor: AppColors.primary,
+              backgroundColor: AppColors.iceAccentCream,
+              size: 48,
+              iconSize: 26,
             ),
             const SizedBox(height: 16),
             const Text(
@@ -415,9 +390,8 @@ class _TimelineScreenState extends State<TimelineScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       decoration: BoxDecoration(
-        color: AppColors.surfaceLight,
+        color: AppColors.iceAccentCream,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.checkboxBorder, width: 1.5),
       ),
       child: Text(
         'Năm $year',
@@ -425,7 +399,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
         style: const TextStyle(
           fontSize: 18,
           fontWeight: FontWeight.w600,
-          color: AppColors.iceTextNavy,
+          color: AppColors.primary,
           height: 1.4,
         ),
       ),

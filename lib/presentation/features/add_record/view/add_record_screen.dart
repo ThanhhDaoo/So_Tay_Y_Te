@@ -144,9 +144,7 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
         decoration: const BoxDecoration(
           color: AppColors.surfaceLight,
           borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-          border: Border(
-            top: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
-          ),
+          boxShadow: AppColors.softCardShadow,
         ),
         child: SafeArea(
           child: Padding(
@@ -378,7 +376,6 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
         insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: AppColors.checkboxBorder, width: 1.5),
         ),
         titlePadding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
         contentPadding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
@@ -1149,10 +1146,6 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
                                           color: AppColors.iceBackground,
                                           borderRadius:
                                               BorderRadius.circular(12),
-                                          border: Border.all(
-                                            color: AppColors.checkboxBorder,
-                                            width: 1.5,
-                                          ),
                                         ),
                                         child: Column(
                                           crossAxisAlignment:
@@ -1180,125 +1173,152 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
                                               ),
                                             ),
                                             const SizedBox(height: 16),
-                                            Wrap(
-                                              spacing: 16,
-                                              runSpacing: 8,
-                                              children: [
-                                                OutlinedButton.icon(
-                                                  onPressed: () =>
-                                                      _showAddMedicineDialog(
-                                                    editIndex: idx,
-                                                  ),
-                                                  style:
-                                                      OutlinedButton.styleFrom(
-                                                    backgroundColor:
-                                                        AppColors.surfaceLight,
-                                                    foregroundColor:
-                                                        AppColors.primary,
-                                                    minimumSize:
-                                                        const Size(0, 48),
-                                                    padding: const EdgeInsets
-                                                        .symmetric(
-                                                      horizontal: 16,
-                                                      vertical: 8,
-                                                    ),
-                                                    side: const BorderSide(
-                                                      color: AppColors.primary,
-                                                      width: 1.5,
-                                                    ),
-                                                    shape:
-                                                        RoundedRectangleBorder(
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                        12,
+                                            IntrinsicHeight(
+                                              child: Row(
+                                                crossAxisAlignment:
+                                                    CrossAxisAlignment.stretch,
+                                                children: [
+                                                  Expanded(
+                                                    child: OutlinedButton.icon(
+                                                      onPressed: () =>
+                                                          _showAddMedicineDialog(
+                                                        editIndex: idx,
+                                                      ),
+                                                      style: OutlinedButton
+                                                          .styleFrom(
+                                                        backgroundColor:
+                                                            AppColors
+                                                                .surfaceLight,
+                                                        foregroundColor:
+                                                            AppColors.primary,
+                                                        minimumSize:
+                                                            const Size(0, 48),
+                                                        padding:
+                                                            const EdgeInsets
+                                                                .symmetric(
+                                                          horizontal: 12,
+                                                          vertical: 8,
+                                                        ),
+                                                        side: const BorderSide(
+                                                          color:
+                                                              AppColors.primary,
+                                                          width: 1.5,
+                                                        ),
+                                                        shape:
+                                                            RoundedRectangleBorder(
+                                                          borderRadius:
+                                                              BorderRadius
+                                                                  .circular(
+                                                            12,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      icon: const Icon(
+                                                        Icons.edit_outlined,
+                                                        size: 20,
+                                                        color:
+                                                            AppColors.primary,
+                                                      ),
+                                                      label: const Text(
+                                                        'Sửa thuốc',
+                                                        textAlign:
+                                                            TextAlign.center,
+                                                        maxLines: 1,
+                                                        overflow: TextOverflow
+                                                            .ellipsis,
+                                                        style: TextStyle(
+                                                          fontSize: 16,
+                                                          fontWeight:
+                                                              FontWeight.w600,
+                                                          color:
+                                                              AppColors.primary,
+                                                          height: 1.4,
+                                                        ),
                                                       ),
                                                     ),
                                                   ),
-                                                  icon: const Icon(
-                                                    Icons.edit_outlined,
-                                                    size: 20,
-                                                    color: AppColors.primary,
-                                                  ),
-                                                  label: const Text(
-                                                    'Sửa thuốc',
-                                                    textAlign: TextAlign.center,
-                                                    style: TextStyle(
-                                                      fontSize: 16,
-                                                      fontWeight:
-                                                          FontWeight.w600,
-                                                      color: AppColors.primary,
-                                                      height: 1.4,
-                                                    ),
-                                                  ),
-                                                ),
-                                                OutlinedButton.icon(
-                                                  onPressed: () async {
-                                                    final confirmed =
-                                                        await SeniorConfirmDialog
-                                                            .show(
-                                                      context,
-                                                      title:
-                                                          'Xóa thuốc khỏi toa?',
-                                                      message:
-                                                          'Bạn có chắc muốn xóa "${_medicines[idx].name}" khỏi toa thuốc này không?',
-                                                      cancelLabel:
-                                                          'Không, giữ lại',
-                                                      confirmLabel:
-                                                          'Có, xóa đi',
-                                                    );
-                                                    if (confirmed && mounted) {
-                                                      setState(() {
-                                                        _medicines
-                                                            .removeAt(idx);
-                                                        _hasUnsavedChanges =
-                                                            true;
-                                                      });
-                                                    }
-                                                  },
-                                                  style:
-                                                      OutlinedButton.styleFrom(
-                                                    backgroundColor:
-                                                        AppColors.surfaceLight,
-                                                    foregroundColor:
-                                                        AppColors.error,
-                                                    minimumSize:
-                                                        const Size(0, 48),
-                                                    padding: const EdgeInsets
-                                                        .symmetric(
-                                                      horizontal: 16,
-                                                      vertical: 8,
-                                                    ),
-                                                    side: const BorderSide(
-                                                      color: AppColors.error,
-                                                      width: 1.5,
-                                                    ),
-                                                    shape:
-                                                        RoundedRectangleBorder(
-                                                      borderRadius:
-                                                          BorderRadius.circular(
-                                                        12,
+                                                  const SizedBox(width: 12),
+                                                  Expanded(
+                                                    child: OutlinedButton.icon(
+                                                      onPressed: () async {
+                                                        final confirmed =
+                                                            await SeniorConfirmDialog
+                                                                .show(
+                                                          context,
+                                                          title:
+                                                              'Xóa thuốc khỏi toa?',
+                                                          message:
+                                                              'Bạn có chắc muốn xóa "${_medicines[idx].name}" khỏi toa thuốc này không?',
+                                                          cancelLabel:
+                                                              'Không, giữ lại',
+                                                          confirmLabel:
+                                                              'Có, xóa đi',
+                                                        );
+                                                        if (confirmed &&
+                                                            mounted) {
+                                                          setState(() {
+                                                            _medicines
+                                                                .removeAt(idx);
+                                                            _hasUnsavedChanges =
+                                                                true;
+                                                          });
+                                                        }
+                                                      },
+                                                      style: OutlinedButton
+                                                          .styleFrom(
+                                                        backgroundColor:
+                                                            AppColors
+                                                                .surfaceLight,
+                                                        foregroundColor:
+                                                            AppColors.error,
+                                                        minimumSize:
+                                                            const Size(0, 48),
+                                                        padding:
+                                                            const EdgeInsets
+                                                                .symmetric(
+                                                          horizontal: 12,
+                                                          vertical: 8,
+                                                        ),
+                                                        side: const BorderSide(
+                                                          color:
+                                                              AppColors.error,
+                                                          width: 1.5,
+                                                        ),
+                                                        shape:
+                                                            RoundedRectangleBorder(
+                                                          borderRadius:
+                                                              BorderRadius
+                                                                  .circular(
+                                                            12,
+                                                          ),
+                                                        ),
+                                                      ),
+                                                      icon: const Icon(
+                                                        Icons
+                                                            .delete_outline_rounded,
+                                                        size: 20,
+                                                        color: AppColors.error,
+                                                      ),
+                                                      label: const Text(
+                                                        'Xóa',
+                                                        textAlign:
+                                                            TextAlign.center,
+                                                        maxLines: 1,
+                                                        overflow: TextOverflow
+                                                            .ellipsis,
+                                                        style: TextStyle(
+                                                          fontSize: 16,
+                                                          fontWeight:
+                                                              FontWeight.w600,
+                                                          color:
+                                                              AppColors.error,
+                                                          height: 1.4,
+                                                        ),
                                                       ),
                                                     ),
                                                   ),
-                                                  icon: const Icon(
-                                                    Icons
-                                                        .delete_outline_rounded,
-                                                    size: 20,
-                                                    color: AppColors.error,
-                                                  ),
-                                                  label: const Text(
-                                                    'Xóa',
-                                                    textAlign: TextAlign.center,
-                                                    style: TextStyle(
-                                                      fontSize: 16,
-                                                      fontWeight:
-                                                          FontWeight.w600,
-                                                      color: AppColors.error,
-                                                      height: 1.4,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ],
+                                                ],
+                                              ),
                                             ),
                                           ],
                                         ),
@@ -1446,7 +1466,6 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
       decoration: BoxDecoration(
         color: AppColors.iceBackground,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.checkboxBorder, width: 1.5),
       ),
       child: Row(
         children: [
@@ -1551,19 +1570,12 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: AppColors.iceAccentCream,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: AppColors.iceBorderCream,
-                        width: 1.5,
-                      ),
-                    ),
-                    alignment: Alignment.center,
-                    child: Icon(icon, size: 22, color: AppColors.primary),
+                  PastelIconBadge(
+                    icon: icon,
+                    iconColor: AppColors.primary,
+                    backgroundColor: AppColors.iceAccentCream,
+                    size: 46,
+                    iconSize: 24,
                   ),
                   const SizedBox(width: 16),
                   Expanded(
