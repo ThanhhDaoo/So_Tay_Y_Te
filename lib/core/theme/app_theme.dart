@@ -20,7 +20,7 @@ class AppTheme {
       brightness: Brightness.light,
       colorScheme: baseScheme,
       scaffoldBackgroundColor: AppColors.iceBackground,
-      dividerColor: AppColors.checkboxBorder,
+      dividerColor: AppColors.divider,
       appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.surfaceLight,
         foregroundColor: AppColors.iceTextNavy,
@@ -38,20 +38,21 @@ class AppTheme {
       cardTheme: CardThemeData(
         color: AppColors.surfaceLight,
         surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        shadowColor: Colors.transparent,
+        elevation: 4,
+        shadowColor: const Color(0x141E293B),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: AppColors.checkboxBorder, width: 1.5),
+          side: BorderSide.none,
         ),
       ),
       dialogTheme: DialogThemeData(
         backgroundColor: AppColors.surfaceLight,
         surfaceTintColor: Colors.transparent,
-        elevation: 0,
+        elevation: 6,
+        shadowColor: const Color(0x1A1E293B),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: AppColors.checkboxBorder, width: 1.5),
+          side: BorderSide.none,
         ),
       ),
       elevatedButtonTheme: ElevatedButtonThemeData(

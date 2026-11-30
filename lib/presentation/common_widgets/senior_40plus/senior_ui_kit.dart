@@ -3,16 +3,16 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../../core/theme/app_colors.dart';
 import '../layout/app_layout_tokens.dart';
 
-/// Bộ UI Kit Sổ Tay Y Tế chuẩn Trợ năng (Accessibility) cho người lớn tuổi (45-70 tuổi):
-/// - Hệ thống 8pt Grid (8, 16, 24, 32px)
-/// - Thẻ bo góc 16px, Nút & Ô nhập bo góc 12px, viền rõ nét 1.5px thay cho bóng mờ/gradient
-/// - Cỡ chữ lớn: Chỉ số 28-32px Bold, Tiêu đề 20-24px SemiBold, Nội dung >= 16px, không nhỏ dưới 14px
-/// - Vùng chạm >= 48-56px, mọi icon đều kèm nhãn tiếng Việt rõ ràng.
+/// Bộ UI Kit Sổ Tay Y Tế phong cách Modern Healthcare (Apple Health) cho người lớn tuổi (45-70 tuổi):
+/// - Card trắng trên nền trung tính ấm (#F6F6F4), không viền cứng, đổ bóng siêu mịn 5% blur 16px
+/// - Icon nằm trong khung Pastel (44-48px) đồng tông mềm mại
+/// - Giữ nguyên viền 1.5px cho ô nhập liệu (Input) và nút bấm phụ (OutlinedButton)
+/// - Cỡ chữ lớn tương phản dịu mắt (#1E293B / #475569), padding Card 20px-24px.
 class SeniorTokens {
   SeniorTokens._();
 
   static const double sectionGap = 24.0;
-  static const double cardPadding = 16.0;
+  static const double cardPadding = 20.0;
   static const double cardRadius = 16.0;
   static const double buttonRadius = 12.0;
   static const double minButtonHeight = 52.0;
@@ -33,7 +33,52 @@ class SeniorTokens {
   static const Color highBpRedText = AppColors.iceDangerText;
 }
 
-/// Nút Quay lại có chữ tiếng Việt rõ ràng và vùng chạm lớn (>= 48px) cho người lớn tuổi.
+/// Khung Icon nền Pastel mềm mại kích thước 44-48px (tròn hoặc bo góc 14px), không viền cứng.
+class PastelIconBadge extends StatelessWidget {
+  final IconData? icon;
+  final String? svgAsset;
+  final Color iconColor;
+  final Color? backgroundColor;
+  final double size;
+  final double iconSize;
+  final bool isCircle;
+
+  const PastelIconBadge({
+    super.key,
+    this.icon,
+    this.svgAsset,
+    this.iconColor = AppColors.primary,
+    this.backgroundColor,
+    this.size = 46.0,
+    this.iconSize = 24.0,
+    this.isCircle = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final effectiveBg = backgroundColor ?? iconColor.withValues(alpha: 0.12);
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        color: effectiveBg,
+        shape: isCircle ? BoxShape.circle : BoxShape.rectangle,
+        borderRadius: isCircle ? null : BorderRadius.circular(14),
+      ),
+      alignment: Alignment.center,
+      child: svgAsset != null
+          ? SvgPicture.asset(
+              svgAsset!,
+              width: iconSize,
+              height: iconSize,
+              colorFilter: ColorFilter.mode(iconColor, BlendMode.srcIn),
+            )
+          : Icon(icon, size: iconSize, color: iconColor),
+    );
+  }
+}
+
+/// Nút Quay lại có chữ tiếng Việt rõ ràng và vùng chạm lớn (>= 48px) kiểu Outlined viền 1.5px.
 class SeniorBackButton extends StatelessWidget {
   final VoidCallback onTap;
   final String label;
@@ -111,18 +156,25 @@ class SeniorConfirmDialog {
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.surfaceLight,
         surfaceTintColor: Colors.transparent,
+        elevation: 6,
+        shadowColor: const Color(0x1A1E293B),
         insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: AppColors.checkboxBorder, width: 1.5),
         ),
-        titlePadding: const EdgeInsets.fromLTRB(20, 20, 20, 8),
-        contentPadding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
-        actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
+        titlePadding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
+        contentPadding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
+        actionsPadding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
         title: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, size: 28, color: confirmColor),
+            PastelIconBadge(
+              icon: icon,
+              iconColor: confirmColor,
+              size: 44,
+              iconSize: 24,
+              isCircle: true,
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
@@ -222,8 +274,7 @@ class SeniorConfirmDialog {
   }
 }
 
-/// Thanh tiêu đề nền trắng sạch sẽ, viền 1.5px rõ nét (bỏ hiệu ứng kính mờ).
-/// Chống tràn chữ tuyệt đối trên màn hình 360px nhờ tách dòng tự động khi có cả nút Quay lại và nút Phụ.
+/// Thanh tiêu đề nền trắng tinh sạch, tách lớp bằng bóng siêu mịn (bỏ viền cứng).
 class MedVaultGlassAppBar extends StatelessWidget
     implements PreferredSizeWidget {
   final String title;
@@ -259,12 +310,13 @@ class MedVaultGlassAppBar extends StatelessWidget
       ),
       decoration: const BoxDecoration(
         color: AppColors.surfaceLight,
-        border: Border(
-          bottom: BorderSide(
-            color: AppColors.checkboxBorder,
-            width: 1.5,
+        boxShadow: [
+          BoxShadow(
+            color: Color(0x0A1E293B),
+            blurRadius: 12,
+            offset: Offset(0, 2),
           ),
-        ),
+        ],
       ),
       child: _useTwoRows
           ? Column(
@@ -302,8 +354,8 @@ class MedVaultGlassAppBar extends StatelessWidget
                 ] else ...[
                   Image.asset(
                     'assets/images/img_sotayyte_logo.png',
-                    width: 32,
-                    height: 32,
+                    width: 34,
+                    height: 34,
                     fit: BoxFit.contain,
                   ),
                   const SizedBox(width: 12),
@@ -332,7 +384,7 @@ class MedVaultGlassAppBar extends StatelessWidget
   }
 }
 
-/// Khối chức năng (Section) căn lề trái thẳng hàng, tiêu đề 20px SemiBold, phụ đề 16px dễ đọc.
+/// Khối chức năng (Section) căn lề trái với icon nền Pastel 44px mềm mại, tiêu đề 20px SemiBold.
 class SeniorSectionBlock extends StatelessWidget {
   final String title;
   final String? subtitle;
@@ -359,37 +411,7 @@ class SeniorSectionBlock extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget? leading;
-    if (iconAsset != null) {
-      leading = Container(
-        width: 36,
-        height: 36,
-        decoration: BoxDecoration(
-          color: iconBgColor ?? AppColors.iceAccentCream,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: AppColors.iceBorderCream, width: 1.5),
-        ),
-        alignment: Alignment.center,
-        child: SvgPicture.asset(
-          iconAsset!,
-          width: 20,
-          height: 20,
-          colorFilter: ColorFilter.mode(iconColor, BlendMode.srcIn),
-        ),
-      );
-    } else if (icon != null) {
-      leading = Container(
-        width: 36,
-        height: 36,
-        decoration: BoxDecoration(
-          color: iconBgColor ?? AppColors.iceAccentCream,
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: AppColors.iceBorderCream, width: 1.5),
-        ),
-        alignment: Alignment.center,
-        child: Icon(icon, size: 20, color: iconColor),
-      );
-    }
+    final hasLeading = iconAsset != null || icon != null;
 
     return Padding(
       padding: EdgeInsets.only(bottom: bottomSpacing),
@@ -399,8 +421,15 @@ class SeniorSectionBlock extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (leading != null) ...[
-                leading,
+              if (hasLeading) ...[
+                PastelIconBadge(
+                  icon: icon,
+                  svgAsset: iconAsset,
+                  iconColor: iconColor,
+                  backgroundColor: iconBgColor ?? AppColors.iceAccentCream,
+                  size: 44,
+                  iconSize: 22,
+                ),
                 const SizedBox(width: 12),
               ],
               Expanded(
@@ -450,7 +479,8 @@ class SeniorSectionBlock extends StatelessWidget {
   }
 }
 
-/// Thẻ nền trắng tinh khiết (#FFFFFF), bo góc 16px, viền rõ nét 1.5px, không đổ bóng mờ hay gradient.
+/// Thẻ nền trắng tinh khiết (#FFFFFF), bo góc 16px, đổ bóng siêu mịn 5% blur 16px,
+/// bỏ khung viền cứng trên Card thông thường (chỉ dùng viền khi có màu cảnh báo ngữ nghĩa).
 class SeniorCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -471,19 +501,28 @@ class SeniorCard extends StatelessWidget {
     this.onTap,
   });
 
+  bool get _hasSemanticBorder {
+    if (borderColor == null) return false;
+    return borderColor != AppColors.checkboxBorder &&
+        borderColor != AppColors.iceCardBorder &&
+        borderColor != AppColors.divider;
+  }
+
   @override
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(SeniorTokens.cardRadius);
-    final effectiveWidth = borderWidth < 1.5 ? 1.5 : borderWidth;
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
         color: backgroundColor,
         borderRadius: radius,
-        border: Border.all(
-          color: borderColor ?? AppColors.checkboxBorder,
-          width: effectiveWidth,
-        ),
+        border: _hasSemanticBorder
+            ? Border.all(
+                color: borderColor!,
+                width: borderWidth,
+              )
+            : null,
+        boxShadow: AppColors.softCardShadow,
       ),
       child: Material(
         color: Colors.transparent,
@@ -507,7 +546,8 @@ enum SeniorButtonVariant {
   amberHighlight,
 }
 
-/// Nút bấm chuẩn (>= 52px), bo góc 12px, chữ 17px SemiBold căn giữa, chống cắt chữ trên màn hình nhỏ.
+/// Nút bấm chuẩn (>= 52px), bo góc 12px, chữ 16.5px SemiBold căn giữa.
+/// Nút chính không viền; nút phụ kiểu Outlined viền 1.5px rõ nét.
 class SeniorActionButton extends StatelessWidget {
   final String label;
   final IconData icon;
@@ -597,7 +637,7 @@ class SeniorActionButton extends StatelessWidget {
   }
 }
 
-/// Nút phụ kiểu Outlined bo góc 12px, cao >= 48px, kèm icon và nhãn tiếng Việt 16px rõ nét.
+/// Nút phụ kiểu Outlined bo góc 12px, viền 1.5px, cao >= 48px, kèm icon và nhãn tiếng Việt 16px rõ nét.
 class SeniorLabeledIconButton extends StatelessWidget {
   final IconData icon;
   final String label;
@@ -629,7 +669,7 @@ class SeniorLabeledIconButton extends StatelessWidget {
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(SeniorTokens.buttonRadius),
               border: Border.all(
-                color: color.withValues(alpha: 0.45),
+                color: color.withValues(alpha: 0.5),
                 width: 1.5,
               ),
             ),
@@ -658,7 +698,8 @@ class SeniorLabeledIconButton extends StatelessWidget {
   }
 }
 
-/// Thẻ tiện ích sức khỏe (lưới tối đa 2 cột rộng rãi hoặc xếp dọc), căn lề trái, chữ to rõ.
+/// Thẻ tiện ích sức khỏe lưới 2 cột kiểu Apple Health:
+/// Nền trắng sạch, đổ bóng mịn (không viền cứng), icon nền Pastel 48px, padding 20px.
 class SeniorBigGridCard extends StatelessWidget {
   final String title;
   final String subtitle;
@@ -684,34 +725,20 @@ class SeniorBigGridCard extends StatelessWidget {
     return SeniorCard(
       onTap: onTap,
       backgroundColor: AppColors.surfaceLight,
-      padding: const EdgeInsets.all(16),
-      borderColor: AppColors.checkboxBorder,
+      padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: AppColors.iceAccentCream,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.iceBorderCream, width: 1.5),
-            ),
-            alignment: Alignment.center,
-            child: svgAsset != null
-                ? SvgPicture.asset(
-                    svgAsset!,
-                    width: 24,
-                    height: 24,
-                    colorFilter: ColorFilter.mode(
-                      accentColor,
-                      BlendMode.srcIn,
-                    ),
-                  )
-                : Icon(icon, size: 24, color: accentColor),
+          PastelIconBadge(
+            icon: icon,
+            svgAsset: svgAsset,
+            iconColor: accentColor,
+            backgroundColor: cardTint ?? accentColor.withValues(alpha: 0.12),
+            size: 48,
+            iconSize: 24,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 16),
           Text(
             title,
             textAlign: TextAlign.left,
@@ -722,12 +749,12 @@ class SeniorBigGridCard extends StatelessWidget {
               height: 1.35,
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 6),
           Text(
             subtitle,
             textAlign: TextAlign.left,
             style: const TextStyle(
-              fontSize: 15,
+              fontSize: 15.5,
               fontWeight: FontWeight.w400,
               color: AppColors.iceTextSlate,
               height: 1.4,
@@ -739,8 +766,7 @@ class SeniorBigGridCard extends StatelessWidget {
   }
 }
 
-/// Ô nhập chỉ số y tế bằng nút bấm vật lý rõ ràng (Giảm / Tăng >= 48px), chữ số 30px Bold.
-/// Tách dòng thông minh giúp không bao giờ tràn màn hình 360px.
+/// Ô nhập chỉ số y tế nền trắng đổ bóng mịn (không viền cứng), nút bấm Tăng/Giảm Outlined viền 1.5px.
 class SeniorNumberStepperField extends StatelessWidget {
   final String label;
   final String unit;
@@ -771,7 +797,6 @@ class SeniorNumberStepperField extends StatelessWidget {
         backgroundColor: AppColors.surfaceLight,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: AppColors.checkboxBorder, width: 1.5),
         ),
         title: Text(
           '$label ($unit)',
@@ -865,11 +890,11 @@ class SeniorNumberStepperField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: AppColors.surfaceLight,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.checkboxBorder, width: 1.5),
+        boxShadow: AppColors.softCardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1008,9 +1033,8 @@ class _StepIconBtn extends StatelessWidget {
   }
 }
 
-/// Thanh điều hướng dưới tối giản còn đúng 3 mục quan trọng nhất:
-/// [Trang chủ] • [Thuốc uống] • [Thêm]
-/// Đủ rộng để hiển thị cả Icon lớn (26px) và Chữ to (16px SemiBold) không bị cắt trên màn hình 360px.
+/// Thanh điều hướng dưới tối giản 3 mục lớn: [Trang chủ] • [Thuốc uống] • [Thêm]
+/// Nền trắng tách lớp mềm mại bằng bóng mờ nhẹ (không viền cứng).
 class SeniorBottomNavBar extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onSelectTab;
@@ -1053,90 +1077,80 @@ class SeniorBottomNavBar extends StatelessWidget {
       padding: EdgeInsets.only(bottom: bottomPadding),
       decoration: const BoxDecoration(
         color: AppColors.surfaceLight,
-        border: Border(
-          top: BorderSide(
-            color: AppColors.checkboxBorder,
-            width: 1.5,
+        boxShadow: [
+          BoxShadow(
+            color: Color(0x0D1E293B),
+            blurRadius: 16,
+            offset: Offset(0, -4),
           ),
-        ),
+        ],
       ),
       child: SizedBox(
-        height: 72,
+        height: 74,
         child: Row(
           children: List.generate(_items.length, (i) {
             final item = _items[i];
             final isSelected = selectedIndex == item.shellIndex ||
                 (item.shellIndex == 3 && selectedIndex == 1);
             final iconColor =
-                isSelected ? AppColors.primary : AppColors.iceTextNavy;
+                isSelected ? AppColors.primary : AppColors.iceTextSlate;
             final labelColor =
-                isSelected ? AppColors.primary : AppColors.iceTextNavy;
+                isSelected ? AppColors.primary : AppColors.iceTextSlate;
 
             return Expanded(
               child: InkWell(
                 onTap: () => onSelectTab(item.shellIndex),
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    if (isSelected)
-                      Positioned(
-                        top: 0,
-                        child: Container(
-                          width: 48,
-                          height: 3,
-                          decoration: const BoxDecoration(
-                            color: AppColors.primary,
-                            borderRadius: BorderRadius.vertical(
-                              bottom: Radius.circular(4),
-                            ),
-                          ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: 6,
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: isSelected
+                              ? AppColors.iceAccentCream
+                              : Colors.transparent,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: item.svg != null
+                            ? SvgPicture.asset(
+                                item.svg!,
+                                width: 24,
+                                height: 24,
+                                colorFilter: ColorFilter.mode(
+                                  iconColor,
+                                  BlendMode.srcIn,
+                                ),
+                              )
+                            : Icon(
+                                isSelected ? item.activeIcon : item.icon,
+                                size: 26,
+                                color: iconColor,
+                              ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        item.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight:
+                              isSelected ? FontWeight.w700 : FontWeight.w500,
+                          color: labelColor,
+                          height: 1.25,
                         ),
                       ),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          SizedBox(
-                            width: 28,
-                            height: 28,
-                            child: Center(
-                              child: item.svg != null
-                                  ? SvgPicture.asset(
-                                      item.svg!,
-                                      width: 24,
-                                      height: 24,
-                                      colorFilter: ColorFilter.mode(
-                                        iconColor,
-                                        BlendMode.srcIn,
-                                      ),
-                                    )
-                                  : Icon(
-                                      isSelected ? item.activeIcon : item.icon,
-                                      size: 26,
-                                      color: iconColor,
-                                    ),
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            item.label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: isSelected
-                                  ? FontWeight.w700
-                                  : FontWeight.w500,
-                              color: labelColor,
-                              height: 1.3,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             );

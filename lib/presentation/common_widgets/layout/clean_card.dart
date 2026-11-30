@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import '../../../core/theme/app_colors.dart';
 import 'app_layout_tokens.dart';
 
-/// Thẻ giao diện chuẩn Sổ Tay Y Tế:
-/// - Bo góc thống nhất 16px
-/// - Padding 16px - 20px theo hệ 8pt Grid
-/// - Viền rõ nét 1.5px tương phản cao, loại bỏ đổ bóng mờ và gradient nhân tạo.
+/// Thẻ giao diện Modern Healthcare UI (kiểu Apple Health):
+/// - Không khung viền cứng trên Card thông thường (tách lớp bằng nền ấm #F6F6F4 + Card trắng #FFFFFF + bóng siêu mịn 5% blur 16px)
+/// - Padding thoáng 20px, bo góc 16px
+/// - Chỉ hiển thị viền khi truyền màu cảnh báo ngữ nghĩa riêng (VD: thẻ cấp cứu / dị ứng đỏ).
 class CleanCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -25,26 +25,38 @@ class CleanCard extends StatelessWidget {
     this.margin,
     this.backgroundColor = AppColors.surfaceLight,
     this.borderColor,
-    this.showBorder = true,
+    this.showBorder = false,
     this.borderRadius = AppLayoutTokens.cardRadius,
     this.onTap,
     this.boxShadow,
     this.gradient,
   });
 
+  bool get _hasSemanticBorder {
+    if (showBorder) return true;
+    if (borderColor == null) return false;
+    return borderColor != AppColors.checkboxBorder &&
+        borderColor != AppColors.iceCardBorder &&
+        borderColor != AppColors.divider &&
+        borderColor != AppColors.secCardBorder &&
+        borderColor != AppColors.reportBorderLight;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final radius = BorderRadius.circular(16);
+    final radius = BorderRadius.circular(borderRadius);
+    final effectiveShadow = boxShadow ?? AppColors.softCardShadow;
 
     final decoration = BoxDecoration(
       color: backgroundColor,
       borderRadius: radius,
-      border: showBorder
+      border: _hasSemanticBorder
           ? Border.all(
-              color: borderColor ?? AppColors.checkboxBorder,
+              color: borderColor ?? AppColors.primary,
               width: 1.5,
             )
           : null,
+      boxShadow: effectiveShadow,
     );
 
     Widget content = Padding(

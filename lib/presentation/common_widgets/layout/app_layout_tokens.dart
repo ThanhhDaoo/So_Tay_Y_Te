@@ -1,38 +1,43 @@
 import 'package:flutter/material.dart';
 
-/// Hệ thống khoảng cách chuẩn 8pt Grid System (8px, 16px, 24px, 32px)
-/// tối ưu cho người lớn tuổi (45-70 tuổi) trên cả màn hình nhỏ 360px - 375px.
+/// Hệ thống khoảng cách Modern Healthcare (8pt Grid + tăng khoảng thở cho Card):
+/// - Padding bên trong Card: 20px (Hero Card: 24px)
+/// - Khoảng cách giữa các Card: 16px
+/// - Khoảng cách giữa các Section: 24px
 class AppLayoutTokens {
   AppLayoutTokens._();
 
   /// Lề hai bên màn hình cố định 16px.
   static const double screenPadding = 16.0;
 
-  /// Khoảng cách giữa các cụm chức năng / Section (24px = 3 * 8pt).
+  /// Khoảng cách giữa các cụm chức năng / Section (24px).
   static const double sectionGap = 24.0;
 
-  /// Khoảng cách giữa tiêu đề SectionHeader và nội dung bên dưới (16px = 2 * 8pt).
+  /// Khoảng cách giữa tiêu đề SectionHeader và nội dung bên dưới (16px).
   static const double sectionHeaderGap = 16.0;
 
-  /// Padding cố định bên trong mỗi Card (16px).
-  static const double cardPadding = 16.0;
+  /// Padding thoáng bên trong mỗi Card (20px).
+  static const double cardPadding = 20.0;
 
-  /// Padding cho thẻ định danh / Hero Card (20px).
-  static const double heroCardPadding = 20.0;
+  /// Padding rộng cho thẻ định danh / Hero Card (24px).
+  static const double heroCardPadding = 24.0;
 
-  /// Khoảng cách cố định giữa các Card (16px = 2 * 8pt).
+  /// Khoảng cách cố định giữa các Card (16px).
   static const double cardGap = 16.0;
 
-  /// Khoảng cách giữa các phần tử bên trong Card (16px = 2 * 8pt).
+  /// Khoảng cách giữa các phần tử bên trong Card (16px).
   static const double itemGap = 16.0;
 
-  /// Chiều cao nút chuẩn dễ bấm (52px, trong khoảng 48px - 56px).
+  /// Chiều cao nút chuẩn dễ bấm (52px).
   static const double minButtonHeight = 52.0;
 
   /// Kích thước icon trực quan (24px).
   static const double seniorIconSize = 24.0;
 
-  /// Khoảng cách chuẩn giữa các ô nhập liệu trong Form (16px = 2 * 8pt).
+  /// Kích thước khung nền Pastel cho Icon chức năng (46px, trong khoảng 44-48px).
+  static const double pastelIconBoxSize = 46.0;
+
+  /// Khoảng cách chuẩn giữa các ô nhập liệu trong Form (16px).
   static const double formFieldGap = 16.0;
 
   /// Bán kính bo góc thống nhất cho Card (16px).

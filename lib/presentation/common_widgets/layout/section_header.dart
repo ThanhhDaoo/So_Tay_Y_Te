@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../core/theme/app_colors.dart';
 
-/// Tiêu đề gom nhóm thông tin (Section Header) căn lề trái, chữ 20px SemiBold rõ nét.
+/// Tiêu đề gom nhóm thông tin (Section Header) căn lề trái,
+/// đi kèm icon nền Pastel mềm mại (khi có icon) và chữ 20px SemiBold dịu mắt.
 class SectionHeader extends StatelessWidget {
   final String title;
   final String? subtitle;
@@ -29,22 +30,25 @@ class SectionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tint = iconColor ?? AppColors.primary;
     Widget? leadingIcon;
-    if (iconAsset != null) {
-      leadingIcon = SvgPicture.asset(
-        iconAsset!,
-        width: iconSize,
-        height: iconSize,
-        colorFilter: ColorFilter.mode(
-          iconColor ?? AppColors.primary,
-          BlendMode.srcIn,
+    if (iconAsset != null || icon != null) {
+      leadingIcon = Container(
+        width: 44,
+        height: 44,
+        decoration: BoxDecoration(
+          color: tint.withValues(alpha: 0.12),
+          borderRadius: BorderRadius.circular(14),
         ),
-      );
-    } else if (icon != null) {
-      leadingIcon = Icon(
-        icon,
-        size: iconSize,
-        color: iconColor ?? AppColors.primary,
+        alignment: Alignment.center,
+        child: iconAsset != null
+            ? SvgPicture.asset(
+                iconAsset!,
+                width: iconSize,
+                height: iconSize,
+                colorFilter: ColorFilter.mode(tint, BlendMode.srcIn),
+              )
+            : Icon(icon, size: iconSize, color: tint),
       );
     }
 
@@ -55,14 +59,11 @@ class SectionHeader extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               if (leadingIcon != null) ...[
-                Padding(
-                  padding: const EdgeInsets.only(top: 3),
-                  child: leadingIcon,
-                ),
-                const SizedBox(width: 8),
+                leadingIcon,
+                const SizedBox(width: 12),
               ],
               Expanded(
                 child: Column(
