@@ -31,17 +31,8 @@ class ProfilePatientHeroCard extends StatelessWidget {
     final hasIceContact =
         profile.contact.isNotEmpty && !profile.contact.contains('@');
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceLight,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: AppColors.checkboxBorder,
-          width: 1.5,
-        ),
-      ),
+    return CleanCard(
+      padding: const EdgeInsets.all(AppLayoutTokens.heroCardPadding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -49,11 +40,7 @@ class ProfilePatientHeroCard extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
             decoration: BoxDecoration(
               color: AppColors.iceAccentCream,
-              borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color: AppColors.iceBorderCream,
-                width: 1.5,
-              ),
+              borderRadius: BorderRadius.circular(10),
             ),
             child: Text(
               isPrimary
@@ -76,14 +63,11 @@ class ProfilePatientHeroCard extends StatelessWidget {
                 width: 72,
                 height: 72,
                 decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: AppColors.checkboxBorder,
-                    width: 1.5,
-                  ),
+                  color: AppColors.iceBackground,
+                  borderRadius: BorderRadius.circular(14),
                 ),
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(10.5),
+                  borderRadius: BorderRadius.circular(14),
                   child: buildSafeAvatarImage(
                     imageSource: profile.heroImageAsset,
                     fallbackAsset:
@@ -267,17 +251,10 @@ class ProfilePatientHeroCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(12),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 48),
-                child: Container(
+                child: Padding(
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16,
                     vertical: 12,
-                  ),
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: AppColors.checkboxBorder,
-                      width: 1.5,
-                    ),
                   ),
                   child: Row(
                     children: [
@@ -341,10 +318,7 @@ class ProfilePatientHeroCard extends StatelessWidget {
         ),
         decoration: const BoxDecoration(
           color: AppColors.iceBackground,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-          border: Border(
-            top: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
-          ),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
         ),
         child: SingleChildScrollView(
           child: Column(

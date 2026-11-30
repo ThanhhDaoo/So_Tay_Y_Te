@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../common_widgets/layout/app_layout.dart';
+import '../../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 import '../../viewmodel/profile_state.dart';
 
 class ProfileChronicConditionsCard extends StatelessWidget {
@@ -21,22 +22,20 @@ class ProfileChronicConditionsCard extends StatelessWidget {
 
     return CleanCard(
       onTap: onDetailTap,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              SvgPicture.asset(
-                'assets/icons/ic_prof_chronic_history.svg',
-                width: 20,
-                height: 20,
-                colorFilter: const ColorFilter.mode(
-                  AppColors.primary,
-                  BlendMode.srcIn,
-                ),
+              const PastelIconBadge(
+                svgAsset: 'assets/icons/ic_prof_chronic_history.svg',
+                iconColor: AppColors.primary,
+                backgroundColor: AppColors.iceAccentCream,
+                size: 44,
+                iconSize: 22,
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 12),
               const Expanded(
                 child: Text(
                   'Bệnh nền & Phẫu thuật',
@@ -118,11 +117,10 @@ class _ConditionCleanRow extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: AppColors.iceBackground,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.checkboxBorder, width: 1.5),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

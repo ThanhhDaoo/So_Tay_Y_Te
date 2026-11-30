@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../../core/services/user_session_manager.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../common_widgets/layout/app_layout.dart';
+import '../../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 
 class ProfileVaultProBanner extends StatelessWidget {
   const ProfileVaultProBanner({
@@ -19,50 +20,22 @@ class ProfileVaultProBanner extends StatelessWidget {
         final isPro = AppSessionNotifier.instance.isPro;
         final planTitle = AppSessionNotifier.instance.proPlanTitle;
 
-        return Container(
-          width: double.infinity,
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: AppColors.surfaceLight,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: AppColors.primary,
-              width: 1.5,
-            ),
-          ),
+        return CleanCard(
+          padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      color: AppColors.iceAccentCream,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: AppColors.iceBorderCream,
-                        width: 1.5,
-                      ),
-                    ),
-                    alignment: Alignment.center,
-                    child: isPro
-                        ? const Icon(
-                            Icons.verified_rounded,
-                            color: AppColors.primary,
-                            size: 24,
-                          )
-                        : SvgPicture.asset(
-                            'assets/icons/ic_prof_vault_pro.svg',
-                            width: 24,
-                            height: 24,
-                            colorFilter: const ColorFilter.mode(
-                              AppColors.primary,
-                              BlendMode.srcIn,
-                            ),
-                          ),
+                  PastelIconBadge(
+                    icon: isPro ? Icons.verified_rounded : null,
+                    svgAsset:
+                        isPro ? null : 'assets/icons/ic_prof_vault_pro.svg',
+                    iconColor: AppColors.primary,
+                    backgroundColor: AppColors.iceAccentCream,
+                    size: 48,
+                    iconSize: 24,
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -88,16 +61,12 @@ class ProfileVaultProBanner extends StatelessWidget {
                             ),
                             Container(
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 2,
+                                horizontal: 10,
+                                vertical: 3,
                               ),
                               decoration: BoxDecoration(
                                 color: AppColors.iceAccentCream,
                                 borderRadius: BorderRadius.circular(8),
-                                border: Border.all(
-                                  color: AppColors.primary,
-                                  width: 1.5,
-                                ),
                               ),
                               child: Text(
                                 isPro ? 'VIP' : 'PRO',

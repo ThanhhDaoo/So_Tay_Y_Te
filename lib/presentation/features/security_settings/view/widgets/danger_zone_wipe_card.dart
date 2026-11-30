@@ -35,7 +35,7 @@ class DangerZoneWipeCard extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: AppColors.secDangerBg,
         borderRadius: BorderRadius.circular(16),
@@ -50,23 +50,12 @@ class DangerZoneWipeCard extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: AppColors.secDangerIconBg,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: AppColors.secDangerText,
-                    width: 1.5,
-                  ),
-                ),
-                alignment: Alignment.center,
-                child: SvgPicture.asset(
-                  'assets/icons/ic_sec_danger_warning.svg',
-                  width: 20,
-                  height: 20,
-                ),
+              const PastelIconBadge(
+                svgAsset: 'assets/icons/ic_sec_danger_warning.svg',
+                iconColor: AppColors.secDangerText,
+                backgroundColor: AppColors.secDangerIconBg,
+                size: 44,
+                iconSize: 20,
               ),
               const SizedBox(width: 12),
               const Expanded(

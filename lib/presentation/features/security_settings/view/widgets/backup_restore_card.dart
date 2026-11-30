@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../common_widgets/layout/app_layout.dart';
+import '../../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 import '../../viewmodel/security_settings_state.dart';
 
 class BackupRestoreCard extends StatelessWidget {
@@ -33,7 +33,6 @@ class BackupRestoreCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: AppColors.reportTealSoft,
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: AppColors.reportTeal, width: 1.5),
         ),
         child: const Text(
           'FREE & PRO',
@@ -46,31 +45,19 @@ class BackupRestoreCard extends StatelessWidget {
         ),
       ),
       child: CleanCard(
-        borderColor: AppColors.checkboxBorder,
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: AppColors.reportTealSoft,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: AppColors.reportTeal,
-                      width: 1.5,
-                    ),
-                  ),
-                  alignment: Alignment.center,
-                  child: SvgPicture.asset(
-                    'assets/icons/ic_sec_backup_package.svg',
-                    width: 22,
-                    height: 18,
-                  ),
+                const PastelIconBadge(
+                  svgAsset: 'assets/icons/ic_sec_backup_package.svg',
+                  iconColor: AppColors.reportTeal,
+                  backgroundColor: AppColors.reportTealSoft,
+                  size: 44,
+                  iconSize: 20,
                 ),
                 const SizedBox(width: 12),
                 Expanded(

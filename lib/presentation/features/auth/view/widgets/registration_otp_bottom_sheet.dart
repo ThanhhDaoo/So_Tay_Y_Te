@@ -4,7 +4,8 @@ import 'package:flutter/services.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/utils/input_validators.dart';
 import '../../../../../domain/entities/user_account.dart';
-import '../../../../common_widgets/layout/app_layout_tokens.dart';
+import '../../../../common_widgets/layout/app_layout.dart';
+import '../../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 import '../../../../routes/app_routes.dart';
 import '../../viewmodel/register_viewmodel.dart';
 
@@ -229,10 +230,7 @@ class _RegistrationOtpBottomSheetState
       ),
       decoration: const BoxDecoration(
         color: AppColors.iceBackground,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-        border: Border(
-          top: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       child: SingleChildScrollView(
         child: Column(
@@ -301,24 +299,17 @@ class _RegistrationOtpBottomSheetState
             const Divider(height: 1, color: AppColors.divider),
             const SizedBox(height: 16),
             if (isEmail && !_showManualOtpInput) ...[
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceLight,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: AppColors.primary,
-                    width: 1.5,
-                  ),
-                ),
-                child: const Row(
+              const CleanCard(
+                padding: EdgeInsets.all(AppLayoutTokens.cardPadding),
+                child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(
-                      Icons.mail_outline_rounded,
-                      color: AppColors.primary,
-                      size: 22,
+                    PastelIconBadge(
+                      icon: Icons.mail_outline_rounded,
+                      iconColor: AppColors.primary,
+                      backgroundColor: AppColors.iceAccentCream,
+                      size: 44,
+                      iconSize: 22,
                     ),
                     SizedBox(width: 12),
                     Expanded(
@@ -522,18 +513,9 @@ class _RegistrationOtpBottomSheetState
               ),
             const SizedBox(height: 20),
             if (isEmail && !_showManualOtpInput) ...[
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: AppColors.surfaceLight,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: AppColors.checkboxBorder,
-                    width: 1.5,
-                  ),
-                ),
-                child: const Row(
+              const CleanCard(
+                padding: EdgeInsets.all(16),
+                child: Row(
                   children: [
                     SizedBox(
                       width: 18,

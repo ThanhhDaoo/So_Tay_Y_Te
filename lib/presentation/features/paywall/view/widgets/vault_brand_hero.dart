@@ -1,49 +1,27 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../common_widgets/layout/app_layout.dart';
+import '../../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 
 class VaultBrandHero extends StatelessWidget {
   const VaultBrandHero({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceLight,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: AppColors.checkboxBorder,
-          width: 1.5,
-        ),
-      ),
+    return CleanCard(
+      padding: const EdgeInsets.all(AppLayoutTokens.heroCardPadding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: AppColors.iceAccentCream,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: AppColors.iceBorderCream,
-                    width: 1.5,
-                  ),
-                ),
-                alignment: Alignment.center,
-                child: SvgPicture.asset(
-                  'assets/icons/ic_vault_shield_crest.svg',
-                  width: 22,
-                  height: 26,
-                  colorFilter: const ColorFilter.mode(
-                    AppColors.primary,
-                    BlendMode.srcIn,
-                  ),
-                ),
+              const PastelIconBadge(
+                svgAsset: 'assets/icons/ic_vault_shield_crest.svg',
+                iconColor: AppColors.primary,
+                backgroundColor: AppColors.iceAccentCream,
+                size: 48,
+                iconSize: 24,
               ),
               const SizedBox(width: 12),
               Flexible(
@@ -54,11 +32,7 @@ class VaultBrandHero extends StatelessWidget {
                   ),
                   decoration: BoxDecoration(
                     color: AppColors.iceAccentCream,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(
-                      color: AppColors.iceBorderCream,
-                      width: 1.5,
-                    ),
+                    borderRadius: BorderRadius.circular(10),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,

@@ -5,7 +5,8 @@ import '../../../../core/di/injection_container.dart';
 import '../../../../core/security/biometric_service.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../domain/repositories/auth_repository.dart';
-import '../../../common_widgets/layout/app_layout_tokens.dart';
+import '../../../common_widgets/layout/app_layout.dart';
+import '../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 import '../../../routes/app_routes.dart';
 import '../viewmodel/security_settings_viewmodel.dart';
 
@@ -179,10 +180,11 @@ class _AppLockScreenState extends State<AppLockScreen> {
         builder: (ctx, setDialogState) => AlertDialog(
           backgroundColor: AppColors.surfaceLight,
           surfaceTintColor: Colors.transparent,
+          elevation: 6,
+          shadowColor: const Color(0x1A1E293B),
           insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
-            side: const BorderSide(color: AppColors.checkboxBorder, width: 1.5),
           ),
           title: const Text(
             'Mở Khóa Bằng Mật Khẩu Hồ Sơ',
@@ -366,29 +368,18 @@ class _AppLockScreenState extends State<AppLockScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
+                const Row(
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    Container(
-                      width: 52,
-                      height: 52,
-                      decoration: BoxDecoration(
-                        color: AppColors.surfaceLight,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: AppColors.primary,
-                          width: 1.5,
-                        ),
-                      ),
-                      alignment: Alignment.center,
-                      child: const Icon(
-                        Icons.lock_rounded,
-                        color: AppColors.primary,
-                        size: 26,
-                      ),
+                    PastelIconBadge(
+                      icon: Icons.lock_rounded,
+                      iconColor: AppColors.primary,
+                      backgroundColor: AppColors.iceAccentCream,
+                      size: 48,
+                      iconSize: 24,
                     ),
-                    const SizedBox(width: 16),
-                    const Expanded(
+                    SizedBox(width: 16),
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -421,17 +412,8 @@ class _AppLockScreenState extends State<AppLockScreen> {
                 const SizedBox(height: 24),
 
                 // PIN Indicators (6 dots)
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.symmetric(vertical: 16),
-                  decoration: BoxDecoration(
-                    color: AppColors.surfaceLight,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: AppColors.checkboxBorder,
-                      width: 1.5,
-                    ),
-                  ),
+                CleanCard(
+                  padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
                   child: Column(
                     children: [
                       const Text(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../common_widgets/layout/app_layout.dart';
+import '../../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 import '../../viewmodel/profile_state.dart';
 
 class ProfileAllergyWarningCard extends StatelessWidget {
@@ -14,19 +15,9 @@ class ProfileAllergyWarningCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceLight,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: allergies.isNotEmpty
-              ? AppColors.iceDangerText
-              : AppColors.checkboxBorder,
-          width: 1.5,
-        ),
-      ),
+    return CleanCard(
+      padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
+      borderColor: allergies.isNotEmpty ? AppColors.iceDangerText : null,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -34,22 +25,20 @@ class ProfileAllergyWarningCard extends StatelessWidget {
             alignment: WrapAlignment.spaceBetween,
             crossAxisAlignment: WrapCrossAlignment.center,
             spacing: 8,
-            runSpacing: 4,
+            runSpacing: 8,
             children: [
-              Row(
+              const Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  SvgPicture.asset(
-                    'assets/icons/ic_prof_allergy_alert.svg',
-                    width: 20,
-                    height: 20,
-                    colorFilter: const ColorFilter.mode(
-                      AppColors.iceDangerText,
-                      BlendMode.srcIn,
-                    ),
+                  PastelIconBadge(
+                    svgAsset: 'assets/icons/ic_prof_allergy_alert.svg',
+                    iconColor: AppColors.iceDangerText,
+                    backgroundColor: AppColors.iceDangerBg,
+                    size: 44,
+                    iconSize: 22,
                   ),
-                  const SizedBox(width: 8),
-                  const Flexible(
+                  SizedBox(width: 12),
+                  Flexible(
                     child: Text(
                       'Tiền sử Dị ứng',
                       textAlign: TextAlign.left,
@@ -114,10 +103,7 @@ class ProfileAllergyWarningCard extends StatelessWidget {
         ),
         decoration: const BoxDecoration(
           color: AppColors.iceBackground,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-          border: Border(
-            top: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
-          ),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
         ),
         child: SingleChildScrollView(
           child: Column(
@@ -189,12 +175,6 @@ class ProfileAllergyWarningCard extends StatelessWidget {
                       ? AppColors.iceDangerBg
                       : AppColors.iceAccentCream,
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: item.isHighRisk
-                        ? AppColors.iceDangerText
-                        : AppColors.iceBorderCream,
-                    width: 1.5,
-                  ),
                 ),
                 child: Text(
                   item.severityLabel,
@@ -284,8 +264,6 @@ class _AllergyCompactRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final bgColor =
         item.isHighRisk ? AppColors.iceDangerBg : AppColors.iceBackground;
-    final borderColor =
-        item.isHighRisk ? AppColors.iceDangerText : AppColors.checkboxBorder;
 
     return Material(
       color: bgColor,
@@ -297,7 +275,9 @@ class _AllergyCompactRow extends StatelessWidget {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: borderColor, width: 1.5),
+            border: item.isHighRisk
+                ? Border.all(color: AppColors.iceDangerText, width: 1.5)
+                : null,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -364,7 +344,6 @@ class _AllergyCompactRow extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: AppColors.surfaceLight,
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: borderColor, width: 1.5),
                     ),
                     child: Text(
                       item.severityLabel,

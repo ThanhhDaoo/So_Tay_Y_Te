@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../common_widgets/layout/app_layout.dart';
+import '../../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 import '../../viewmodel/security_settings_state.dart';
 
 class MasterShieldSecurityCard extends StatelessWidget {
@@ -16,32 +17,19 @@ class MasterShieldSecurityCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return CleanCard(
       backgroundColor: AppColors.surfaceLight,
-      borderColor: AppColors.primary,
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(AppLayoutTokens.heroCardPadding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: AppColors.iceAccentCream,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: AppColors.iceBorderCream,
-                    width: 1.5,
-                  ),
-                ),
-                alignment: Alignment.center,
-                child: SvgPicture.asset(
-                  'assets/icons/ic_sec_master_shield.svg',
-                  width: 24,
-                  height: 28,
-                  fit: BoxFit.contain,
-                ),
+              const PastelIconBadge(
+                svgAsset: 'assets/icons/ic_sec_master_shield.svg',
+                iconColor: AppColors.primary,
+                backgroundColor: AppColors.iceAccentCream,
+                size: 48,
+                iconSize: 26,
               ),
               const SizedBox(width: 16),
               const Expanded(
@@ -88,10 +76,6 @@ class MasterShieldSecurityCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: AppColors.iceAccentCream,
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: AppColors.iceBorderCream,
-                    width: 1.5,
-                  ),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -122,10 +106,6 @@ class MasterShieldSecurityCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: AppColors.reportTealSoft,
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: AppColors.reportTeal,
-                    width: 1.5,
-                  ),
                 ),
                 child: const Text(
                   'ACTIVE',

@@ -4,7 +4,8 @@ import 'package:flutter/services.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/utils/input_validators.dart';
 import '../../../../../domain/entities/user_account.dart';
-import '../../../../common_widgets/layout/app_layout_tokens.dart';
+import '../../../../common_widgets/layout/app_layout.dart';
+import '../../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 import '../../viewmodel/login_viewmodel.dart';
 
 enum _PhoneAuthStep { enterPhone, verifyOtp, completeNewProfile }
@@ -276,10 +277,7 @@ class _PhoneOtpBottomSheetState extends State<PhoneOtpBottomSheet> {
       ),
       decoration: const BoxDecoration(
         color: AppColors.iceBackground,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-        border: Border(
-          top: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       child: SingleChildScrollView(
         child: Column(
@@ -428,17 +426,18 @@ class _PhoneOtpBottomSheetState extends State<PhoneOtpBottomSheet> {
           ),
         ],
         const SizedBox(height: 16),
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: AppColors.surfaceLight,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.checkboxBorder, width: 1.5),
-          ),
-          child: const Row(
+        const CleanCard(
+          padding: EdgeInsets.all(AppLayoutTokens.cardPadding),
+          child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(Icons.info_outline, size: 22, color: AppColors.primary),
+              PastelIconBadge(
+                icon: Icons.info_outline,
+                iconColor: AppColors.primary,
+                backgroundColor: AppColors.iceAccentCream,
+                size: 44,
+                iconSize: 22,
+              ),
               SizedBox(width: 12),
               Expanded(
                 child: Text(

@@ -12,10 +12,11 @@ import '../viewmodel/profile_viewmodel.dart';
 import 'personal_health_profile_screen.dart';
 import 'widgets/profile_header.dart';
 
-/// Tab "Thêm" được tinh giản còn 1 màn hình rõ ràng, thân thiện với người lớn tuổi
-/// và người không rành công nghệ:
-/// - Trên cùng: 1 thẻ tóm tắt "Hồ sơ của tôi" (bấm vào để xem/sửa chỉ số & người thân)
-/// - Bên dưới: 5 mục chức năng bằng tiếng Việt thuần, không lặp, không thuật ngữ khó hiểu.
+/// Tab "Thêm" phong cách Modern Healthcare UI (mềm mại, kiểu Apple Health):
+/// - Card trắng không viền cứng, tách lớp tự nhiên trên nền ấm #F6F6F4 với đổ bóng siêu mịn
+/// - Thẻ Hồ sơ cá nhân & Thẻ Cấp Cứu nổi bật toàn chiều ngang
+/// - 4 tính năng ngang tầm xếp lưới 2 cột rộng rãi với icon nền Pastel 48px
+/// - Nút Đăng xuất kiểu Outlined giữ viền 1.5px rõ nét.
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({
     super.key,
@@ -117,13 +118,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
               SliverPadding(
                 padding: EdgeInsets.fromLTRB(
                   AppLayoutTokens.screenPadding,
-                  16,
+                  20,
                   AppLayoutTokens.screenPadding,
                   120 + bottomPadding,
                 ),
                 sliver: SliverList.list(
                   children: [
-                    // 1. Thẻ tóm tắt Hồ sơ của tôi (chạm để mở chi tiết)
+                    // 1. Thẻ tóm tắt Hồ sơ của tôi (Full-width, không viền cứng)
                     _MyProfileSummaryCard(
                       fullName: activeProfile.fullName,
                       avatarAsset: activeProfile.heroImageAsset,
@@ -132,11 +133,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       isPrimary: isPrimary,
                       onTap: _openPersonalHealthProfile,
                     ),
+                    const SizedBox(height: 16),
+
+                    // 2. Thẻ Cấp Cứu Khẩn Cấp nổi bật (Full-width, điểm nhấn Pastel đỏ dịu)
+                    _EmergencyFeaturedCard(
+                      onTap: () => Navigator.pushNamed(
+                        context,
+                        AppRoutes.emergencyCard,
+                      ),
+                    ),
                     const SizedBox(height: 24),
 
-                    // 2. Danh mục 5 tính năng chính bằng tiếng Việt thuần
+                    // 3. Lưới 2 cột cho 4 chức năng ngang tầm
                     const Text(
-                      'Bạn muốn mở mục nào?',
+                      'Tiện ích sổ tay y tế',
                       textAlign: TextAlign.left,
                       style: TextStyle(
                         fontSize: 20,
@@ -147,63 +157,79 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ),
                     const SizedBox(height: 16),
 
-                    _SimpleDirectoryCard(
-                      title: 'Thẻ Cấp Cứu Khẩn Cấp',
-                      subtitle: 'Nhóm máu, dị ứng & gọi nhanh người thân',
-                      icon: Icons.medical_information_outlined,
-                      accentColor: AppColors.iceDangerText,
-                      accentBg: AppColors.iceDangerBg,
-                      onTap: () => Navigator.pushNamed(
-                        context,
-                        AppRoutes.emergencyCard,
+                    IntrinsicHeight(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(
+                            child: _GridFeatureTile(
+                              title: 'Lịch Sử Khám',
+                              subtitle: 'Đợt khám & đơn thuốc cũ',
+                              icon: Icons.menu_book_rounded,
+                              iconColor: AppColors.primary,
+                              pastelBg: AppColors.iceAccentCream,
+                              onTap: () => Navigator.pushNamed(
+                                context,
+                                AppRoutes.timeline,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: _GridFeatureTile(
+                              title: 'Giấy Tờ Y Tế',
+                              subtitle: 'Xét nghiệm & ảnh toa thuốc',
+                              icon: Icons.folder_shared_rounded,
+                              iconColor: AppColors.reportTeal,
+                              pastelBg: AppColors.reportTealSoft,
+                              onTap: () => Navigator.pushNamed(
+                                context,
+                                AppRoutes.documents,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     const SizedBox(height: 16),
 
-                    _SimpleDirectoryCard(
-                      title: 'Lịch Sử Khám Bệnh',
-                      subtitle: 'Xem lại các đợt khám và đơn thuốc trước đây',
-                      icon: Icons.menu_book_rounded,
-                      onTap: () => Navigator.pushNamed(
-                        context,
-                        AppRoutes.timeline,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-
-                    _SimpleDirectoryCard(
-                      title: 'Giấy Tờ & Ảnh Toa Thuốc',
-                      subtitle: 'Lưu phiếu xét nghiệm, X-Quang & chụp toa thuốc',
-                      icon: Icons.folder_shared_rounded,
-                      onTap: () => Navigator.pushNamed(
-                        context,
-                        AppRoutes.documents,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-
-                    _SimpleDirectoryCard(
-                      title: 'Báo Cáo Gửi Bác Sĩ',
-                      subtitle: 'Xem biểu đồ huyết áp và tải file báo cáo',
-                      icon: Icons.monitor_heart_outlined,
-                      onTap: () => Navigator.pushNamed(
-                        context,
-                        AppRoutes.vitalReports,
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-
-                    _SimpleDirectoryCard(
-                      title: 'Cài Đặt & Bảo Mật Máy',
-                      subtitle: 'Khóa mã PIN, sao lưu dữ liệu và tài khoản',
-                      icon: Icons.settings_outlined,
-                      onTap: () => Navigator.pushNamed(
-                        context,
-                        AppRoutes.securitySettings,
+                    IntrinsicHeight(
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Expanded(
+                            child: _GridFeatureTile(
+                              title: 'Báo Cáo Bác Sĩ',
+                              subtitle: 'Biểu đồ & file sức khỏe',
+                              icon: Icons.monitor_heart_outlined,
+                              iconColor: AppColors.warning,
+                              pastelBg: AppColors.iceAllergyBg,
+                              onTap: () => Navigator.pushNamed(
+                                context,
+                                AppRoutes.vitalReports,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: _GridFeatureTile(
+                              title: 'Cài Đặt & Khóa',
+                              subtitle: 'Mã PIN, sao lưu & gói Pro',
+                              icon: Icons.settings_outlined,
+                              iconColor: AppColors.primary,
+                              pastelBg: AppColors.iceAccentCream,
+                              onTap: () => Navigator.pushNamed(
+                                context,
+                                AppRoutes.securitySettings,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     const SizedBox(height: 24),
 
+                    // 4. Nút Đăng xuất (Outlined button giữ viền 1.5px rõ nét)
                     SizedBox(
                       width: double.infinity,
                       height: 52,
@@ -273,18 +299,17 @@ class _MyProfileSummaryCard extends StatelessWidget {
 
     return CleanCard(
       onTap: onTap,
-      padding: const EdgeInsets.all(16),
-      borderColor: AppColors.primary,
+      padding: const EdgeInsets.all(20),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Container(
-            width: 56,
-            height: 56,
-            decoration: BoxDecoration(
+            width: 58,
+            height: 58,
+            padding: const EdgeInsets.all(3),
+            decoration: const BoxDecoration(
               shape: BoxShape.circle,
               color: AppColors.iceAccentCream,
-              border: Border.all(color: AppColors.primary, width: 1.5),
             ),
             child: ClipOval(
               child: buildSafeAvatarImage(
@@ -303,7 +328,7 @@ class _MyProfileSummaryCard extends StatelessWidget {
                   isPrimary ? 'Hồ sơ của tôi' : 'Đang xem hồ sơ người thân',
                   textAlign: TextAlign.left,
                   style: const TextStyle(
-                    fontSize: 14,
+                    fontSize: 15,
                     fontWeight: FontWeight.w600,
                     color: AppColors.primary,
                     height: 1.35,
@@ -316,7 +341,7 @@ class _MyProfileSummaryCard extends StatelessWidget {
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 20,
+                    fontSize: 21,
                     fontWeight: FontWeight.w600,
                     color: AppColors.iceTextNavy,
                     height: 1.35,
@@ -329,7 +354,7 @@ class _MyProfileSummaryCard extends StatelessWidget {
                       : safeBlood,
                   textAlign: TextAlign.left,
                   style: const TextStyle(
-                    fontSize: 15,
+                    fontSize: 16,
                     fontWeight: FontWeight.w400,
                     color: AppColors.iceTextSlate,
                     height: 1.4,
@@ -339,24 +364,13 @@ class _MyProfileSummaryCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
-          const Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.arrow_forward_rounded,
-                size: 22,
-                color: AppColors.primary,
-              ),
-              Text(
-                'Mở',
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.primary,
-                  height: 1.3,
-                ),
-              ),
-            ],
+          const PastelIconBadge(
+            icon: Icons.arrow_forward_rounded,
+            iconColor: AppColors.primary,
+            backgroundColor: AppColors.iceAccentCream,
+            size: 44,
+            iconSize: 22,
+            isCircle: true,
           ),
         ],
       ),
@@ -364,72 +378,46 @@ class _MyProfileSummaryCard extends StatelessWidget {
   }
 }
 
-class _SimpleDirectoryCard extends StatelessWidget {
-  const _SimpleDirectoryCard({
-    required this.title,
-    required this.subtitle,
-    required this.icon,
-    required this.onTap,
-    this.accentColor = AppColors.primary,
-    this.accentBg = AppColors.iceAccentCream,
-  });
+class _EmergencyFeaturedCard extends StatelessWidget {
+  const _EmergencyFeaturedCard({required this.onTap});
 
-  final String title;
-  final String subtitle;
-  final IconData icon;
   final VoidCallback onTap;
-  final Color accentColor;
-  final Color accentBg;
 
   @override
   Widget build(BuildContext context) {
-    final isDanger = accentColor == AppColors.iceDangerText;
-
     return CleanCard(
       onTap: onTap,
-      padding: const EdgeInsets.all(16),
-      borderColor: isDanger ? AppColors.iceDangerText : AppColors.checkboxBorder,
+      padding: const EdgeInsets.all(20),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: accentBg,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: isDanger
-                    ? AppColors.iceDangerText
-                    : AppColors.iceBorderCream,
-                width: 1.5,
-              ),
-            ),
-            alignment: Alignment.center,
-            child: Icon(icon, size: 26, color: accentColor),
+          const PastelIconBadge(
+            icon: Icons.medical_information_outlined,
+            iconColor: AppColors.iceDangerText,
+            backgroundColor: AppColors.iceDangerBg,
+            size: 48,
+            iconSize: 26,
           ),
           const SizedBox(width: 16),
-          Expanded(
+          const Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  title,
+                  'Thẻ Cấp Cứu Khẩn Cấp',
                   textAlign: TextAlign.left,
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w600,
-                    color: isDanger
-                        ? AppColors.iceDangerText
-                        : AppColors.iceTextNavy,
+                    color: AppColors.iceDangerText,
                     height: 1.4,
                   ),
                 ),
-                const SizedBox(height: 4),
+                SizedBox(height: 4),
                 Text(
-                  subtitle,
+                  'Nhóm máu, dị ứng & gọi nhanh người thân',
                   textAlign: TextAlign.left,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w400,
                     color: AppColors.iceTextSlate,
@@ -440,21 +428,76 @@ class _SimpleDirectoryCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 8),
+          const PastelIconBadge(
+            icon: Icons.arrow_forward_rounded,
+            iconColor: AppColors.iceDangerText,
+            backgroundColor: AppColors.iceDangerBg,
+            size: 44,
+            iconSize: 22,
+            isCircle: true,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _GridFeatureTile extends StatelessWidget {
+  const _GridFeatureTile({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.iconColor,
+    required this.pastelBg,
+    required this.onTap,
+  });
+
+  final String title;
+  final String subtitle;
+  final IconData icon;
+  final Color iconColor;
+  final Color pastelBg;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return CleanCard(
+      onTap: onTap,
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          PastelIconBadge(
+            icon: icon,
+            iconColor: iconColor,
+            backgroundColor: pastelBg,
+            size: 48,
+            iconSize: 24,
+          ),
+          const SizedBox(height: 16),
           Column(
-            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(
-                Icons.arrow_forward_rounded,
-                size: 22,
-                color: accentColor,
-              ),
               Text(
-                'Mở',
-                style: TextStyle(
-                  fontSize: 14,
+                title,
+                textAlign: TextAlign.left,
+                style: const TextStyle(
+                  fontSize: 18,
                   fontWeight: FontWeight.w600,
-                  color: accentColor,
-                  height: 1.3,
+                  color: AppColors.iceTextNavy,
+                  height: 1.35,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                subtitle,
+                textAlign: TextAlign.left,
+                style: const TextStyle(
+                  fontSize: 15.5,
+                  fontWeight: FontWeight.w400,
+                  color: AppColors.iceTextSlate,
+                  height: 1.4,
                 ),
               ),
             ],

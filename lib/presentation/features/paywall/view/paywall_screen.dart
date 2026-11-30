@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/services/user_session_manager.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../common_widgets/layout/app_layout.dart';
+import '../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 import '../viewmodel/paywall_state.dart';
 import '../viewmodel/paywall_viewmodel.dart';
 import 'widgets/account_linking_card.dart';
@@ -96,18 +97,21 @@ class _PaywallScreenState extends State<PaywallScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.surfaceLight,
         surfaceTintColor: Colors.transparent,
+        elevation: 6,
+        shadowColor: const Color(0x1A1E293B),
         insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: AppColors.checkboxBorder, width: 1.5),
         ),
         title: const Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(
-              Icons.warning_amber_rounded,
-              size: 28,
-              color: AppColors.error,
+            PastelIconBadge(
+              icon: Icons.warning_amber_rounded,
+              iconColor: AppColors.error,
+              size: 44,
+              iconSize: 24,
+              isCircle: true,
             ),
             SizedBox(width: 12),
             Expanded(

@@ -159,45 +159,42 @@ class _FamilyChipItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: isSelected ? AppColors.iceAccentCream : AppColors.surfaceLight,
-      borderRadius: BorderRadius.circular(12),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: isSelected ? AppColors.primary : AppColors.checkboxBorder,
-              width: 1.5,
-            ),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: isSelected
-                        ? AppColors.primary
-                        : AppColors.checkboxBorder,
-                    width: 1.5,
+    return Container(
+      decoration: BoxDecoration(
+        color: isSelected ? AppColors.iceAccentCream : AppColors.surfaceLight,
+        borderRadius: BorderRadius.circular(14),
+        border: isSelected
+            ? Border.all(color: AppColors.primary, width: 1.5)
+            : null,
+        boxShadow: isSelected ? null : AppColors.softCardShadow,
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(14),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(14),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: AppColors.iceBackground,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: buildSafeAvatarImage(
+                      imageSource: member.avatarAsset,
+                      fallbackAsset: 'assets/images/img_profile_avatar.png',
+                      fit: BoxFit.cover,
+                    ),
                   ),
                 ),
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(6.5),
-                  child: buildSafeAvatarImage(
-                    imageSource: member.avatarAsset,
-                    fallbackAsset: 'assets/images/img_profile_avatar.png',
-                    fit: BoxFit.cover,
-                  ),
-                ),
-              ),
               const SizedBox(width: 12),
               Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -232,6 +229,7 @@ class _FamilyChipItem extends StatelessWidget {
           ),
         ),
       ),
+    ),
     );
   }
 }

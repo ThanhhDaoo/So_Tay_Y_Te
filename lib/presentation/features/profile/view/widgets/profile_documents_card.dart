@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../common_widgets/layout/app_layout.dart';
+import '../../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 
 class ProfileDocumentsCard extends StatelessWidget {
   const ProfileDocumentsCard({
@@ -14,24 +15,16 @@ class ProfileDocumentsCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return CleanCard(
       onTap: onTap,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(
-              color: AppColors.iceAccentCream,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.iceBorderCream, width: 1.5),
-            ),
-            alignment: Alignment.center,
-            child: const Icon(
-              Icons.folder_shared_rounded,
-              size: 24,
-              color: AppColors.primary,
-            ),
+          const PastelIconBadge(
+            icon: Icons.folder_shared_rounded,
+            iconColor: AppColors.primary,
+            backgroundColor: AppColors.iceAccentCream,
+            size: 48,
+            iconSize: 24,
           ),
           const SizedBox(width: 12),
           const Expanded(

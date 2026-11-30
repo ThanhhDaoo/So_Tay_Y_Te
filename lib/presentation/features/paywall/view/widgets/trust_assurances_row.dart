@@ -1,80 +1,76 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../common_widgets/layout/app_layout.dart';
+import '../../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 
 class TrustAssurancesRow extends StatelessWidget {
   const TrustAssurancesRow({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceLight,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: AppColors.checkboxBorder,
-          width: 1.5,
+    return CleanCard(
+      padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: const [
+            Expanded(
+              child: _TrustAssuranceTile(
+                iconAsset: 'assets/icons/ic_vault_doctor_seal.svg',
+                text: 'Bảo chứng bác sĩ & chuẩn y khoa lâm sàng',
+              ),
+            ),
+            SizedBox(width: 12),
+            Expanded(
+              child: _TrustAssuranceTile(
+                iconAsset: 'assets/icons/ic_vault_realtime_backup.svg',
+                text: 'Sao lưu tự động theo thời gian thực',
+              ),
+            ),
+          ],
         ),
+      ),
+    );
+  }
+}
+
+class _TrustAssuranceTile extends StatelessWidget {
+  const _TrustAssuranceTile({
+    required this.iconAsset,
+    required this.text,
+  });
+
+  final String iconAsset;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.iceBackground,
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              SvgPicture.asset(
-                'assets/icons/ic_vault_doctor_seal.svg',
-                width: 20,
-                height: 20,
-                colorFilter: const ColorFilter.mode(
-                  AppColors.primary,
-                  BlendMode.srcIn,
-                ),
-              ),
-              const SizedBox(width: 12),
-              const Expanded(
-                child: Text(
-                  'Bảo chứng bác sĩ & chuẩn y khoa lâm sàng',
-                  textAlign: TextAlign.left,
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.iceTextNavy,
-                    height: 1.45,
-                  ),
-                ),
-              ),
-            ],
+          PastelIconBadge(
+            svgAsset: iconAsset,
+            iconColor: AppColors.primary,
+            backgroundColor: AppColors.iceAccentCream,
+            size: 44,
+            iconSize: 20,
           ),
-          const SizedBox(height: 12),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              SvgPicture.asset(
-                'assets/icons/ic_vault_realtime_backup.svg',
-                width: 18,
-                height: 18,
-                colorFilter: const ColorFilter.mode(
-                  AppColors.primary,
-                  BlendMode.srcIn,
-                ),
-              ),
-              const SizedBox(width: 12),
-              const Expanded(
-                child: Text(
-                  'Sao lưu tự động theo thời gian thực',
-                  textAlign: TextAlign.left,
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.iceTextNavy,
-                    height: 1.45,
-                  ),
-                ),
-              ),
-            ],
+          const SizedBox(height: 10),
+          Text(
+            text,
+            textAlign: TextAlign.left,
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w500,
+              color: AppColors.iceTextNavy,
+              height: 1.4,
+            ),
           ),
         ],
       ),

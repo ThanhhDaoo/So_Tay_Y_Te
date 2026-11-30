@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../../core/config/firebase_config.dart';
 import '../../../../../core/config/supabase_config.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 
 class CloudBackendStatusBadge extends StatelessWidget {
   const CloudBackendStatusBadge({super.key});
@@ -11,61 +12,61 @@ class CloudBackendStatusBadge extends StatelessWidget {
     final hasSupabase = SupabaseConfig.isConfigured;
     final hasFirebase = FirebaseConfig.isConfigured;
 
-    return Material(
-      color: AppColors.surfaceLight,
-      borderRadius: BorderRadius.circular(12),
-      child: InkWell(
-        onTap: () => _showBackendInfoDialog(context),
+    return Container(
+      decoration: BoxDecoration(
+        color: AppColors.surfaceLight,
         borderRadius: BorderRadius.circular(12),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 44),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: AppColors.checkboxBorder,
-                width: 1.5,
-              ),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Container(
-                  width: 10,
-                  height: 10,
-                  decoration: BoxDecoration(
-                    color: (hasSupabase || hasFirebase)
-                        ? AppColors.success
-                        : AppColors.primary,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Text(
-                    hasSupabase
-                        ? 'Supabase Cloud'
-                        : hasFirebase
-                            ? 'Firebase Auth'
-                            : 'Local-First + Cloud Ready',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.iceTextNavy,
-                      height: 1.35,
+        boxShadow: AppColors.softCardShadow,
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(12),
+        child: InkWell(
+          onTap: () => _showBackendInfoDialog(context),
+          borderRadius: BorderRadius.circular(12),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 44),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 10,
+                    height: 10,
+                    decoration: BoxDecoration(
+                      color: (hasSupabase || hasFirebase)
+                          ? AppColors.success
+                          : AppColors.primary,
+                      shape: BoxShape.circle,
                     ),
                   ),
-                ),
-                const SizedBox(width: 6),
-                const Icon(
-                  Icons.info_outline_rounded,
-                  size: 18,
-                  color: AppColors.primary,
-                ),
-              ],
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Text(
+                      hasSupabase
+                          ? 'Supabase Cloud'
+                          : hasFirebase
+                              ? 'Firebase Auth'
+                              : 'Local-First + Cloud Ready',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.iceTextNavy,
+                        height: 1.35,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  const Icon(
+                    Icons.info_outline_rounded,
+                    size: 18,
+                    color: AppColors.primary,
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -80,17 +81,20 @@ class CloudBackendStatusBadge extends StatelessWidget {
         return AlertDialog(
           backgroundColor: AppColors.surfaceLight,
           surfaceTintColor: Colors.transparent,
+          elevation: 6,
+          shadowColor: const Color(0x1A1E293B),
           insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
-            side: const BorderSide(color: AppColors.checkboxBorder, width: 1.5),
           ),
           title: const Row(
             children: [
-              Icon(
-                Icons.cloud_sync_rounded,
-                color: AppColors.primary,
-                size: 26,
+              PastelIconBadge(
+                icon: Icons.cloud_sync_rounded,
+                iconColor: AppColors.primary,
+                backgroundColor: AppColors.iceAccentCream,
+                size: 44,
+                iconSize: 22,
               ),
               SizedBox(width: 12),
               Expanded(

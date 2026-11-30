@@ -180,15 +180,16 @@ class _SecuritySettingsScreenState extends State<SecuritySettingsScreen> {
                 CleanCard(
                   onTap: () =>
                       Navigator.of(context).pushNamed(AppRoutes.paywall),
-                  borderColor: AppColors.primary,
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
                   child: const Row(
                     crossAxisAlignment: CrossAxisAlignment.center,
                     children: [
-                      Icon(
-                        Icons.workspace_premium_outlined,
-                        size: 28,
-                        color: AppColors.primary,
+                      PastelIconBadge(
+                        icon: Icons.workspace_premium_outlined,
+                        iconColor: AppColors.primary,
+                        backgroundColor: AppColors.iceAccentCream,
+                        size: 48,
+                        iconSize: 24,
                       ),
                       SizedBox(width: 16),
                       Expanded(
@@ -246,31 +247,50 @@ class _SecuritySettingsScreenState extends State<SecuritySettingsScreen> {
 
                 // 7. Phiên đăng nhập & Vùng Thao Tác Nguy Hiểm
                 CleanCard(
-                  borderColor: AppColors.checkboxBorder,
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'Phiên đăng nhập hiện tại',
-                        textAlign: TextAlign.left,
-                        style: TextStyle(
-                          fontSize: 20,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.iceTextNavy,
-                          height: 1.4,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      const Text(
-                        'Khi đăng xuất, dữ liệu bệnh án trên máy vẫn được giữ an toàn.',
-                        textAlign: TextAlign.left,
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w400,
-                          color: AppColors.iceTextSlate,
-                          height: 1.45,
-                        ),
+                      const Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          PastelIconBadge(
+                            icon: Icons.devices_rounded,
+                            iconColor: AppColors.primary,
+                            backgroundColor: AppColors.iceAccentCream,
+                            size: 44,
+                            iconSize: 22,
+                          ),
+                          SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Phiên đăng nhập hiện tại',
+                                  textAlign: TextAlign.left,
+                                  style: TextStyle(
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.iceTextNavy,
+                                    height: 1.4,
+                                  ),
+                                ),
+                                SizedBox(height: 4),
+                                Text(
+                                  'Khi đăng xuất, dữ liệu bệnh án trên máy vẫn được giữ an toàn.',
+                                  textAlign: TextAlign.left,
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.w400,
+                                    color: AppColors.iceTextSlate,
+                                    height: 1.45,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
                       const SizedBox(height: 16),
                       SizedBox(

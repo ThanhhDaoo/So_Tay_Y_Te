@@ -6,7 +6,8 @@ import '../../../../../core/services/user_session_manager.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/widgets/clinical_qr_code_widget.dart';
 import '../../../../../data/datasources/local/app_preferences_datasource.dart';
-import '../../../../common_widgets/layout/app_layout_tokens.dart';
+import '../../../../common_widgets/layout/app_layout.dart';
+import '../../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 import '../../viewmodel/paywall_state.dart';
 import '../../viewmodel/paywall_viewmodel.dart';
 
@@ -153,10 +154,7 @@ class _VaultProPaymentSheetState extends State<VaultProPaymentSheet> {
       child: Container(
         decoration: const BoxDecoration(
           color: AppColors.iceBackground,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-          border: Border(
-            top: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
-          ),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
         ),
         padding: EdgeInsets.fromLTRB(
           AppLayoutTokens.screenPadding,
@@ -194,10 +192,6 @@ class _VaultProPaymentSheetState extends State<VaultProPaymentSheet> {
                         decoration: BoxDecoration(
                           color: AppColors.reportTealSoft,
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(
-                            color: AppColors.reportTeal,
-                            width: 1.5,
-                          ),
                         ),
                         child: const Text(
                           'TEST MODE (0Đ THẬT)',
@@ -245,17 +239,8 @@ class _VaultProPaymentSheetState extends State<VaultProPaymentSheet> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Plan details summary
-                    Container(
-                      width: double.infinity,
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: AppColors.surfaceLight,
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(
-                          color: AppColors.primary,
-                          width: 1.5,
-                        ),
-                      ),
+                    CleanCard(
+                      padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -481,14 +466,8 @@ class _VaultProPaymentSheetState extends State<VaultProPaymentSheet> {
       final isMomo = _selectedMethod == 2;
       final qrData =
           'SOTAYYTE|PLAN:${widget.selectedPlan.id}|PRICE:${widget.selectedPlan.price}|METHOD:${isMomo ? "MOMO" : "VIETQR"}';
-      return Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: AppColors.surfaceLight,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.checkboxBorder, width: 1.5),
-        ),
+      return CleanCard(
+        padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -538,21 +517,17 @@ class _VaultProPaymentSheetState extends State<VaultProPaymentSheet> {
     }
 
     if (_selectedMethod == 1) {
-      return Container(
-        width: double.infinity,
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: AppColors.surfaceLight,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: AppColors.checkboxBorder, width: 1.5),
-        ),
-        child: const Row(
+      return const CleanCard(
+        padding: EdgeInsets.all(AppLayoutTokens.cardPadding),
+        child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(
-              Icons.verified_user_outlined,
-              size: 22,
-              color: AppColors.primary,
+            PastelIconBadge(
+              icon: Icons.verified_user_outlined,
+              iconColor: AppColors.primary,
+              backgroundColor: AppColors.iceAccentCream,
+              size: 44,
+              iconSize: 22,
             ),
             SizedBox(width: 12),
             Expanded(
@@ -572,21 +547,17 @@ class _VaultProPaymentSheetState extends State<VaultProPaymentSheet> {
       );
     }
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceLight,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.checkboxBorder, width: 1.5),
-      ),
-      child: const Row(
+    return const CleanCard(
+      padding: EdgeInsets.all(AppLayoutTokens.cardPadding),
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(
-            Icons.face_retouching_natural,
-            size: 22,
-            color: AppColors.primary,
+          PastelIconBadge(
+            icon: Icons.face_retouching_natural,
+            iconColor: AppColors.primary,
+            backgroundColor: AppColors.iceAccentCream,
+            size: 44,
+            iconSize: 22,
           ),
           SizedBox(width: 12),
           Expanded(
@@ -616,25 +587,26 @@ class _VaultProPaymentSheetState extends State<VaultProPaymentSheet> {
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
-      child: Material(
-        color: isSelected ? AppColors.iceAccentCream : AppColors.surfaceLight,
-        borderRadius: BorderRadius.circular(12),
-        child: InkWell(
-          onTap: _isProcessing
-              ? null
-              : () => setState(() => _selectedMethod = index),
-          borderRadius: BorderRadius.circular(12),
-          child: Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color:
-                    isSelected ? AppColors.primary : AppColors.checkboxBorder,
-                width: 1.5,
-              ),
-            ),
-            child: Row(
+      child: Container(
+        decoration: BoxDecoration(
+          color: isSelected ? AppColors.iceAccentCream : AppColors.surfaceLight,
+          borderRadius: BorderRadius.circular(14),
+          border: isSelected
+              ? Border.all(color: AppColors.primary, width: 1.5)
+              : null,
+          boxShadow: isSelected ? null : AppColors.softCardShadow,
+        ),
+        child: Material(
+          color: Colors.transparent,
+          borderRadius: BorderRadius.circular(14),
+          child: InkWell(
+            onTap: _isProcessing
+                ? null
+                : () => setState(() => _selectedMethod = index),
+            borderRadius: BorderRadius.circular(14),
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Icon(
@@ -686,6 +658,7 @@ class _VaultProPaymentSheetState extends State<VaultProPaymentSheet> {
           ),
         ),
       ),
+    ),
     );
   }
 }

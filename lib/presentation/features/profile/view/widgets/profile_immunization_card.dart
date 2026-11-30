@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../common_widgets/layout/app_layout.dart';
+import '../../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 import '../../viewmodel/profile_state.dart';
 
 class ProfileImmunizationCard extends StatelessWidget {
@@ -21,7 +22,7 @@ class ProfileImmunizationCard extends StatelessWidget {
       onTap: immunizations.length > 2
           ? () => _showAllImmunizationsSheet(context)
           : null,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -29,22 +30,20 @@ class ProfileImmunizationCard extends StatelessWidget {
             alignment: WrapAlignment.spaceBetween,
             crossAxisAlignment: WrapCrossAlignment.center,
             spacing: 8,
-            runSpacing: 4,
+            runSpacing: 8,
             children: [
-              Row(
+              const Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  SvgPicture.asset(
-                    'assets/icons/ic_prof_vaccine_syringe.svg',
-                    width: 20,
-                    height: 20,
-                    colorFilter: const ColorFilter.mode(
-                      AppColors.primary,
-                      BlendMode.srcIn,
-                    ),
+                  PastelIconBadge(
+                    svgAsset: 'assets/icons/ic_prof_vaccine_syringe.svg',
+                    iconColor: AppColors.primary,
+                    backgroundColor: AppColors.iceAccentCream,
+                    size: 44,
+                    iconSize: 22,
                   ),
-                  const SizedBox(width: 8),
-                  const Flexible(
+                  SizedBox(width: 12),
+                  Flexible(
                     child: Text(
                       'Tiêm chủng gần nhất',
                       textAlign: TextAlign.left,
@@ -139,10 +138,7 @@ class ProfileImmunizationCard extends StatelessWidget {
         ),
         decoration: const BoxDecoration(
           color: AppColors.iceBackground,
-          borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-          border: Border(
-            top: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
-          ),
+          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -214,11 +210,10 @@ class _ImmunizationTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: AppColors.iceBackground,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.checkboxBorder, width: 1.5),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -273,14 +268,10 @@ class _ImmunizationTile extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
-              color: AppColors.surfaceLight,
+              color: item.isCompleted
+                  ? AppColors.iceAccentCream
+                  : AppColors.surfaceLight,
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color: item.isCompleted
-                    ? AppColors.primary
-                    : AppColors.checkboxBorder,
-                width: 1.5,
-              ),
             ),
             child: Text(
               item.badgeLabel,

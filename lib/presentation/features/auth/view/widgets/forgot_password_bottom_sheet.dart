@@ -4,7 +4,8 @@ import 'package:flutter/services.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/utils/input_validators.dart';
 import '../../../../../domain/repositories/auth_repository.dart';
-import '../../../../common_widgets/layout/app_layout_tokens.dart';
+import '../../../../common_widgets/layout/app_layout.dart';
+import '../../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 import '../../viewmodel/login_viewmodel.dart';
 
 enum _RecoveryStep { enterIdentifier, verifyOtp, emailLinkSent, setNewPassword }
@@ -284,10 +285,7 @@ class _ForgotPasswordBottomSheetState extends State<ForgotPasswordBottomSheet> {
       ),
       decoration: const BoxDecoration(
         color: AppColors.iceBackground,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-        border: Border(
-          top: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       child: SingleChildScrollView(
         child: Column(
@@ -639,20 +637,17 @@ class _ForgotPasswordBottomSheetState extends State<ForgotPasswordBottomSheet> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: AppColors.surfaceLight,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.primary, width: 1.5),
-          ),
+        CleanCard(
+          padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(
-                Icons.mark_email_read_rounded,
-                color: AppColors.primary,
-                size: 24,
+              const PastelIconBadge(
+                icon: Icons.mark_email_read_rounded,
+                iconColor: AppColors.primary,
+                backgroundColor: AppColors.iceAccentCream,
+                size: 44,
+                iconSize: 22,
               ),
               const SizedBox(width: 12),
               Expanded(

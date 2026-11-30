@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../common_widgets/layout/app_layout.dart';
+import '../../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 
 class GuestModeCard extends StatelessWidget {
   final VoidCallback onContinueAsGuest;
@@ -15,31 +15,19 @@ class GuestModeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return CleanCard(
       backgroundColor: AppColors.surfaceLight,
-      borderColor: AppColors.checkboxBorder,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(
-                  color: AppColors.iceAccentCream,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: AppColors.iceBorderCream,
-                    width: 1.5,
-                  ),
-                ),
-                alignment: Alignment.center,
-                child: SvgPicture.asset(
-                  'assets/icons/ic_offline_bolt.svg',
-                  width: 20,
-                  height: 20,
-                ),
+              const PastelIconBadge(
+                svgAsset: 'assets/icons/ic_offline_bolt.svg',
+                iconColor: AppColors.primary,
+                backgroundColor: AppColors.iceAccentCream,
+                size: 46,
+                iconSize: 22,
               ),
               const SizedBox(width: 12),
               const Expanded(

@@ -34,12 +34,13 @@ class ProfileHeader extends StatelessWidget {
       ),
       decoration: const BoxDecoration(
         color: AppColors.surfaceLight,
-        border: Border(
-          bottom: BorderSide(
-            color: AppColors.checkboxBorder,
-            width: 1.5,
+        boxShadow: [
+          BoxShadow(
+            color: Color(0x0A1E293B),
+            blurRadius: 12,
+            offset: Offset(0, 2),
           ),
-        ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -57,8 +58,8 @@ class ProfileHeader extends StatelessWidget {
             children: [
               Image.asset(
                 'assets/images/img_sotayyte_logo.png',
-                width: 32,
-                height: 32,
+                width: 34,
+                height: 34,
                 fit: BoxFit.contain,
               ),
               const SizedBox(width: 12),

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../../core/services/user_session_manager.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../common_widgets/layout/app_layout.dart';
+import '../../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 import '../../../../routes/app_routes.dart';
 import '../../viewmodel/paywall_state.dart';
 
@@ -43,14 +44,9 @@ class VaultProActiveDashboard extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        // Clean Membership Status Card (No gradient / shadow)
-        Container(
-          padding: const EdgeInsets.all(20),
-          decoration: BoxDecoration(
-            color: AppColors.surfaceLight,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: AppColors.primary, width: 1.5),
-          ),
+        // Clean Membership Status Card (No border / soft shadow)
+        CleanCard(
+          padding: const EdgeInsets.all(AppLayoutTokens.heroCardPadding),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -61,11 +57,7 @@ class VaultProActiveDashboard extends StatelessWidget {
                 ),
                 decoration: BoxDecoration(
                   color: AppColors.iceAccentCream,
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: AppColors.iceBorderCream,
-                    width: 1.5,
-                  ),
+                  borderRadius: BorderRadius.circular(10),
                 ),
                 child: const Row(
                   mainAxisSize: MainAxisSize.min,
@@ -167,16 +159,8 @@ class VaultProActiveDashboard extends StatelessWidget {
         const SizedBox(height: AppLayoutTokens.sectionGap),
 
         // Unlocked Pro Features Hub
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: AppColors.surfaceLight,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: AppColors.checkboxBorder,
-              width: 1.5,
-            ),
-          ),
+        CleanCard(
+          padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -204,10 +188,6 @@ class VaultProActiveDashboard extends StatelessWidget {
                     decoration: BoxDecoration(
                       color: AppColors.reportTealSoft,
                       borderRadius: BorderRadius.circular(8),
-                      border: Border.all(
-                        color: AppColors.reportTeal,
-                        width: 1.5,
-                      ),
                     ),
                     child: const Text(
                       '5/5 ACTIVE',
@@ -280,27 +260,21 @@ class VaultProActiveDashboard extends StatelessWidget {
         const SizedBox(height: 24),
 
         // Plan Management & Test Reset Card (Stacked Column for 360px)
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(
-            color: AppColors.surfaceLight,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(
-              color: AppColors.checkboxBorder,
-              width: 1.5,
-            ),
-          ),
+        CleanCard(
+          padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               const Row(
                 children: [
-                  Icon(
-                    Icons.science_outlined,
-                    size: 22,
-                    color: AppColors.primary,
+                  PastelIconBadge(
+                    icon: Icons.science_outlined,
+                    iconColor: AppColors.primary,
+                    backgroundColor: AppColors.iceAccentCream,
+                    size: 44,
+                    iconSize: 22,
                   ),
-                  SizedBox(width: 8),
+                  SizedBox(width: 12),
                   Expanded(
                     child: Text(
                       'Quản Lý Gói & Công Cụ Kiểm Thử',
@@ -397,8 +371,7 @@ class VaultProActiveDashboard extends StatelessWidget {
       isScrollControlled: true,
       backgroundColor: AppColors.iceBackground,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-        side: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (ctx) {
         return SafeArea(
@@ -500,34 +473,17 @@ class _UnlockedPerkTile extends StatelessWidget {
         child: InkWell(
           onTap: onTap,
           borderRadius: BorderRadius.circular(12),
-          child: Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: AppColors.checkboxBorder,
-                width: 1.5,
-              ),
-            ),
+          child: Padding(
+            padding: const EdgeInsets.all(14),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: AppColors.reportTealSoft,
-                    borderRadius: BorderRadius.circular(10),
-                    border: Border.all(
-                      color: AppColors.reportTeal,
-                      width: 1.5,
-                    ),
-                  ),
-                  child: Icon(
-                    icon,
-                    size: 22,
-                    color: AppColors.reportTeal,
-                  ),
+                PastelIconBadge(
+                  icon: icon,
+                  iconColor: AppColors.reportTeal,
+                  backgroundColor: AppColors.reportTealSoft,
+                  size: 44,
+                  iconSize: 22,
                 ),
                 const SizedBox(width: 12),
                 Expanded(

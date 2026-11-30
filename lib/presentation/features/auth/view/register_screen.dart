@@ -10,6 +10,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/input_validators.dart';
 import '../../../../domain/entities/user_account.dart';
 import '../../../common_widgets/layout/app_layout.dart';
+import '../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 import '../../../routes/app_routes.dart';
 import '../viewmodel/register_state.dart';
 import '../viewmodel/register_viewmodel.dart';
@@ -183,7 +184,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                     icon: Icons.verified_user_outlined,
                                     bottomSpacing: AppLayoutTokens.sectionGap,
                                     child: CleanCard(
-                                      padding: const EdgeInsets.all(16),
+                                      padding: const EdgeInsets.all(
+                                        AppLayoutTokens.cardPadding,
+                                      ),
                                       child: Column(
                                         crossAxisAlignment:
                                             CrossAxisAlignment.start,
@@ -481,7 +484,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     ];
 
     return CleanCard(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -496,22 +499,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
               padding: const EdgeInsets.symmetric(vertical: 4),
               child: Row(
                 children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: AppColors.iceAccentCream,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: AppColors.iceBorderCream,
-                        width: 1.5,
-                      ),
-                    ),
-                    child: const Icon(
-                      Icons.medical_information_outlined,
-                      size: 22,
-                      color: AppColors.primary,
-                    ),
+                  const PastelIconBadge(
+                    icon: Icons.medical_information_outlined,
+                    iconColor: AppColors.primary,
+                    backgroundColor: AppColors.iceAccentCream,
+                    size: 44,
+                    iconSize: 22,
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -793,8 +786,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }) {
     return CleanCard(
       backgroundColor: AppColors.surfaceLight,
-      borderColor: AppColors.checkboxBorder,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1018,73 +1010,86 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 
   Widget _buildSocialButtons(bool isLoading) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SocialAuthButton(
-          text: 'Đăng ký nhanh với Google',
-          iconAsset: 'assets/icons/ic_google.svg',
-          iconWidth: 20,
-          iconHeight: 20,
-          height: 52,
-          onPressed: isLoading
-              ? () {}
-              : () async {
-                  final ok = await _viewModel.registerWithSocial('google');
-                  if (ok) {
-                    if (!_viewModel.state.isAwaitingOAuth &&
-                        _viewModel.state.createdAccount != null) {
-                      _showSuccessRegistrationDialog(
-                        _viewModel.state.createdAccount!,
-                      );
-                    }
-                  } else if (mounted &&
-                      _viewModel.state.errorMessage != null) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          _viewModel.state.errorMessage!,
-                          style: const TextStyle(fontSize: 16),
-                        ),
-                        backgroundColor: AppColors.error,
-                      ),
-                    );
-                  }
-                },
-        ),
-        const SizedBox(height: 12),
-        SocialAuthButton(
-          text: 'Đăng ký nhanh với Apple ID',
-          iconAsset: 'assets/icons/ic_apple_dark.svg',
-          iconWidth: 20,
-          iconHeight: 20,
-          height: 52,
-          onPressed: isLoading
-              ? () {}
-              : () async {
-                  final ok = await _viewModel.registerWithSocial('apple');
-                  if (ok) {
-                    if (!_viewModel.state.isAwaitingOAuth &&
-                        _viewModel.state.createdAccount != null) {
-                      _showSuccessRegistrationDialog(
-                        _viewModel.state.createdAccount!,
-                      );
-                    }
-                  } else if (mounted &&
-                      _viewModel.state.errorMessage != null) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          _viewModel.state.errorMessage!,
-                          style: const TextStyle(fontSize: 16),
-                        ),
-                        backgroundColor: AppColors.error,
-                      ),
-                    );
-                  }
-                },
-        ),
-      ],
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Expanded(
+            child: Semantics(
+              label: 'Đăng ký nhanh với Google',
+              child: SocialAuthButton(
+                text: 'Google',
+                iconAsset: 'assets/icons/ic_google.svg',
+                iconWidth: 20,
+                iconHeight: 20,
+                height: 52,
+                onPressed: isLoading
+                    ? () {}
+                    : () async {
+                        final ok =
+                            await _viewModel.registerWithSocial('google');
+                        if (ok) {
+                          if (!_viewModel.state.isAwaitingOAuth &&
+                              _viewModel.state.createdAccount != null) {
+                            _showSuccessRegistrationDialog(
+                              _viewModel.state.createdAccount!,
+                            );
+                          }
+                        } else if (mounted &&
+                            _viewModel.state.errorMessage != null) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                _viewModel.state.errorMessage!,
+                                style: const TextStyle(fontSize: 16),
+                              ),
+                              backgroundColor: AppColors.error,
+                            ),
+                          );
+                        }
+                      },
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Semantics(
+              label: 'Đăng ký nhanh với Apple ID',
+              child: SocialAuthButton(
+                text: 'Apple',
+                iconAsset: 'assets/icons/ic_apple_dark.svg',
+                iconWidth: 20,
+                iconHeight: 20,
+                height: 52,
+                onPressed: isLoading
+                    ? () {}
+                    : () async {
+                        final ok = await _viewModel.registerWithSocial('apple');
+                        if (ok) {
+                          if (!_viewModel.state.isAwaitingOAuth &&
+                              _viewModel.state.createdAccount != null) {
+                            _showSuccessRegistrationDialog(
+                              _viewModel.state.createdAccount!,
+                            );
+                          }
+                        } else if (mounted &&
+                            _viewModel.state.errorMessage != null) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                _viewModel.state.errorMessage!,
+                                style: const TextStyle(fontSize: 16),
+                              ),
+                              backgroundColor: AppColors.error,
+                            ),
+                          );
+                        }
+                      },
+              ),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -1145,41 +1150,26 @@ class _RegisterScreenState extends State<RegisterScreen> {
         return Dialog(
           insetPadding:
               const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+          elevation: 6,
+          shadowColor: const Color(0x1A1E293B),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
-            side: const BorderSide(color: AppColors.checkboxBorder, width: 1.5),
           ),
           backgroundColor: AppColors.surfaceLight,
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(20),
+            padding: const EdgeInsets.all(24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    Container(
-                      width: 48,
-                      height: 48,
-                      decoration: BoxDecoration(
-                        color: AppColors.iceAccentCream,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(
-                          color: AppColors.iceBorderCream,
-                          width: 1.5,
-                        ),
-                      ),
-                      child: Center(
-                        child: SvgPicture.asset(
-                          'assets/icons/ic_shield_check.svg',
-                          width: 24,
-                          height: 24,
-                          colorFilter: const ColorFilter.mode(
-                            AppColors.primary,
-                            BlendMode.srcIn,
-                          ),
-                        ),
-                      ),
+                    const PastelIconBadge(
+                      svgAsset: 'assets/icons/ic_shield_check.svg',
+                      iconColor: AppColors.primary,
+                      backgroundColor: AppColors.iceAccentCream,
+                      size: 48,
+                      iconSize: 24,
                     ),
                     const SizedBox(width: 12),
                     const Expanded(
@@ -1214,7 +1204,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   decoration: BoxDecoration(
                     color: AppColors.iceBackground,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: AppColors.primary, width: 1.5),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

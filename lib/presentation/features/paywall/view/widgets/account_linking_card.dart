@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../common_widgets/layout/app_layout.dart';
+import '../../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 
 class AccountLinkingCard extends StatefulWidget {
   const AccountLinkingCard({
@@ -31,8 +32,7 @@ class _AccountLinkingCardState extends State<AccountLinkingCard> {
 
     return CleanCard(
       backgroundColor: AppColors.surfaceLight,
-      borderColor: AppColors.checkboxBorder,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -44,27 +44,12 @@ class _AccountLinkingCardState extends State<AccountLinkingCard> {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Container(
-                    width: 44,
-                    height: 44,
-                    decoration: BoxDecoration(
-                      color: AppColors.iceAccentCream,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: AppColors.iceBorderCream,
-                        width: 1.5,
-                      ),
-                    ),
-                    alignment: Alignment.center,
-                    child: SvgPicture.asset(
-                      'assets/icons/ic_vault_account_link.svg',
-                      width: 20,
-                      height: 20,
-                      colorFilter: const ColorFilter.mode(
-                        AppColors.primary,
-                        BlendMode.srcIn,
-                      ),
-                    ),
+                  const PastelIconBadge(
+                    svgAsset: 'assets/icons/ic_vault_account_link.svg',
+                    iconColor: AppColors.primary,
+                    backgroundColor: AppColors.iceAccentCream,
+                    size: 44,
+                    iconSize: 20,
                   ),
                   const SizedBox(width: 12),
                   Expanded(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../common_widgets/layout/app_layout.dart';
+import '../../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 import '../../viewmodel/security_settings_state.dart';
 
 class EncryptionPrivacyCard extends StatelessWidget {
@@ -24,8 +25,7 @@ class EncryptionPrivacyCard extends StatelessWidget {
       titleColor: AppColors.iceTextNavy,
       bottomSpacing: 0,
       child: CleanCard(
-        borderColor: AppColors.checkboxBorder,
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -33,23 +33,12 @@ class EncryptionPrivacyCard extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: AppColors.iceAccentCream,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: AppColors.iceBorderCream,
-                      width: 1.5,
-                    ),
-                  ),
-                  alignment: Alignment.center,
-                  child: SvgPicture.asset(
-                    'assets/icons/ic_sec_database.svg',
-                    width: 20,
-                    height: 20,
-                  ),
+                const PastelIconBadge(
+                  svgAsset: 'assets/icons/ic_sec_database.svg',
+                  iconColor: AppColors.primary,
+                  backgroundColor: AppColors.iceAccentCream,
+                  size: 44,
+                  iconSize: 20,
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -86,10 +75,6 @@ class EncryptionPrivacyCard extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: AppColors.secSqlCipherPillBg,
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(
-                            color: AppColors.reportTeal,
-                            width: 1.5,
-                          ),
                         ),
                         child: const Text(
                           'SQLCipher 256-bit',
@@ -114,23 +99,12 @@ class EncryptionPrivacyCard extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: AppColors.iceAccentCream,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: AppColors.iceBorderCream,
-                      width: 1.5,
-                    ),
-                  ),
-                  alignment: Alignment.center,
-                  child: SvgPicture.asset(
-                    'assets/icons/ic_sec_blur_multitask.svg',
-                    width: 22,
-                    height: 20,
-                  ),
+                const PastelIconBadge(
+                  svgAsset: 'assets/icons/ic_sec_blur_multitask.svg',
+                  iconColor: AppColors.primary,
+                  backgroundColor: AppColors.iceAccentCream,
+                  size: 44,
+                  iconSize: 22,
                 ),
                 const SizedBox(width: 12),
                 const Expanded(
@@ -187,24 +161,17 @@ class EncryptionPrivacyCard extends StatelessWidget {
             ),
             const SizedBox(height: 8),
             Material(
-              color: AppColors.surfaceLight,
+              color: AppColors.iceBackground,
               borderRadius: BorderRadius.circular(12),
               child: InkWell(
                 onTap: onCopyUuid,
                 borderRadius: BorderRadius.circular(12),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: 52),
-                  child: Container(
+                  child: Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16,
                       vertical: 12,
-                    ),
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: AppColors.checkboxBorder,
-                        width: 1.5,
-                      ),
                     ),
                     child: Row(
                       children: [

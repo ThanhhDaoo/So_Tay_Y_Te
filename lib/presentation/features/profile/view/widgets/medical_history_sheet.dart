@@ -3,7 +3,8 @@ import '../../../../../core/di/injection_container.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../domain/entities/medical_event.dart';
 import '../../../../../domain/repositories/medical_record_repository.dart';
-import '../../../../common_widgets/layout/app_layout_tokens.dart';
+import '../../../../common_widgets/layout/app_layout.dart';
+import '../../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 
 class MedicalHistorySheet extends StatefulWidget {
   final String patientName;
@@ -74,10 +75,7 @@ class _MedicalHistorySheetState extends State<MedicalHistorySheet> {
       height: MediaQuery.of(context).size.height * 0.85,
       decoration: const BoxDecoration(
         color: AppColors.iceBackground,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-        border: Border(
-          top: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
-        ),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -86,13 +84,14 @@ class _MedicalHistorySheetState extends State<MedicalHistorySheet> {
             padding: const EdgeInsets.all(16),
             decoration: const BoxDecoration(
               color: AppColors.surfaceLight,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-              border: Border(
-                bottom: BorderSide(
-                  color: AppColors.checkboxBorder,
-                  width: 1.5,
+              borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+              boxShadow: [
+                BoxShadow(
+                  color: Color(0x0A1E293B),
+                  blurRadius: 12,
+                  offset: Offset(0, 2),
                 ),
-              ),
+              ],
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -163,23 +162,17 @@ class _MedicalHistorySheetState extends State<MedicalHistorySheet> {
                           24 + bottomPadding,
                         ),
                         children: [
-                          Container(
-                            padding: const EdgeInsets.all(20),
-                            decoration: BoxDecoration(
-                              color: AppColors.surfaceLight,
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(
-                                color: AppColors.checkboxBorder,
-                                width: 1.5,
-                              ),
-                            ),
-                            child: const Column(
+                          const CleanCard(
+                            padding: EdgeInsets.all(20),
+                            child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Icon(
-                                  Icons.history_edu_outlined,
-                                  size: 32,
-                                  color: AppColors.primary,
+                                PastelIconBadge(
+                                  icon: Icons.history_edu_outlined,
+                                  iconColor: AppColors.primary,
+                                  backgroundColor: AppColors.iceAccentCream,
+                                  size: 48,
+                                  iconSize: 26,
                                 ),
                                 SizedBox(height: 12),
                                 Text(
@@ -235,16 +228,13 @@ class _MedicalHistorySheetState extends State<MedicalHistorySheet> {
                                   .map(
                                     (c) => Container(
                                       padding: const EdgeInsets.symmetric(
-                                        horizontal: 12,
+                                        horizontal: 14,
                                         vertical: 8,
                                       ),
                                       decoration: BoxDecoration(
                                         color: AppColors.surfaceLight,
                                         borderRadius: BorderRadius.circular(12),
-                                        border: Border.all(
-                                          color: AppColors.checkboxBorder,
-                                          width: 1.5,
-                                        ),
+                                        boxShadow: AppColors.softCardShadow,
                                       ),
                                       child: Text(
                                         c,
@@ -274,17 +264,9 @@ class _MedicalHistorySheetState extends State<MedicalHistorySheet> {
                             ),
                             const SizedBox(height: 12),
                             for (final e in _events)
-                              Container(
+                              CleanCard(
                                 margin: const EdgeInsets.only(bottom: 16),
-                                padding: const EdgeInsets.all(16),
-                                decoration: BoxDecoration(
-                                  color: AppColors.surfaceLight,
-                                  borderRadius: BorderRadius.circular(16),
-                                  border: Border.all(
-                                    color: AppColors.checkboxBorder,
-                                    width: 1.5,
-                                  ),
-                                ),
+                                padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [

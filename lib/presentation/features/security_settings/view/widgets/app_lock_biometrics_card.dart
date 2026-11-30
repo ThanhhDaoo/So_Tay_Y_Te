@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../common_widgets/layout/app_layout.dart';
+import '../../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 import '../../viewmodel/security_settings_state.dart';
 
 class AppLockBiometricsCard extends StatelessWidget {
@@ -56,8 +56,7 @@ class AppLockBiometricsCard extends StatelessWidget {
             )
           : null,
       child: CleanCard(
-        borderColor: AppColors.checkboxBorder,
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -65,23 +64,12 @@ class AppLockBiometricsCard extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: AppColors.iceAccentCream,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: AppColors.iceBorderCream,
-                      width: 1.5,
-                    ),
-                  ),
-                  alignment: Alignment.center,
-                  child: SvgPicture.asset(
-                    'assets/icons/ic_sec_face_id.svg',
-                    width: 22,
-                    height: 22,
-                  ),
+                const PastelIconBadge(
+                  svgAsset: 'assets/icons/ic_sec_face_id.svg',
+                  iconColor: AppColors.primary,
+                  backgroundColor: AppColors.iceAccentCream,
+                  size: 44,
+                  iconSize: 22,
                 ),
                 const SizedBox(width: 12),
                 const Expanded(
@@ -129,23 +117,12 @@ class AppLockBiometricsCard extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: AppColors.iceAccentCream,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: AppColors.iceBorderCream,
-                      width: 1.5,
-                    ),
-                  ),
-                  alignment: Alignment.center,
-                  child: SvgPicture.asset(
-                    'assets/icons/ic_sec_pin_code.svg',
-                    width: 20,
-                    height: 16,
-                  ),
+                const PastelIconBadge(
+                  svgAsset: 'assets/icons/ic_sec_pin_code.svg',
+                  iconColor: AppColors.primary,
+                  backgroundColor: AppColors.iceAccentCream,
+                  size: 44,
+                  iconSize: 20,
                 ),
                 const SizedBox(width: 12),
                 Expanded(

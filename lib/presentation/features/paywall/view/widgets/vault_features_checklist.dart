@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../common_widgets/layout/app_layout.dart';
+import '../../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 
 class VaultFeaturesChecklist extends StatelessWidget {
   const VaultFeaturesChecklist({super.key});
@@ -10,8 +10,7 @@ class VaultFeaturesChecklist extends StatelessWidget {
   Widget build(BuildContext context) {
     return CleanCard(
       backgroundColor: AppColors.surfaceLight,
-      borderColor: AppColors.checkboxBorder,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -39,10 +38,6 @@ class VaultFeaturesChecklist extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: AppColors.iceAccentCream,
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: AppColors.iceBorderCream,
-                    width: 1.5,
-                  ),
                 ),
                 child: const Text(
                   '5 TÍNH NĂNG MỞ KHÓA',
@@ -108,27 +103,12 @@ class _FeatureItem extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-            color: AppColors.iceAccentCream,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: AppColors.iceBorderCream,
-              width: 1.5,
-            ),
-          ),
-          alignment: Alignment.center,
-          child: SvgPicture.asset(
-            iconAsset,
-            width: 20,
-            height: 20,
-            colorFilter: const ColorFilter.mode(
-              AppColors.primary,
-              BlendMode.srcIn,
-            ),
-          ),
+        PastelIconBadge(
+          svgAsset: iconAsset,
+          iconColor: AppColors.primary,
+          backgroundColor: AppColors.iceAccentCream,
+          size: 44,
+          iconSize: 20,
         ),
         const SizedBox(width: 12),
         Expanded(

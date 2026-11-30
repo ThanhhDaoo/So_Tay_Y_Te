@@ -7,6 +7,7 @@ import '../../../../core/config/supabase_config.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/input_validators.dart';
 import '../../../common_widgets/layout/app_layout.dart';
+import '../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 import '../../../routes/app_routes.dart';
 import '../viewmodel/login_viewmodel.dart';
 import 'widgets/auth_ambient_background.dart';
@@ -205,7 +206,9 @@ class _LoginScreenState extends State<LoginScreen> {
                             child: AuthAnimatedEntrance(
                               delay: const Duration(milliseconds: 140),
                               child: CleanCard(
-                                padding: const EdgeInsets.all(16),
+                                padding: const EdgeInsets.all(
+                                  AppLayoutTokens.cardPadding,
+                                ),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
@@ -437,54 +440,75 @@ class _LoginScreenState extends State<LoginScreen> {
                 },
         ),
         const SizedBox(height: 12),
-        SocialAuthButton(
-          text: 'Đăng nhập với Google',
-          iconAsset: 'assets/icons/ic_google.svg',
-          iconWidth: 20,
-          iconHeight: 20,
-          height: 52,
-          onPressed: isLoading
-              ? () {}
-              : () async {
-                  final ok = await _viewModel.signInWithSocial('google');
-                  if (ok) {
-                    if (!_viewModel.state.isAwaitingOAuth &&
-                        _viewModel.state.loggedInUser != null) {
-                      await _handleLoginSuccess();
-                    }
-                  } else if (mounted && _viewModel.state.errorMessage != null) {
-                    _showSocialAuthNotice(
-                      context,
-                      title: 'Đăng nhập Google Account',
-                      message: _viewModel.state.errorMessage!,
-                    );
-                  }
-                },
-        ),
-        const SizedBox(height: 12),
-        SocialAuthButton(
-          text: 'Đăng nhập với Apple',
-          iconAsset: 'assets/icons/ic_apple_dark.svg',
-          iconWidth: 20,
-          iconHeight: 20,
-          height: 52,
-          onPressed: isLoading
-              ? () {}
-              : () async {
-                  final ok = await _viewModel.signInWithSocial('apple');
-                  if (ok) {
-                    if (!_viewModel.state.isAwaitingOAuth &&
-                        _viewModel.state.loggedInUser != null) {
-                      await _handleLoginSuccess();
-                    }
-                  } else if (mounted && _viewModel.state.errorMessage != null) {
-                    _showSocialAuthNotice(
-                      context,
-                      title: 'Đăng nhập Apple ID',
-                      message: _viewModel.state.errorMessage!,
-                    );
-                  }
-                },
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: Semantics(
+                  label: 'Đăng nhập với Google',
+                  child: SocialAuthButton(
+                    text: 'Google',
+                    iconAsset: 'assets/icons/ic_google.svg',
+                    iconWidth: 20,
+                    iconHeight: 20,
+                    height: 52,
+                    onPressed: isLoading
+                        ? () {}
+                        : () async {
+                            final ok =
+                                await _viewModel.signInWithSocial('google');
+                            if (ok) {
+                              if (!_viewModel.state.isAwaitingOAuth &&
+                                  _viewModel.state.loggedInUser != null) {
+                                await _handleLoginSuccess();
+                              }
+                            } else if (mounted &&
+                                _viewModel.state.errorMessage != null) {
+                              _showSocialAuthNotice(
+                                context,
+                                title: 'Đăng nhập Google Account',
+                                message: _viewModel.state.errorMessage!,
+                              );
+                            }
+                          },
+                  ),
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Semantics(
+                  label: 'Đăng nhập với Apple',
+                  child: SocialAuthButton(
+                    text: 'Apple',
+                    iconAsset: 'assets/icons/ic_apple_dark.svg',
+                    iconWidth: 20,
+                    iconHeight: 20,
+                    height: 52,
+                    onPressed: isLoading
+                        ? () {}
+                        : () async {
+                            final ok =
+                                await _viewModel.signInWithSocial('apple');
+                            if (ok) {
+                              if (!_viewModel.state.isAwaitingOAuth &&
+                                  _viewModel.state.loggedInUser != null) {
+                                await _handleLoginSuccess();
+                              }
+                            } else if (mounted &&
+                                _viewModel.state.errorMessage != null) {
+                              _showSocialAuthNotice(
+                                context,
+                                title: 'Đăng nhập Apple ID',
+                                message: _viewModel.state.errorMessage!,
+                              );
+                            }
+                          },
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ],
     );
@@ -583,6 +607,7 @@ class _LoginScreenState extends State<LoginScreen> {
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
               elevation: 0,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -599,14 +624,18 @@ class _LoginScreenState extends State<LoginScreen> {
                 : Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Text(
-                        'Đăng Nhập Ngay',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w600,
-                          color: Colors.white,
-                          height: 1.4,
+                      const Flexible(
+                        child: Text(
+                          'Đăng Nhập Ngay',
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white,
+                            height: 1.4,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 8),
@@ -745,17 +774,20 @@ class _LoginScreenState extends State<LoginScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: AppColors.surfaceLight,
         surfaceTintColor: Colors.transparent,
+        elevation: 6,
+        shadowColor: const Color(0x1A1E293B),
         insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(16),
-          side: const BorderSide(color: AppColors.checkboxBorder, width: 1.5),
         ),
         title: Row(
           children: [
-            const Icon(
-              Icons.info_outline_rounded,
-              color: AppColors.primary,
-              size: 26,
+            const PastelIconBadge(
+              icon: Icons.info_outline_rounded,
+              iconColor: AppColors.primary,
+              backgroundColor: AppColors.iceAccentCream,
+              size: 44,
+              iconSize: 22,
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -788,14 +820,10 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
               const SizedBox(height: 16),
               Container(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: AppColors.iceAccentCream,
+                  color: AppColors.iceBackground,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: AppColors.iceBorderCream,
-                    width: 1.5,
-                  ),
                 ),
                 child: const Text(
                   'Gợi ý: Bạn có thể sử dụng "Đăng nhập với Số Điện Thoại / OTP" hoặc tạo tài khoản Email để đồng bộ dữ liệu ngay lập tức.',

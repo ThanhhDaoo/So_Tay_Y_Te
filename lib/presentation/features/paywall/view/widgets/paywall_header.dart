@@ -26,12 +26,13 @@ class PaywallHeader extends StatelessWidget {
       ),
       decoration: const BoxDecoration(
         color: AppColors.surfaceLight,
-        border: Border(
-          bottom: BorderSide(
-            color: AppColors.checkboxBorder,
-            width: 1.5,
+        boxShadow: [
+          BoxShadow(
+            color: Color(0x0A1E293B),
+            blurRadius: 12,
+            offset: Offset(0, 2),
           ),
-        ),
+        ],
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,

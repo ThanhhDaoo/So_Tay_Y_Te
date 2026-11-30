@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../../core/config/supabase_config.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../common_widgets/layout/app_layout.dart';
+import '../../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 import '../../viewmodel/security_settings_state.dart';
 
 class CloudSyncCard extends StatelessWidget {
@@ -31,12 +32,6 @@ class CloudSyncCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: isConfigured ? AppColors.reportTealSoft : AppColors.iceAllergyBg,
           borderRadius: BorderRadius.circular(8),
-          border: Border.all(
-            color: isConfigured
-                ? AppColors.reportTeal
-                : AppColors.iceAllergyBorder,
-            width: 1.5,
-          ),
         ),
         child: Text(
           isConfigured ? 'RLS SECURE' : 'OFFLINE-FIRST',
@@ -51,31 +46,19 @@ class CloudSyncCard extends StatelessWidget {
         ),
       ),
       child: CleanCard(
-        borderColor: AppColors.checkboxBorder,
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: AppColors.reportTealSoft,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: AppColors.reportTeal,
-                      width: 1.5,
-                    ),
-                  ),
-                  alignment: Alignment.center,
-                  child: const Icon(
-                    Icons.storage_rounded,
-                    size: 22,
-                    color: AppColors.reportTeal,
-                  ),
+                const PastelIconBadge(
+                  icon: Icons.storage_rounded,
+                  iconColor: AppColors.reportTeal,
+                  backgroundColor: AppColors.reportTealSoft,
+                  size: 44,
+                  iconSize: 22,
                 ),
                 const SizedBox(width: 12),
                 Expanded(
