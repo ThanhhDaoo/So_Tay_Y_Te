@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../common_widgets/layout/app_layout.dart';
+import '../../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 
-/// Thanh trạng thái lưu trữ mã hóa E2EE chuẩn Trợ năng cho người lớn tuổi:
-/// Nền trắng rõ nét, viền 1.5px, cỡ chữ >= 16px, không đổ bóng mờ.
+/// Thanh trạng thái lưu trữ mã hóa E2EE chuẩn Modern Healthcare:
+/// Nền trắng sạch, đổ bóng siêu mịn, icon nền Pastel, chữ >= 16px.
 class SecurityStorageBanner extends StatelessWidget {
   const SecurityStorageBanner({
     super.key,
@@ -24,35 +24,19 @@ class SecurityStorageBanner extends StatelessWidget {
     return CleanCard(
       onTap: () => _showStorageDetailSheet(context),
       backgroundColor: AppColors.surfaceLight,
-      borderColor: AppColors.checkboxBorder,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: AppColors.reportTealSoft,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: AppColors.reportTeal,
-                    width: 1.5,
-                  ),
-                ),
-                alignment: Alignment.center,
-                child: SvgPicture.asset(
-                  'assets/icons/ic_doc_e2ee_shield.svg',
-                  width: 20,
-                  height: 22,
-                  colorFilter: const ColorFilter.mode(
-                    AppColors.reportTeal,
-                    BlendMode.srcIn,
-                  ),
-                ),
+              const PastelIconBadge(
+                svgAsset: 'assets/icons/ic_doc_e2ee_shield.svg',
+                iconColor: AppColors.reportTeal,
+                backgroundColor: AppColors.reportTealSoft,
+                size: 46,
+                iconSize: 22,
               ),
               const SizedBox(width: 16),
               Expanded(
@@ -83,10 +67,6 @@ class SecurityStorageBanner extends StatelessWidget {
                           decoration: BoxDecoration(
                             color: AppColors.reportTealSoft,
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(
-                              color: AppColors.reportTeal,
-                              width: 1.5,
-                            ),
                           ),
                           child: const Text(
                             '256-bit AES',
@@ -148,9 +128,7 @@ class SecurityStorageBanner extends StatelessWidget {
         decoration: const BoxDecoration(
           color: AppColors.iceBackground,
           borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-          border: Border(
-            top: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
-          ),
+          boxShadow: AppColors.softCardShadow,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -221,8 +199,7 @@ class SecurityStorageBanner extends StatelessWidget {
             const SizedBox(height: 16),
             CleanCard(
               backgroundColor: AppColors.surfaceLight,
-              borderColor: AppColors.checkboxBorder,
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(20),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

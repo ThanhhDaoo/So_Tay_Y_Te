@@ -150,9 +150,7 @@ class _ShareDoctorQrModalState extends State<ShareDoctorQrModal> {
       decoration: const BoxDecoration(
         color: AppColors.iceBackground,
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-        border: Border(
-          top: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
-        ),
+        boxShadow: AppColors.softCardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -163,9 +161,13 @@ class _ShareDoctorQrModalState extends State<ShareDoctorQrModal> {
             decoration: const BoxDecoration(
               color: AppColors.surfaceLight,
               borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-              border: Border(
-                bottom: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
-              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Color(0x0A1E293B),
+                  blurRadius: 12,
+                  offset: Offset(0, 2),
+                ),
+              ],
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
@@ -235,22 +237,15 @@ class _ShareDoctorQrModalState extends State<ShareDoctorQrModal> {
                   decoration: BoxDecoration(
                     color: AppColors.surfaceLight,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: AppColors.checkboxBorder,
-                      width: 1.5,
-                    ),
+                    boxShadow: AppColors.softCardShadow,
                   ),
                   child: Column(
                     children: [
                       Container(
-                        padding: const EdgeInsets.all(8),
+                        padding: const EdgeInsets.all(12),
                         decoration: BoxDecoration(
-                          color: AppColors.surfaceLight,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: AppColors.iceCardBorder,
-                            width: 1.5,
-                          ),
+                          color: AppColors.iceBackground,
+                          borderRadius: BorderRadius.circular(14),
                         ),
                         child: ClinicalQrCodeWidget(
                           data: _qrPayload,
@@ -267,10 +262,6 @@ class _ShareDoctorQrModalState extends State<ShareDoctorQrModal> {
                         decoration: BoxDecoration(
                           color: AppColors.iceAllergyBg,
                           borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: AppColors.iceAllergyBorder,
-                            width: 1.5,
-                          ),
                         ),
                         child: const Row(
                           mainAxisSize: MainAxisSize.min,
@@ -304,14 +295,11 @@ class _ShareDoctorQrModalState extends State<ShareDoctorQrModal> {
                 // PIN Access code — chữ số 28px Bold
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
                     color: AppColors.surfaceLight,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: AppColors.checkboxBorder,
-                      width: 1.5,
-                    ),
+                    boxShadow: AppColors.softCardShadow,
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -411,10 +399,7 @@ class _ShareDoctorQrModalState extends State<ShareDoctorQrModal> {
                   decoration: BoxDecoration(
                     color: AppColors.surfaceLight,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: AppColors.checkboxBorder,
-                      width: 1.5,
-                    ),
+                    boxShadow: AppColors.softCardShadow,
                   ),
                   child: Column(
                     children: [

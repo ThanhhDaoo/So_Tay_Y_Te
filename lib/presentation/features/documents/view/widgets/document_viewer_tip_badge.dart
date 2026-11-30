@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_typography.dart';
+import '../../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 
 class DocumentViewerTipBadge extends StatelessWidget {
   const DocumentViewerTipBadge({
@@ -14,29 +14,20 @@ class DocumentViewerTipBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: AppColors.iceAccentCream,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: AppColors.iceBorderCream,
-          width: 1.5,
-        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 2),
-            child: SvgPicture.asset(
-              'assets/icons/ic_doc_zoom_info.svg',
-              width: 24,
-              height: 24,
-              colorFilter: const ColorFilter.mode(
-                AppColors.primary,
-                BlendMode.srcIn,
-              ),
-            ),
+          const PastelIconBadge(
+            svgAsset: 'assets/icons/ic_doc_zoom_info.svg',
+            iconColor: AppColors.primary,
+            backgroundColor: AppColors.surfaceLight,
+            size: 44,
+            iconSize: 22,
           ),
           const SizedBox(width: 16),
           Expanded(

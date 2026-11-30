@@ -21,7 +21,6 @@ class IceChronicConditionsCard extends StatelessWidget {
           ? () => _showConditionsDetailSheet(context)
           : null,
       backgroundColor: AppColors.surfaceLight,
-      borderColor: AppColors.checkboxBorder,
       padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -34,12 +33,21 @@ class IceChronicConditionsCard extends StatelessWidget {
               Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  SvgPicture.asset(
-                    'assets/icons/ic_heart_pulse.svg',
-                    width: 20,
-                    height: 19,
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(
+                      color: AppColors.iceDangerBg,
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    alignment: Alignment.center,
+                    child: SvgPicture.asset(
+                      'assets/icons/ic_heart_pulse.svg',
+                      width: 22,
+                      height: 20,
+                    ),
                   ),
-                  const SizedBox(width: 8),
+                  const SizedBox(width: 12),
                   const Flexible(
                     child: Text(
                       'BỆNH NỀN MÃN TÍNH',
@@ -62,10 +70,6 @@ class IceChronicConditionsCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: AppColors.iceAccentCream,
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: AppColors.iceBorderCream,
-                    width: 1.5,
-                  ),
                 ),
                 child: Text(
                   conditions.isEmpty
@@ -144,9 +148,7 @@ class IceChronicConditionsCard extends StatelessWidget {
         decoration: const BoxDecoration(
           color: AppColors.iceBackground,
           borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-          border: Border(
-            top: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
-          ),
+          boxShadow: AppColors.softCardShadow,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -208,7 +210,6 @@ class IceChronicConditionsCard extends StatelessWidget {
                   final item = conditions[idx];
                   return CleanCard(
                     backgroundColor: AppColors.surfaceLight,
-                    borderColor: AppColors.checkboxBorder,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -237,12 +238,6 @@ class IceChronicConditionsCard extends StatelessWidget {
                                     ? AppColors.iceDangerBg
                                     : AppColors.iceAccentCream,
                                 borderRadius: BorderRadius.circular(8),
-                                border: Border.all(
-                                  color: item.isCriticalBadge
-                                      ? AppColors.error
-                                      : AppColors.iceBorderCream,
-                                  width: 1.5,
-                                ),
                               ),
                               child: Text(
                                 item.badgeLabel,
@@ -294,8 +289,6 @@ class _CompactConditionRow extends StatelessWidget {
     final badgeBg = item.isCriticalBadge
         ? AppColors.iceDangerBg
         : AppColors.iceAccentCream;
-    final badgeBorder =
-        item.isCriticalBadge ? AppColors.error : AppColors.iceBorderCream;
     final badgeText =
         item.isCriticalBadge ? AppColors.iceDangerText : AppColors.primary;
 
@@ -305,10 +298,6 @@ class _CompactConditionRow extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.iceBackground,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: AppColors.checkboxBorder,
-          width: 1.5,
-        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -345,10 +334,6 @@ class _CompactConditionRow extends StatelessWidget {
             decoration: BoxDecoration(
               color: badgeBg,
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(
-                color: badgeBorder,
-                width: 1.5,
-              ),
             ),
             child: Text(
               item.badgeLabel,

@@ -21,8 +21,7 @@ class IceAllergyWarningCard extends StatelessWidget {
           : null,
       backgroundColor:
           isSevere ? AppColors.iceAllergyBg : AppColors.surfaceLight,
-      borderColor:
-          isSevere ? AppColors.iceAllergyBorder : AppColors.checkboxBorder,
+      borderColor: isSevere ? AppColors.iceAllergyBorder : null,
       padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -36,38 +35,40 @@ class IceAllergyWarningCard extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Container(
-                    width: 36,
-                    height: 36,
+                    width: 44,
+                    height: 44,
                     decoration: BoxDecoration(
                       color: isSevere
                           ? AppColors.iceCriticalBadge
                           : AppColors.iceAccentCream,
-                      borderRadius: BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(14),
                     ),
                     alignment: Alignment.center,
                     child: isSevere
                         ? SvgPicture.asset(
                             'assets/icons/ic_warning_triangle.svg',
-                            width: 18,
-                            height: 16,
+                            width: 20,
+                            height: 18,
                           )
                         : const Icon(
                             Icons.shield_outlined,
                             color: AppColors.primary,
-                            size: 20,
+                            size: 22,
                           ),
                   ),
                   const SizedBox(width: 8),
-                  Text(
-                    isSevere ? 'CẢNH BÁO DỊ ỨNG' : 'THÔNG TIN DỊ ỨNG',
-                    textAlign: TextAlign.left,
-                    style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: isSevere
-                          ? AppColors.iceCriticalBadge
-                          : AppColors.primary,
-                      height: 1.4,
+                  Flexible(
+                    child: Text(
+                      isSevere ? 'CẢNH BÁO DỊ ỨNG' : 'THÔNG TIN DỊ ỨNG',
+                      textAlign: TextAlign.left,
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: isSevere
+                            ? AppColors.iceCriticalBadge
+                            : AppColors.primary,
+                        height: 1.4,
+                      ),
                     ),
                   ),
                 ],
@@ -165,9 +166,7 @@ class IceAllergyWarningCard extends StatelessWidget {
         decoration: const BoxDecoration(
           color: AppColors.iceBackground,
           borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-          border: Border(
-            top: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
-          ),
+          boxShadow: AppColors.softCardShadow,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -238,7 +237,6 @@ class IceAllergyWarningCard extends StatelessWidget {
             const SizedBox(height: 16),
             CleanCard(
               backgroundColor: AppColors.surfaceLight,
-              borderColor: AppColors.checkboxBorder,
               child: Text(
                 warning.description,
                 textAlign: TextAlign.left,

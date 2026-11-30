@@ -10,24 +10,26 @@ class VitalConfidentialityNotice extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: AppColors.reportNoticeBg,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: AppColors.iceAllergyBorder,
-          width: 1.5,
-        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 2),
+          Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: AppColors.surfaceLight,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            alignment: Alignment.center,
             child: SvgPicture.asset(
               'assets/icons/ic_report_shield_notice.svg',
               width: 22,
-              height: 26,
+              height: 24,
               fit: BoxFit.contain,
             ),
           ),

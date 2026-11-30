@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_typography.dart';
+import '../../../../common_widgets/layout/clean_card.dart';
+import '../../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 import '../../viewmodel/documents_state.dart';
 
 class DocumentPrescriptionOcrCard extends StatelessWidget {
@@ -35,44 +37,20 @@ class DocumentPrescriptionOcrCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceLight,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: AppColors.checkboxBorder,
-          width: 1.5,
-        ),
-      ),
+    return CleanCard(
+      padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 48,
-                height: 48,
-                decoration: BoxDecoration(
-                  color: AppColors.reportTealSoft,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: AppColors.reportTeal,
-                    width: 1.5,
-                  ),
-                ),
-                alignment: Alignment.center,
-                child: SvgPicture.asset(
-                  'assets/icons/ic_doc_prescription.svg',
-                  width: 22,
-                  height: 24,
-                  colorFilter: const ColorFilter.mode(
-                    AppColors.reportTeal,
-                    BlendMode.srcIn,
-                  ),
-                ),
+              const PastelIconBadge(
+                svgAsset: 'assets/icons/ic_doc_prescription.svg',
+                iconColor: AppColors.reportTeal,
+                backgroundColor: AppColors.reportTealSoft,
+                size: 48,
+                iconSize: 22,
               ),
               const SizedBox(width: 16),
               Expanded(
@@ -118,10 +96,6 @@ class DocumentPrescriptionOcrCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: AppColors.reportTealSoft,
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: AppColors.reportTeal,
-                    width: 1.5,
-                  ),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -157,10 +131,6 @@ class DocumentPrescriptionOcrCard extends StatelessWidget {
             decoration: BoxDecoration(
               color: AppColors.iceBackground,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: AppColors.checkboxBorder,
-                width: 1.5,
-              ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -177,23 +147,22 @@ class DocumentPrescriptionOcrCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 for (int i = 0; i < _drugs.length; i++) ...[
-                  Material(
-                    color: AppColors.surfaceLight,
-                    borderRadius: BorderRadius.circular(12),
-                    child: InkWell(
-                      onTap: () => onDrugTap?.call(_drugs[i].name),
+                  Container(
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceLight,
                       borderRadius: BorderRadius.circular(12),
-                      child: Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(
-                            color: AppColors.checkboxBorder,
-                            width: 1.5,
-                          ),
-                        ),
-                        child: Column(
+                      boxShadow: AppColors.softCardShadow,
+                    ),
+                    child: Material(
+                      color: Colors.transparent,
+                      borderRadius: BorderRadius.circular(12),
+                      child: InkWell(
+                        onTap: () => onDrugTap?.call(_drugs[i].name),
+                        borderRadius: BorderRadius.circular(12),
+                        child: Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(16),
+                          child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
@@ -221,6 +190,7 @@ class DocumentPrescriptionOcrCard extends StatelessWidget {
                         ),
                       ),
                     ),
+                  ),
                   ),
                   if (i < _drugs.length - 1) const SizedBox(height: 8),
                 ],

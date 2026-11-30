@@ -19,17 +19,8 @@ class AiOcrScannerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
+    return CleanCard(
       padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceLight,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: AppColors.checkboxBorder,
-          width: 1.5,
-        ),
-      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -40,16 +31,12 @@ class AiOcrScannerCard extends StatelessWidget {
             children: [
               Container(
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 4,
+                  horizontal: 10,
+                  vertical: 6,
                 ),
                 decoration: BoxDecoration(
                   color: AppColors.iceAccentCream,
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: AppColors.iceBorderCream,
-                    width: 1.5,
-                  ),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,

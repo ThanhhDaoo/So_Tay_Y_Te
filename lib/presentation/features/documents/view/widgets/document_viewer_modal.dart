@@ -55,9 +55,7 @@ class DocumentViewerModal extends StatelessWidget {
       decoration: const BoxDecoration(
         color: AppColors.iceBackground,
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-        border: Border(
-          top: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
-        ),
+        boxShadow: AppColors.softCardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -68,9 +66,13 @@ class DocumentViewerModal extends StatelessWidget {
             decoration: const BoxDecoration(
               color: AppColors.surfaceLight,
               borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-              border: Border(
-                bottom: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
-              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Color(0x0A1E293B),
+                  blurRadius: 12,
+                  offset: Offset(0, 2),
+                ),
+              ],
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -87,10 +89,6 @@ class DocumentViewerModal extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: AppColors.iceAccentCream,
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(
-                            color: AppColors.iceBorderCream,
-                            width: 1.5,
-                          ),
                         ),
                         child: Text(
                           category,
@@ -163,10 +161,7 @@ class DocumentViewerModal extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: AppColors.surfaceDark,
                     borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: AppColors.checkboxBorder,
-                      width: 1.5,
-                    ),
+                    boxShadow: AppColors.softCardShadow,
                   ),
                   clipBehavior: Clip.antiAlias,
                   child: Stack(
@@ -204,10 +199,7 @@ class DocumentViewerModal extends StatelessWidget {
                           decoration: BoxDecoration(
                             color: AppColors.surfaceLight,
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(
-                              color: AppColors.checkboxBorder,
-                              width: 1.5,
-                            ),
+                            boxShadow: AppColors.softCardShadow,
                           ),
                           child: const Row(
                             mainAxisSize: MainAxisSize.min,
@@ -239,8 +231,7 @@ class DocumentViewerModal extends StatelessWidget {
                 // File metadata
                 CleanCard(
                   backgroundColor: AppColors.surfaceLight,
-                  borderColor: AppColors.checkboxBorder,
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -272,8 +263,7 @@ class DocumentViewerModal extends StatelessWidget {
                 const SizedBox(height: 16),
                 CleanCard(
                   backgroundColor: AppColors.surfaceLight,
-                  borderColor: AppColors.checkboxBorder,
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(20),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -430,10 +420,6 @@ class DocumentViewerModal extends StatelessWidget {
                     ? AppColors.iceDangerBg
                     : AppColors.reportTealSoft,
                 borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                  color: isAlert ? AppColors.error : AppColors.success,
-                  width: 1.5,
-                ),
               ),
               child: Text(
                 status,

@@ -21,7 +21,6 @@ class A4MedicalSummaryPreview extends StatelessWidget {
     return CleanCard(
       onTap: () => _showFullA4Modal(context),
       backgroundColor: AppColors.surfaceLight,
-      borderColor: AppColors.checkboxBorder,
       padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -34,11 +33,7 @@ class A4MedicalSummaryPreview extends StatelessWidget {
                 height: 48,
                 decoration: BoxDecoration(
                   color: AppColors.iceDangerBg,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: AppColors.error,
-                    width: 1.5,
-                  ),
+                  borderRadius: BorderRadius.circular(14),
                 ),
                 alignment: Alignment.center,
                 child: SvgPicture.asset(
@@ -87,10 +82,6 @@ class A4MedicalSummaryPreview extends StatelessWidget {
             decoration: BoxDecoration(
               color: AppColors.iceBackground,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: AppColors.checkboxBorder,
-                width: 1.5,
-              ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -152,12 +143,6 @@ class A4MedicalSummaryPreview extends StatelessWidget {
                         ? AppColors.reportAllergyBannerBg
                         : AppColors.iceAccentCream,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: state.hasSevereAllergy
-                          ? AppColors.error
-                          : AppColors.iceBorderCream,
-                      width: 1.5,
-                    ),
                   ),
                   child: Text(
                     state.allergyBannerText,
@@ -242,9 +227,7 @@ class A4MedicalSummaryPreview extends StatelessWidget {
         decoration: const BoxDecoration(
           color: AppColors.iceBackground,
           borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-          border: Border(
-            top: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
-          ),
+          boxShadow: AppColors.softCardShadow,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -254,12 +237,13 @@ class A4MedicalSummaryPreview extends StatelessWidget {
               decoration: const BoxDecoration(
                 color: AppColors.surfaceLight,
                 borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-                border: Border(
-                  bottom: BorderSide(
-                    color: AppColors.checkboxBorder,
-                    width: 1.5,
+                boxShadow: [
+                  BoxShadow(
+                    color: Color(0x0A1E293B),
+                    blurRadius: 12,
+                    offset: Offset(0, 2),
                   ),
-                ),
+                ],
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -355,14 +339,11 @@ class _FullA4SheetDocument extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: AppColors.surfaceLight,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: AppColors.checkboxBorder,
-          width: 1.5,
-        ),
+        boxShadow: AppColors.softCardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -456,10 +437,6 @@ class _FullA4SheetDocument extends StatelessWidget {
             decoration: BoxDecoration(
               color: AppColors.iceBackground,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: AppColors.checkboxBorder,
-                width: 1.5,
-              ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -505,12 +482,6 @@ class _FullA4SheetDocument extends StatelessWidget {
                   ? AppColors.reportAllergyBannerBg
                   : AppColors.iceAccentCream,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: state.hasSevereAllergy
-                    ? AppColors.error
-                    : AppColors.iceBorderCream,
-                width: 1.5,
-              ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

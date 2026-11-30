@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/theme/app_typography.dart';
+import '../../../../common_widgets/layout/clean_card.dart';
 import '../../viewmodel/vital_reports_state.dart';
 
 /// Thẻ ngữ cảnh báo cáo lâm sàng & Bộ chọn chỉ số lưới 2x2 rộng rãi (chống tràn 360px).
@@ -17,17 +18,8 @@ class ClinicalContextHeaderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceLight,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: AppColors.checkboxBorder,
-          width: 1.5,
-        ),
-      ),
+    return CleanCard(
+      padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -44,10 +36,6 @@ class ClinicalContextHeaderCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: AppColors.reportTealSoft,
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: AppColors.reportTeal,
-                    width: 1.5,
-                  ),
                 ),
                 child: const Text(
                   'WHO Clinical Grade',
@@ -67,10 +55,6 @@ class ClinicalContextHeaderCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: AppColors.iceAccentCream,
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: AppColors.iceBorderCream,
-                    width: 1.5,
-                  ),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
@@ -105,11 +89,7 @@ class ClinicalContextHeaderCard extends StatelessWidget {
                 height: 48,
                 decoration: BoxDecoration(
                   color: AppColors.iceAccentCream,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: AppColors.iceBorderCream,
-                    width: 1.5,
-                  ),
+                  borderRadius: BorderRadius.circular(14),
                 ),
                 alignment: Alignment.center,
                 child: SvgPicture.asset(
@@ -153,44 +133,50 @@ class ClinicalContextHeaderCard extends StatelessWidget {
           const SizedBox(height: 16),
 
           // Lưới 2x2 rộng rãi cho 4 chỉ số sinh hiệu — không bao giờ chật trên màn 360px
-          Row(
-            children: [
-              Expanded(
-                child: _buildMetricGridButton(
-                  type: VitalMetricType.bloodPressure,
-                  label: 'Huyết áp',
-                  iconPath: 'assets/icons/ic_report_seg_bp.svg',
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: _buildMetricGridButton(
+                    type: VitalMetricType.bloodPressure,
+                    label: 'Huyết áp',
+                    iconPath: 'assets/icons/ic_report_seg_bp.svg',
+                  ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _buildMetricGridButton(
-                  type: VitalMetricType.bloodGlucose,
-                  label: 'Đường huyết',
-                  iconPath: 'assets/icons/ic_report_seg_glucose.svg',
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _buildMetricGridButton(
+                    type: VitalMetricType.bloodGlucose,
+                    label: 'Đường huyết',
+                    iconPath: 'assets/icons/ic_report_seg_glucose.svg',
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-          const SizedBox(height: 8),
-          Row(
-            children: [
-              Expanded(
-                child: _buildMetricGridButton(
-                  type: VitalMetricType.heartRate,
-                  label: 'Nhịp tim',
-                  iconPath: 'assets/icons/ic_report_seg_heart.svg',
+          const SizedBox(height: 12),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: _buildMetricGridButton(
+                    type: VitalMetricType.heartRate,
+                    label: 'Nhịp tim',
+                    iconPath: 'assets/icons/ic_report_seg_heart.svg',
+                  ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: _buildMetricGridButton(
-                  type: VitalMetricType.bmiAndWeight,
-                  label: 'BMI & Cân',
-                  iconPath: 'assets/icons/ic_report_seg_bmi.svg',
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _buildMetricGridButton(
+                    type: VitalMetricType.bmiAndWeight,
+                    label: 'BMI & Cân',
+                    iconPath: 'assets/icons/ic_report_seg_bmi.svg',
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),

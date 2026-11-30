@@ -2,9 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/widgets/clinical_qr_code_widget.dart';
+import '../../../../common_widgets/layout/clean_card.dart';
 
 /// Module mã QR tóm tắt lâm sàng khẩn cấp cho điều dưỡng & bác sĩ:
-/// Căn lề trái tiêu đề/mô tả, căn giữa khung QR, nút Outlined 52px, bỏ hoàn toàn bóng mờ.
+/// Căn lề trái tiêu đề/mô tả, căn giữa khung QR, nút Outlined 52px, đổ bóng siêu mịn.
 class IceQrModuleCard extends StatelessWidget {
   final VoidCallback onExpandQr;
   final String qrPayload;
@@ -17,17 +18,8 @@ class IceQrModuleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceLight,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: AppColors.checkboxBorder,
-          width: 1.5,
-        ),
-      ),
+    return CleanCard(
+      padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -68,12 +60,8 @@ class IceQrModuleCard extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: AppColors.surfaceLight,
+                color: AppColors.iceBackground,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: AppColors.checkboxBorder,
-                  width: 1.5,
-                ),
               ),
               child: ClinicalQrCodeWidget(
                 data: qrPayload,
@@ -150,7 +138,6 @@ Future<void> showFullScreenEmergencyQrDialog(
       insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: AppColors.checkboxBorder, width: 1.5),
       ),
       child: Padding(
         padding: const EdgeInsets.all(20),
@@ -184,12 +171,8 @@ Future<void> showFullScreenEmergencyQrDialog(
               child: Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: AppColors.surfaceLight,
+                  color: AppColors.iceBackground,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: AppColors.checkboxBorder,
-                    width: 1.5,
-                  ),
                 ),
                 child: ClinicalQrCodeWidget(
                   data: qrPayload,

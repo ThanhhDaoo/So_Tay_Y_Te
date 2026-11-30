@@ -275,9 +275,7 @@ class _AiOcrScannerModalState extends State<AiOcrScannerModal>
       decoration: const BoxDecoration(
         color: AppColors.iceBackground,
         borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-        border: Border(
-          top: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
-        ),
+        boxShadow: AppColors.softCardShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -288,9 +286,13 @@ class _AiOcrScannerModalState extends State<AiOcrScannerModal>
             decoration: const BoxDecoration(
               color: AppColors.surfaceLight,
               borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-              border: Border(
-                bottom: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
-              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Color(0x0A1E293B),
+                  blurRadius: 12,
+                  offset: Offset(0, 2),
+                ),
+              ],
             ),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
@@ -357,13 +359,10 @@ class _AiOcrScannerModalState extends State<AiOcrScannerModal>
                 decoration: BoxDecoration(
                   color: AppColors.surfaceLight,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(
-                    color: _isDone ? AppColors.success : AppColors.checkboxBorder,
-                    width: 1.5,
-                  ),
+                  boxShadow: AppColors.softCardShadow,
                 ),
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: BorderRadius.circular(16),
                   child: _isDone
                       ? SingleChildScrollView(
                           padding: const EdgeInsets.all(16),
@@ -376,10 +375,6 @@ class _AiOcrScannerModalState extends State<AiOcrScannerModal>
                                 decoration: BoxDecoration(
                                   color: AppColors.reportTealSoft,
                                   borderRadius: BorderRadius.circular(12),
-                                  border: Border.all(
-                                    color: AppColors.success,
-                                    width: 1.5,
-                                  ),
                                 ),
                                 child: const Row(
                                   children: [
@@ -464,10 +459,7 @@ class _AiOcrScannerModalState extends State<AiOcrScannerModal>
                               decoration: BoxDecoration(
                                 color: AppColors.surfaceLight,
                                 borderRadius: BorderRadius.circular(16),
-                                border: Border.all(
-                                  color: AppColors.checkboxBorder,
-                                  width: 1.5,
-                                ),
+                                boxShadow: AppColors.softCardShadow,
                               ),
                               child: const Text(
                                 'Đặt thẳng toa thuốc hoặc phiếu xét nghiệm ở nơi đủ ánh sáng rồi bấm nút bên dưới.',
@@ -492,9 +484,13 @@ class _AiOcrScannerModalState extends State<AiOcrScannerModal>
             padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottomPadding),
             decoration: const BoxDecoration(
               color: AppColors.surfaceLight,
-              border: Border(
-                top: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
-              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Color(0x0D1E293B),
+                  blurRadius: 16,
+                  offset: Offset(0, -4),
+                ),
+              ],
             ),
             child: _isDone
                 ? Column(

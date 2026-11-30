@@ -1,25 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../common_widgets/layout/clean_card.dart';
 
 /// Banner thông báo chế độ cấp cứu khẩn cấp ICE ở đầu nội dung:
-/// Nền đặc rõ nét, viền 1.5px, bo góc 16px, bỏ hoàn toàn gradient và đổ bóng mờ.
+/// Nền trắng sạch, bo góc 16px, đổ bóng siêu mịn.
 class IceEmergencyBanner extends StatelessWidget {
   const IceEmergencyBanner({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: AppColors.surfaceLight,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: AppColors.checkboxBorder,
-          width: 1.5,
-        ),
-      ),
+    return CleanCard(
+      padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -36,10 +28,6 @@ class IceEmergencyBanner extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: AppColors.iceDangerBg,
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: AppColors.error,
-                    width: 1.5,
-                  ),
                 ),
                 child: const Row(
                   mainAxisSize: MainAxisSize.min,
@@ -70,10 +58,6 @@ class IceEmergencyBanner extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: AppColors.iceAccentCream,
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                    color: AppColors.iceBorderCream,
-                    width: 1.5,
-                  ),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,

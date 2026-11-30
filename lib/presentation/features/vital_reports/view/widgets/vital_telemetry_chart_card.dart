@@ -30,7 +30,6 @@ class VitalTelemetryChartCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return CleanCard(
       backgroundColor: AppColors.surfaceLight,
-      borderColor: AppColors.checkboxBorder,
       padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -91,10 +90,6 @@ class VitalTelemetryChartCard extends StatelessWidget {
               decoration: BoxDecoration(
                 color: AppColors.iceBackground,
                 borderRadius: BorderRadius.circular(16),
-                border: Border.all(
-                  color: AppColors.checkboxBorder,
-                  width: 1.5,
-                ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -147,10 +142,6 @@ class VitalTelemetryChartCard extends StatelessWidget {
                         decoration: BoxDecoration(
                           color: AppColors.reportTealSoft,
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(
-                            color: AppColors.reportTeal,
-                            width: 1.5,
-                          ),
                         ),
                         child: Text(
                           state.latestClassification,
@@ -229,12 +220,8 @@ class VitalTelemetryChartCard extends StatelessWidget {
             width: double.infinity,
             padding: const EdgeInsets.fromLTRB(8, 12, 8, 8),
             decoration: BoxDecoration(
-              color: AppColors.surfaceLight,
+              color: AppColors.iceBackground,
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: AppColors.checkboxBorder,
-                width: 1.5,
-              ),
             ),
             child: Column(
               children: [
@@ -352,9 +339,7 @@ class VitalTelemetryChartCard extends StatelessWidget {
         decoration: const BoxDecoration(
           color: AppColors.iceBackground,
           borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-          border: Border(
-            top: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
-          ),
+          boxShadow: AppColors.softCardShadow,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -427,7 +412,6 @@ class VitalTelemetryChartCard extends StatelessWidget {
               child: SingleChildScrollView(
                 child: CleanCard(
                   backgroundColor: AppColors.surfaceLight,
-                  borderColor: AppColors.checkboxBorder,
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [

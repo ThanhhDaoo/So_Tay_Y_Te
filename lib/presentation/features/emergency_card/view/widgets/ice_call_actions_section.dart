@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 import '../../viewmodel/emergency_card_state.dart';
 
-/// Cụm 3 nút gọi khẩn cấp xếp dọc 100% chiều ngang (chống tràn 360px):
-/// 1 nút chính Primary (Người thân ICE) + 2 nút phụ Outlined (Tổng đài 115 & Bác sĩ).
+/// Cụm 3 nút gọi khẩn cấp:
+/// 1 nút chính Primary full-width (Người thân ICE) + 2 nút phụ 2 cột (Tổng đài 115 & Bác sĩ).
 class IceCallActionsSection extends StatelessWidget {
   final EmergencyContactInfo primaryContact;
   final EmergencyContactInfo doctorContact;
@@ -33,24 +34,35 @@ class IceCallActionsSection extends StatelessWidget {
           onTap: onCallPrimary,
         ),
         const SizedBox(height: 12),
-        _OutlinedIceCallButton(
-          label: hotline115.label,
-          title: hotline115.name,
-          actionLabel: 'Gọi 115',
-          accentColor: AppColors.error,
-          iconAsset: 'assets/icons/ic_siren_115.svg',
-          onTap: onCall115,
-        ),
-        const SizedBox(height: 12),
-        _OutlinedIceCallButton(
-          label: doctorContact.label,
-          title: doctorContact.phone.isNotEmpty
-              ? '${doctorContact.name} • ${doctorContact.phone}'
-              : doctorContact.name,
-          actionLabel: 'Gọi bác sĩ',
-          accentColor: AppColors.primary,
-          iconAsset: 'assets/icons/ic_doctor_bag.svg',
-          onTap: onCallDoctor,
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: _OutlinedIceCallButton(
+                  label: hotline115.label,
+                  title: hotline115.name,
+                  actionLabel: 'Gọi 115',
+                  accentColor: AppColors.error,
+                  iconAsset: 'assets/icons/ic_siren_115.svg',
+                  onTap: onCall115,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _OutlinedIceCallButton(
+                  label: doctorContact.label,
+                  title: doctorContact.phone.isNotEmpty
+                      ? '${doctorContact.name} • ${doctorContact.phone}'
+                      : doctorContact.name,
+                  actionLabel: 'Gọi bác sĩ',
+                  accentColor: AppColors.primary,
+                  iconAsset: 'assets/icons/ic_doctor_bag.svg',
+                  onTap: onCallDoctor,
+                ),
+              ),
+            ],
+          ),
         ),
       ],
     );
@@ -70,29 +82,22 @@ class _PrimaryIceCallButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       color: AppColors.icePrimaryCall,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(14),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minHeight: 56),
-          child: Container(
+          child: Padding(
             padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: AppColors.primaryDark,
-                width: 1.5,
-              ),
-            ),
             child: Row(
               children: [
                 Container(
-                  width: 44,
-                  height: 44,
+                  width: 46,
+                  height: 46,
                   decoration: BoxDecoration(
                     color: AppColors.primaryDark,
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                   alignment: Alignment.center,
                   child: SvgPicture.asset(
@@ -185,101 +190,96 @@ class _OutlinedIceCallButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final pastelBg = accentColor == AppColors.error
+        ? AppColors.iceDangerBg
+        : AppColors.iceAccentCream;
+
     return Material(
       color: AppColors.surfaceLight,
-      borderRadius: BorderRadius.circular(12),
+      borderRadius: BorderRadius.circular(14),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 56),
-          child: Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: accentColor,
-                width: 1.5,
-              ),
+        borderRadius: BorderRadius.circular(14),
+        child: Container(
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: accentColor,
+              width: 1.5,
             ),
-            child: Row(
-              children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  decoration: BoxDecoration(
-                    color: accentColor == AppColors.error
-                        ? AppColors.iceDangerBg
-                        : AppColors.iceAccentCream,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Row(
+                children: [
+                  PastelIconBadge(
+                    svgAsset: iconAsset,
+                    iconColor: accentColor,
+                    backgroundColor: pastelBg,
+                    size: 44,
+                    iconSize: 20,
+                  ),
+                  const Spacer(),
+                  Icon(
+                    Icons.call_outlined,
+                    size: 20,
+                    color: accentColor,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    label,
+                    textAlign: TextAlign.left,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
                       color: accentColor,
-                      width: 1.5,
+                      height: 1.3,
                     ),
                   ),
-                  alignment: Alignment.center,
-                  child: SvgPicture.asset(
-                    iconAsset,
-                    width: 20,
-                    height: 20,
-                    colorFilter: ColorFilter.mode(
-                      accentColor,
-                      BlendMode.srcIn,
+                  const SizedBox(height: 4),
+                  Text(
+                    title,
+                    textAlign: TextAlign.left,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.iceTextNavy,
+                      height: 1.35,
                     ),
                   ),
-                ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  const SizedBox(height: 8),
+                  Row(
                     children: [
-                      Text(
-                        label,
-                        textAlign: TextAlign.left,
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          color: accentColor,
-                          height: 1.35,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        title,
-                        textAlign: TextAlign.left,
-                        style: const TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.iceTextNavy,
-                          height: 1.4,
+                      Flexible(
+                        child: Text(
+                          actionLabel,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: accentColor,
+                            height: 1.35,
+                          ),
                         ),
                       ),
                     ],
                   ),
-                ),
-                const SizedBox(width: 8),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.call_outlined,
-                      size: 20,
-                      color: accentColor,
-                    ),
-                    const SizedBox(width: 4),
-                    Text(
-                      actionLabel,
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: accentColor,
-                        height: 1.4,
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+                ],
+              ),
+            ],
           ),
         ),
       ),

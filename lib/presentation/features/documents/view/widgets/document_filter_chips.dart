@@ -152,10 +152,6 @@ class DocumentFilterChips extends StatelessWidget {
                                   ? AppColors.surfaceLight
                                   : AppColors.surfaceWarm,
                               borderRadius: BorderRadius.circular(8),
-                              border: Border.all(
-                                color: AppColors.checkboxBorder,
-                                width: 1.5,
-                              ),
                             ),
                             child: Text(
                               '${cat.count}',

@@ -18,7 +18,6 @@ class IcePatientSnapshotCard extends StatelessWidget {
     return CleanCard(
       onTap: () => _showPatientBiometricsSheet(context),
       backgroundColor: AppColors.surfaceLight,
-      borderColor: AppColors.checkboxBorder,
       padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -104,10 +103,6 @@ class IcePatientSnapshotCard extends StatelessWidget {
             decoration: BoxDecoration(
               color: AppColors.iceAccentCream,
               borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: AppColors.iceBorderCream,
-                width: 1.5,
-              ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -212,9 +207,7 @@ class IcePatientSnapshotCard extends StatelessWidget {
         decoration: const BoxDecoration(
           color: AppColors.iceBackground,
           borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-          border: Border(
-            top: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
-          ),
+          boxShadow: AppColors.softCardShadow,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -285,7 +278,6 @@ class IcePatientSnapshotCard extends StatelessWidget {
             const SizedBox(height: 16),
             CleanCard(
               backgroundColor: AppColors.surfaceLight,
-              borderColor: AppColors.checkboxBorder,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [

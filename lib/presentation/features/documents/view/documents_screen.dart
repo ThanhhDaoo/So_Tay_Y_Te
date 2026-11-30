@@ -177,33 +177,21 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
 
   Widget _buildDocumentsList(DocumentsState state) {
     if (state.totalDocCount == 0) {
-      return CleanCard(
+      return const CleanCard(
         backgroundColor: AppColors.surfaceLight,
-        borderColor: AppColors.checkboxBorder,
-        padding: const EdgeInsets.all(20),
+        padding: EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              width: 56,
-              height: 56,
-              decoration: BoxDecoration(
-                color: AppColors.iceAccentCream,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: AppColors.iceBorderCream,
-                  width: 1.5,
-                ),
-              ),
-              alignment: Alignment.center,
-              child: const Icon(
-                Icons.folder_open_outlined,
-                size: 28,
-                color: AppColors.primary,
-              ),
+            PastelIconBadge(
+              icon: Icons.folder_open_outlined,
+              iconColor: AppColors.primary,
+              backgroundColor: AppColors.iceAccentCream,
+              size: 48,
+              iconSize: 26,
             ),
-            const SizedBox(height: 16),
-            const Text(
+            SizedBox(height: 16),
+            Text(
               'Chưa Có Tài Liệu Nào',
               textAlign: TextAlign.left,
               style: TextStyle(
@@ -213,8 +201,8 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
                 height: 1.4,
               ),
             ),
-            const SizedBox(height: 8),
-            const Text(
+            SizedBox(height: 8),
+            Text(
               'Sử dụng chức năng chụp quét ở trên hoặc đính kèm ảnh khi thêm đợt khám mới.',
               textAlign: TextAlign.left,
               style: TextStyle(
@@ -240,15 +228,16 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
     if (filteredDocs.isEmpty) {
       return CleanCard(
         backgroundColor: AppColors.surfaceLight,
-        borderColor: AppColors.checkboxBorder,
         padding: const EdgeInsets.all(20),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Icon(
-              Icons.filter_alt_off_outlined,
-              size: 32,
-              color: AppColors.primary,
+            const PastelIconBadge(
+              icon: Icons.filter_alt_off_outlined,
+              iconColor: AppColors.primary,
+              backgroundColor: AppColors.iceAccentCream,
+              size: 48,
+              iconSize: 26,
             ),
             const SizedBox(height: 16),
             Text(
@@ -359,7 +348,6 @@ class _DynamicDocumentCard extends StatelessWidget {
     return CleanCard(
       onTap: onTap,
       backgroundColor: AppColors.surfaceLight,
-      borderColor: AppColors.checkboxBorder,
       padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -375,10 +363,6 @@ class _DynamicDocumentCard extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: AppColors.surfaceWarm,
                     borderRadius: BorderRadius.circular(12),
-                    border: Border.all(
-                      color: AppColors.checkboxBorder,
-                      width: 1.5,
-                    ),
                   ),
                   child: isLocalFile && File(doc.imagePath).existsSync()
                       ? Image.file(File(doc.imagePath), fit: BoxFit.cover)
@@ -408,10 +392,6 @@ class _DynamicDocumentCard extends StatelessWidget {
                           decoration: BoxDecoration(
                             color: AppColors.iceAccentCream,
                             borderRadius: BorderRadius.circular(8),
-                            border: Border.all(
-                              color: AppColors.iceBorderCream,
-                              width: 1.5,
-                            ),
                           ),
                           child: Text(
                             doc.category.label,
@@ -466,82 +446,89 @@ class _DynamicDocumentCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: onTap,
-                  icon: const Icon(
-                    Icons.visibility_outlined,
-                    size: 20,
-                    color: AppColors.primary,
-                  ),
-                  label: const Text(
-                    'Xem chi tiết',
-                    textAlign: TextAlign.center,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: onTap,
+                    icon: const Icon(
+                      Icons.visibility_outlined,
+                      size: 20,
                       color: AppColors.primary,
-                      height: 1.4,
                     ),
-                  ),
-                  style: OutlinedButton.styleFrom(
-                    backgroundColor: AppColors.surfaceLight,
-                    foregroundColor: AppColors.primary,
-                    minimumSize: const Size(0, 48),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 10,
+                    label: const Text(
+                      'Xem chi tiết',
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.primary,
+                        height: 1.4,
+                      ),
                     ),
-                    side: const BorderSide(
-                      color: AppColors.primary,
-                      width: 1.5,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor: AppColors.surfaceLight,
+                      foregroundColor: AppColors.primary,
+                      minimumSize: const Size(0, 48),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 10,
+                      ),
+                      side: const BorderSide(
+                        color: AppColors.primary,
+                        width: 1.5,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              OutlinedButton.icon(
-                onPressed: onDelete,
-                icon: const Icon(
-                  Icons.delete_outline_rounded,
-                  size: 20,
-                  color: AppColors.error,
-                ),
-                label: const Text(
-                  'Xóa',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.error,
-                    height: 1.4,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: onDelete,
+                    icon: const Icon(
+                      Icons.delete_outline_rounded,
+                      size: 20,
+                      color: AppColors.error,
+                    ),
+                    label: const Text(
+                      'Xóa',
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 16,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.error,
+                        height: 1.4,
+                      ),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      backgroundColor: AppColors.surfaceLight,
+                      foregroundColor: AppColors.error,
+                      minimumSize: const Size(0, 48),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 10,
+                      ),
+                      side: const BorderSide(
+                        color: AppColors.error,
+                        width: 1.5,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
                   ),
                 ),
-                style: OutlinedButton.styleFrom(
-                  backgroundColor: AppColors.surfaceLight,
-                  foregroundColor: AppColors.error,
-                  minimumSize: const Size(96, 48),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 10,
-                  ),
-                  side: const BorderSide(
-                    color: AppColors.error,
-                    width: 1.5,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
