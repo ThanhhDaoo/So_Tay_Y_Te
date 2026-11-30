@@ -203,8 +203,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                           AuthTextField(
                                             label: 'Số điện thoại hoặc Email',
                                             isRequired: true,
-                                            hintText:
-                                                '0912345678 hoặc ten@gmail.com',
+                                            hintText: '0912345678 hoặc email',
                                             hintColor: AppColors.iceTextSlate,
                                             prefixIconAsset:
                                                 'assets/icons/ic_contact_mail.svg',
@@ -223,8 +222,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                                 state.passwordStrength.label,
                                             trailingLabelColor:
                                                 AppColors.primary,
-                                            hintText:
-                                                'Nhập mật khẩu tối thiểu 6 ký tự',
+                                            hintText: 'Tối thiểu 6 ký tự',
                                             hintColor: AppColors.iceTextSlate,
                                             prefixIconAsset:
                                                 'assets/icons/ic_password_shield.svg',
@@ -250,8 +248,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                           AuthTextField(
                                             label: 'Xác nhận lại mật khẩu',
                                             isRequired: true,
-                                            hintText:
-                                                'Nhập lại mật khẩu bảo mật',
+                                            hintText: 'Nhập lại mật khẩu',
                                             hintColor: AppColors.iceTextSlate,
                                             prefixIconAsset:
                                                 'assets/icons/ic_lock_reset.svg',

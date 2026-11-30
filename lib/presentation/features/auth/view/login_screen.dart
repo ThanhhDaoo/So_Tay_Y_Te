@@ -215,7 +215,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                       trailingLabel: 'VD: 0912... hoặc STYT',
                                       trailingLabelColor:
                                           AppColors.iceTextSlate,
-                                      hintText: '0912345678 hoặc ten@gmail.com',
+                                      hintText: '0912345678 hoặc email',
                                       prefixIconAsset:
                                           'assets/icons/ic_badge_id.svg',
                                       controller:
@@ -226,7 +226,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                     const SizedBox(height: 16),
                                     AuthTextField(
                                       label: 'Mật khẩu hồ sơ',
-                                      hintText: 'Nhập mật khẩu bảo mật',
+                                      hintText: 'Nhập mật khẩu',
                                       prefixIconAsset:
                                           'assets/icons/ic_lock.svg',
                                       prefixIconWidth: 16,
