@@ -8,6 +8,7 @@ import '../features/documents/view/documents_screen.dart';
 import '../features/emergency_card/view/emergency_card_screen.dart';
 import '../features/health_videos/view/health_videos_screen.dart';
 import '../features/main_shell/view/main_shell_screen.dart';
+import '../features/medical_dossier/view/medical_dossier_screen.dart';
 import '../features/nutrition/view/nutrition_supplements_screen.dart';
 import '../features/paywall/view/paywall_screen.dart';
 import '../features/record_detail/view/record_detail_screen.dart';
@@ -79,8 +80,8 @@ class AppRoutes {
           builder: (_) => const MainShellScreen(initialIndex: 0),
         );
       case timeline:
-        return MaterialPageRoute(
-          builder: (_) => const MainShellScreen(initialIndex: 1),
+        return CupertinoPageRoute(
+          builder: (_) => const MedicalDossierScreen(showBottomNav: false),
         );
       case prescriptions:
         return MaterialPageRoute(

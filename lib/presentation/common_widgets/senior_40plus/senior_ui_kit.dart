@@ -104,6 +104,7 @@ class SeniorConfirmDialog {
     String confirmLabel = 'Có, xóa đi',
     Color confirmColor = AppColors.error,
     IconData icon = Icons.warning_amber_rounded,
+    IconData confirmIcon = Icons.delete_outline_rounded,
   }) async {
     final result = await showDialog<bool>(
       context: context,
@@ -183,8 +184,8 @@ class SeniorConfirmDialog {
               const SizedBox(height: 12),
               ElevatedButton.icon(
                 onPressed: () => Navigator.of(ctx).pop(true),
-                icon: const Icon(
-                  Icons.delete_outline_rounded,
+                icon: Icon(
+                  confirmIcon,
                   size: 22,
                   color: Colors.white,
                 ),
@@ -243,7 +244,7 @@ class MedVaultGlassAppBar extends StatelessWidget
   bool get _useTwoRows => onBack != null && trailing != null;
 
   @override
-  Size get preferredSize => Size.fromHeight(_useTwoRows ? 120 : 72);
+  Size get preferredSize => Size.fromHeight(_useTwoRows ? 144 : 88);
 
   @override
   Widget build(BuildContext context) {

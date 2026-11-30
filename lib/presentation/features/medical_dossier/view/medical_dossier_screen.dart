@@ -24,10 +24,12 @@ import 'widgets/special_history_notice_card.dart';
 /// (3) Dòng thời gian bệnh án
 class MedicalDossierScreen extends StatefulWidget {
   final bool showBottomNav;
+  final VoidCallback? onBack;
 
   const MedicalDossierScreen({
     super.key,
     this.showBottomNav = false,
+    this.onBack,
   });
 
   @override
@@ -193,15 +195,21 @@ class _MedicalDossierScreenState extends State<MedicalDossierScreen> {
         final activeProfile = pState.activeProfile;
         final records = tState.filteredRecords;
 
+        final canPop = Navigator.of(context).canPop();
         return Scaffold(
           backgroundColor: AppColors.iceBackground,
           appBar: MedVaultGlassAppBar(
             title: 'Hồ Sơ & Bệnh Án',
-            trailing: _OutlinedHeaderButton(
-              icon: Icons.folder_outlined,
-              label: 'Tài liệu',
-              onTap: () => Navigator.pushNamed(context, AppRoutes.documents),
-            ),
+            onBack: widget.onBack ??
+                (canPop ? () => Navigator.of(context).maybePop() : null),
+            trailing: canPop || widget.onBack != null
+                ? null
+                : _OutlinedHeaderButton(
+                    icon: Icons.folder_outlined,
+                    label: 'Tài liệu',
+                    onTap: () =>
+                        Navigator.pushNamed(context, AppRoutes.documents),
+                  ),
           ),
           body: RefreshIndicator(
             color: AppColors.primary,

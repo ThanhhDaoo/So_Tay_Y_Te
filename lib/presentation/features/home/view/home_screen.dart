@@ -365,16 +365,10 @@ class _HomeScreenState extends State<HomeScreen> {
                                 svgAsset:
                                     'assets/icons/ic_timeline_history.svg',
                                 accentColor: AppColors.primary,
-                                onTap: () {
-                                  if (widget.onSelectMainTab != null) {
-                                    widget.onSelectMainTab!(1);
-                                  } else {
-                                    Navigator.pushNamed(
-                                      context,
-                                      AppRoutes.timeline,
-                                    );
-                                  }
-                                },
+                                onTap: () => Navigator.pushNamed(
+                                  context,
+                                  AppRoutes.timeline,
+                                ),
                               ),
                             ),
                             const SizedBox(width: 16),

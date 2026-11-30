@@ -18,6 +18,7 @@ import 'package:so_tay_y_te/presentation/features/medical_dossier/view/medical_d
 import 'package:so_tay_y_te/presentation/features/nutrition/view/nutrition_supplements_screen.dart';
 import 'package:so_tay_y_te/presentation/features/paywall/view/paywall_screen.dart';
 import 'package:so_tay_y_te/presentation/features/prescriptions/view/prescriptions_screen.dart';
+import 'package:so_tay_y_te/presentation/features/profile/view/personal_health_profile_screen.dart';
 import 'package:so_tay_y_te/presentation/features/profile/view/profile_screen.dart';
 import 'package:so_tay_y_te/presentation/features/record_detail/view/record_detail_screen.dart';
 import 'package:so_tay_y_te/presentation/features/security_settings/view/app_lock_screen.dart';
@@ -81,7 +82,7 @@ void main() {
     ('LoginScreen', () => const LoginScreen()),
     ('RegisterScreen', () => const RegisterScreen()),
     ('HomeScreen', () => const HomeScreen(enableAutoMedicationPopup: false)),
-    ('MedicalDossierScreen', () => const MedicalDossierScreen(showBottomNav: false)),
+    ('MedicalDossierScreen', () => MedicalDossierScreen(showBottomNav: false, onBack: () {})),
     ('TimelineScreen', () => const TimelineScreen(showBottomNav: false)),
     ('AddRecordScreen', () => const AddRecordScreen()),
     ('RecordDetailScreen', () => const RecordDetailScreen(recordId: 'demo')),
@@ -90,6 +91,7 @@ void main() {
     ('VitalReportsScreen', () => const VitalReportsScreen()),
     ('EmergencyCardScreen', () => const EmergencyCardScreen(showBottomNav: false)),
     ('ProfileScreen', () => const ProfileScreen(showBottomNav: false)),
+    ('PersonalHealthProfileScreen', () => const PersonalHealthProfileScreen()),
     ('SecuritySettingsScreen', () => const SecuritySettingsScreen(showBottomNav: false)),
     ('AppLockScreen', () => AppLockScreen(onUnlocked: () {})),
     ('PaywallScreen', () => const PaywallScreen()),

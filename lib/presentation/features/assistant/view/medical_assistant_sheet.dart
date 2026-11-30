@@ -131,11 +131,7 @@ class _MedicalAssistantSheetState extends State<MedicalAssistantSheet> {
     Navigator.of(context).pop();
     switch (route) {
       case AssistantQuickRoute.timeline:
-        if (widget.onSwitchMainTab != null) {
-          widget.onSwitchMainTab!(1);
-        } else {
-          Navigator.of(context).pushReplacementNamed(AppRoutes.timeline);
-        }
+        Navigator.of(context).pushNamed(AppRoutes.timeline);
         break;
       case AssistantQuickRoute.prescriptions:
         if (widget.onSwitchMainTab != null) {
