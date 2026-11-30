@@ -174,9 +174,77 @@ class _SecuritySettingsScreenState extends State<SecuritySettingsScreen> {
                   onExportBackup: _viewModel.exportBackup,
                   onRestoreBackup: _viewModel.restoreBackup,
                 ),
+                const SizedBox(height: AppLayoutTokens.sectionGap),
+
+                // 6. Gói dịch vụ Sổ Tay Y Tế nâng cao
+                CleanCard(
+                  onTap: () =>
+                      Navigator.of(context).pushNamed(AppRoutes.paywall),
+                  borderColor: AppColors.primary,
+                  padding: const EdgeInsets.all(16),
+                  child: const Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Icon(
+                        Icons.workspace_premium_outlined,
+                        size: 28,
+                        color: AppColors.primary,
+                      ),
+                      SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Gói Sổ Tay Y Tế Nâng Cao',
+                              textAlign: TextAlign.left,
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w600,
+                                color: AppColors.iceTextNavy,
+                                height: 1.4,
+                              ),
+                            ),
+                            SizedBox(height: 4),
+                            Text(
+                              'Xem quyền lợi đồng bộ đám mây và lưu nhiều hồ sơ',
+                              textAlign: TextAlign.left,
+                              style: TextStyle(
+                                fontSize: 16,
+                                fontWeight: FontWeight.w400,
+                                color: AppColors.iceTextSlate,
+                                height: 1.45,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      SizedBox(width: 8),
+                      Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.arrow_forward_rounded,
+                            size: 22,
+                            color: AppColors.primary,
+                          ),
+                          Text(
+                            'Mở',
+                            style: TextStyle(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.primary,
+                              height: 1.3,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
                 const SizedBox(height: 32),
 
-                // 6. Phiên đăng nhập & Vùng Thao Tác Nguy Hiểm
+                // 7. Phiên đăng nhập & Vùng Thao Tác Nguy Hiểm
                 CleanCard(
                   borderColor: AppColors.checkboxBorder,
                   padding: const EdgeInsets.all(16),
@@ -278,6 +346,7 @@ class _SecuritySettingsScreenState extends State<SecuritySettingsScreen> {
       confirmLabel: 'Có, đăng xuất',
       confirmColor: AppColors.error,
       icon: Icons.logout_rounded,
+      confirmIcon: Icons.logout_rounded,
     );
     if (confirmed && context.mounted) {
       if (sl.isRegistered<AuthRepository>()) {

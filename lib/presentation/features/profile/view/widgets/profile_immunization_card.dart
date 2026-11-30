@@ -44,14 +44,16 @@ class ProfileImmunizationCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  const Text(
-                    'Tiêm chủng gần nhất',
-                    textAlign: TextAlign.left,
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.iceTextNavy,
-                      height: 1.4,
+                  const Flexible(
+                    child: Text(
+                      'Tiêm chủng gần nhất',
+                      textAlign: TextAlign.left,
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.iceTextNavy,
+                        height: 1.4,
+                      ),
                     ),
                   ),
                 ],

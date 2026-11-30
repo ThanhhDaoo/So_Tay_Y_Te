@@ -49,14 +49,16 @@ class ProfileAllergyWarningCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  const Text(
-                    'Tiền sử Dị ứng',
-                    textAlign: TextAlign.left,
-                    style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.iceTextNavy,
-                      height: 1.4,
+                  const Flexible(
+                    child: Text(
+                      'Tiền sử Dị ứng',
+                      textAlign: TextAlign.left,
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.iceTextNavy,
+                        height: 1.4,
+                      ),
                     ),
                   ),
                 ],
@@ -379,13 +381,15 @@ class _AllergyCompactRow extends StatelessWidget {
                   const Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(
-                        'Xem chi tiết',
-                        style: TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.primary,
-                          height: 1.4,
+                      Flexible(
+                        child: Text(
+                          'Xem chi tiết',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.primary,
+                            height: 1.4,
+                          ),
                         ),
                       ),
                       SizedBox(width: 4),

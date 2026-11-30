@@ -1,25 +1,21 @@
 import 'package:flutter/material.dart';
+import '../../../../core/di/injection_container.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/safe_avatar_image.dart';
+import '../../../../domain/repositories/auth_repository.dart';
 import '../../../common_widgets/layout/app_layout.dart';
 import '../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 import '../../../routes/app_routes.dart';
 import '../../emergency_card/view/widgets/ice_bottom_nav_bar.dart';
 import '../../main_shell/view/main_shell_screen.dart';
 import '../viewmodel/profile_viewmodel.dart';
-import 'widgets/add_family_member_sheet.dart';
-import 'widgets/edit_personal_profile_sheet.dart';
-import 'widgets/medical_history_sheet.dart';
-import 'widgets/profile_allergy_warning_card.dart';
-import 'widgets/profile_chronic_conditions_card.dart';
-import 'widgets/profile_family_switcher.dart';
+import 'personal_health_profile_screen.dart';
 import 'widgets/profile_header.dart';
-import 'widgets/profile_immunization_card.dart';
-import 'widgets/profile_patient_hero_card.dart';
-import 'widgets/profile_security_actions_bar.dart';
-import 'widgets/profile_vault_pro_banner.dart';
-import 'widgets/profile_vitals_bento_grid.dart';
 
+/// Tab "Thêm" được tinh giản còn 1 màn hình rõ ràng, thân thiện với người lớn tuổi
+/// và người không rành công nghệ:
+/// - Trên cùng: 1 thẻ tóm tắt "Hồ sơ của tôi" (bấm vào để xem/sửa chỉ số & người thân)
+/// - Bên dưới: 5 mục chức năng bằng tiếng Việt thuần, không lặp, không thuật ngữ khó hiểu.
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({
     super.key,
@@ -47,21 +43,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     super.dispose();
   }
 
-  void _showSnack(String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            message,
-            style: const TextStyle(fontSize: 16, height: 1.4),
-          ),
-          backgroundColor: AppColors.primary,
-          behavior: SnackBarBehavior.floating,
-        ),
-      );
-  }
-
   void _onSelectBottomTab(int index) {
     if (index == 3) return;
     Navigator.of(context).pushReplacement(
@@ -69,6 +50,39 @@ class _ProfileScreenState extends State<ProfileScreen> {
         builder: (_) => MainShellScreen(initialIndex: index),
       ),
     );
+  }
+
+  void _openPersonalHealthProfile() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => PersonalHealthProfileScreen(viewModel: _viewModel),
+      ),
+    );
+  }
+
+  Future<void> _confirmAndLogout() async {
+    final confirmed = await SeniorConfirmDialog.show(
+      context,
+      title: 'Đăng xuất khỏi thiết bị?',
+      message:
+          'Bạn có chắc chắn muốn đăng xuất không? Dữ liệu bệnh án trên máy vẫn được giữ nguyên an toàn.',
+      cancelLabel: 'Không, ở lại',
+      confirmLabel: 'Có, đăng xuất',
+      confirmColor: AppColors.error,
+      icon: Icons.logout_rounded,
+      confirmIcon: Icons.logout_rounded,
+    );
+    if (confirmed && mounted) {
+      if (sl.isRegistered<AuthRepository>()) {
+        await sl<AuthRepository>().logout();
+      }
+      if (mounted) {
+        Navigator.of(context).pushNamedAndRemoveUntil(
+          AppRoutes.login,
+          (route) => false,
+        );
+      }
+    }
   }
 
   @override
@@ -90,61 +104,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
           final state = _viewModel.state;
           final activeProfile = state.activeProfile;
           final isPrimary = activeProfile.id == 'primary';
-          final primaryMember = state.familyMembers.firstWhere(
-            (m) => m.id == 'primary',
-            orElse: () => state.familyMembers.first,
-          );
-          final activeChip = state.familyMembers.firstWhere(
-            (m) => m.id == state.selectedMemberId,
-            orElse: () => state.familyMembers.first,
-          );
 
           return CustomScrollView(
             slivers: [
               SliverToBoxAdapter(
                 child: ProfileHeader(
-                  activeMemberName: activeChip.name,
-                  activeAvatarAsset: activeChip.avatarAsset,
+                  activeMemberName: activeProfile.fullName,
+                  activeAvatarAsset: activeProfile.heroImageAsset,
                   isViewingFamilyMember: !isPrimary,
-                  primaryMemberName: primaryMember.name,
-                  onProfileTap: () {
-                    if (!isPrimary) {
-                      _viewModel.selectMember('primary');
-                      _showSnack(
-                        'Đã quay lại hồ sơ gốc: ${primaryMember.name}',
-                      );
-                    } else {
-                      _showSnack(
-                        'Đang xem hồ sơ gốc: ${activeProfile.fullName}',
-                      );
-                    }
-                  },
-                ),
-              ),
-              SliverPadding(
-                padding: const EdgeInsets.only(top: 16),
-                sliver: SliverToBoxAdapter(
-                  child: ProfileFamilySwitcher(
-                    members: state.familyMembers,
-                    selectedMemberId: state.selectedMemberId,
-                    onSelectMember: _viewModel.selectMember,
-                    onAddMemberTap: () => AddFamilyMemberSheet.show(
-                      context,
-                      onAdd: (name, rel, blood, [dob]) async {
-                        await _viewModel.addFamilyMember(
-                          name: name,
-                          relationship: rel,
-                          bloodType: blood,
-                          dob: dob,
-                        );
-                        _showSnack(
-                          'Đã thêm hồ sơ: $name ($rel). Chạm "Về hồ sơ gốc" để quay lại tài khoản của bạn.',
-                        );
-                      },
-                    ),
-                    onVaultProTap: () =>
-                        Navigator.of(context).pushNamed(AppRoutes.paywall),
-                  ),
                 ),
               ),
               SliverPadding(
@@ -152,261 +119,122 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   AppLayoutTokens.screenPadding,
                   16,
                   AppLayoutTokens.screenPadding,
-                  112 + bottomPadding,
+                  120 + bottomPadding,
                 ),
                 sliver: SliverList.list(
                   children: [
-                    // Khu vực 1: Danh Mục Sổ Y Tế & Cài Đặt (mục "Thêm" trên Bottom Bar)
-                    SectionContainer(
-                      title: 'Danh Mục Sổ Y Tế & Cài Đặt',
-                      subtitle:
-                          'Mở nhanh bệnh án, kho tài liệu, báo cáo sinh hiệu và bảo mật',
-                      icon: Icons.dashboard_customize_outlined,
-                      bottomSpacing: AppLayoutTokens.sectionGap,
-                      child: Column(
-                        children: [
-                          _MedicalHubDirectoryCard(
-                            title: 'Sổ Bệnh Án & Lịch Sử Khám',
-                            subtitle:
-                                'Xem lại toàn bộ đợt khám bệnh, chẩn đoán và đơn thuốc',
-                            icon: Icons.menu_book_rounded,
-                            onTap: () => Navigator.pushNamed(
-                              context,
-                              AppRoutes.timeline,
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          _MedicalHubDirectoryCard(
-                            title: 'Kho Tài Liệu Y Tế',
-                            subtitle:
-                                'Lưu trữ xét nghiệm, X-Quang & quét đơn thuốc OCR',
-                            icon: Icons.folder_shared_rounded,
-                            onTap: () => Navigator.pushNamed(
-                              context,
-                              AppRoutes.documents,
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          _MedicalHubDirectoryCard(
-                            title: 'Báo Cáo Sinh Hiệu',
-                            subtitle:
-                                'Theo dõi biểu đồ huyết áp & xuất PDF trình bác sĩ',
-                            icon: Icons.monitor_heart_outlined,
-                            onTap: () => Navigator.pushNamed(
-                              context,
-                              AppRoutes.vitalReports,
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          _MedicalHubDirectoryCard(
-                            title: 'Thẻ Cấp Cứu Khẩn Cấp (ICE)',
-                            subtitle:
-                                'Nhóm máu, dị ứng thuốc & số điện thoại cấp cứu nhanh',
-                            icon: Icons.medical_information_outlined,
-                            accentColor: AppColors.iceDangerText,
-                            accentBg: AppColors.iceDangerBg,
-                            onTap: () => Navigator.pushNamed(
-                              context,
-                              AppRoutes.emergencyCard,
-                            ),
-                          ),
-                          const SizedBox(height: 16),
-                          _MedicalHubDirectoryCard(
-                            title: 'Cài Đặt Bảo Mật',
-                            subtitle:
-                                'Khóa mã PIN, Face ID, sao lưu & đồng bộ đám mây',
-                            icon: Icons.security_rounded,
-                            onTap: () => Navigator.pushNamed(
-                              context,
-                              AppRoutes.securitySettings,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    // Khu vực 2: Thẻ định danh bệnh nhân
-                    ProfilePatientHeroCard(
-                      profile: activeProfile,
+                    // 1. Thẻ tóm tắt Hồ sơ của tôi (chạm để mở chi tiết)
+                    _MyProfileSummaryCard(
+                      fullName: activeProfile.fullName,
+                      avatarAsset: activeProfile.heroImageAsset,
+                      bloodType: activeProfile.bloodType,
+                      familyCount: state.familyMembers.length,
                       isPrimary: isPrimary,
-                      onDeleteTap: !isPrimary
-                          ? () => _confirmDeleteFamilyMember(
-                                context,
-                                activeProfile.id,
-                                activeProfile.fullName,
-                              )
-                          : null,
-                      onPickAvatar: () {
-                        if (state.isEditLocked) {
-                          _showSnack(
-                            'Hồ sơ đang bật khóa chỉnh sửa. Hãy bấm Mở khóa ở cuối trang để cập nhật.',
-                          );
-                          return;
-                        }
-                        pickAndSaveAvatar(
-                          context,
-                          onAvatarSaved: (localPath) async {
-                            if (isPrimary) {
-                              await _viewModel.updateAvatar(localPath);
-                            } else {
-                              await _viewModel.updateFamilyMemberAvatar(
-                                activeProfile.id,
-                                localPath,
-                              );
-                            }
-                            _showSnack('Đã cập nhật ảnh đại diện thành công!');
-                          },
-                        );
-                      },
-                      onEditTap: () {
-                        if (state.isEditLocked) {
-                          _showSnack(
-                            'Hồ sơ đang bật khóa chỉnh sửa. Hãy bấm Mở khóa ở cuối trang để cập nhật.',
-                          );
-                          return;
-                        }
-                        EditPersonalProfileSheet.show(
-                          context,
-                          sheetTitle: isPrimary
-                              ? 'Cập Nhật Hồ Sơ Gốc'
-                              : 'Cập Nhật Hồ Sơ: ${activeProfile.fullName}',
-                          initialFullName: activeProfile.fullName,
-                          initialDob: activeProfile.dob,
-                          initialGender: activeProfile.gender,
-                          initialBloodType: activeProfile.bloodType,
-                          initialHeight:
-                              activeProfile.heightText.replaceAll(' cm', ''),
-                          initialWeight:
-                              activeProfile.weightText.replaceAll(' kg', ''),
-                          initialEmergencyContact: activeProfile.contact,
-                          initialRegion: (activeProfile.region !=
-                                      'Chưa cập nhật' &&
-                                  !activeProfile.region.contains('@'))
-                              ? activeProfile.region
-                              : '',
-                          initialAvatarUrl: activeProfile.heroImageAsset,
-                          onAvatarChanged: (newPath) async {
-                            if (isPrimary) {
-                              await _viewModel.updateAvatar(newPath);
-                            } else {
-                              await _viewModel.updateFamilyMemberAvatar(
-                                activeProfile.id,
-                                newPath,
-                              );
-                            }
-                            _showSnack('Đã cập nhật ảnh đại diện thành công!');
-                          },
-                          initialAllergies: activeProfile.allergies
-                              .map((a) => a.title)
-                              .join(', '),
-                          initialChronicConditions: activeProfile
-                              .chronicConditions
-                              .map((c) => c.title)
-                              .join(', '),
-                          onSave: ({
-                            required fullName,
-                            allergies,
-                            bloodType,
-                            chronicConditions,
-                            dateOfBirth,
-                            emergencyContact,
-                            gender,
-                            height,
-                            organDonor,
-                            weight,
-                            region,
-                            avatarUrl,
-                          }) async {
-                            if (isPrimary) {
-                              await _viewModel.updateCurrentUserProfile(
-                                fullName: fullName,
-                                dateOfBirth: dateOfBirth,
-                                gender: gender,
-                                bloodType: bloodType,
-                                height: height,
-                                weight: weight,
-                                emergencyContact: emergencyContact,
-                                allergies: allergies,
-                                chronicConditions: chronicConditions,
-                                organDonor: organDonor,
-                                region: region,
-                                avatarUrl: avatarUrl,
-                              );
-                            } else {
-                              await _viewModel.updateFamilyMemberProfile(
-                                memberId: activeProfile.id,
-                                fullName: fullName,
-                                dateOfBirth: dateOfBirth,
-                                gender: gender,
-                                bloodType: bloodType,
-                                height: height,
-                                weight: weight,
-                                emergencyContact: emergencyContact,
-                                allergies: allergies,
-                                chronicConditions: chronicConditions,
-                                avatarUrl: avatarUrl,
-                              );
-                            }
-                          },
-                        );
-                      },
+                      onTap: _openPersonalHealthProfile,
                     ),
-                    const SizedBox(height: AppLayoutTokens.sectionGap),
+                    const SizedBox(height: 24),
 
-                    // Khu vực 3: Chỉ số cơ thể
-                    ProfileVitalsBentoGrid(profile: activeProfile),
-                    const SizedBox(height: AppLayoutTokens.sectionGap),
-
-                    // Khu vực 4: Tiền sử & Cảnh báo lâm sàng
-                    SectionContainer(
-                      title: 'Tiền sử & Cảnh báo lâm sàng',
-                      icon: Icons.assignment_ind_outlined,
-                      bottomSpacing: AppLayoutTokens.sectionGap,
-                      child: Column(
-                        children: [
-                          ProfileAllergyWarningCard(
-                            allergies: activeProfile.allergies,
-                          ),
-                          const SizedBox(height: AppLayoutTokens.cardGap),
-                          ProfileChronicConditionsCard(
-                            conditions: activeProfile.chronicConditions,
-                            onDetailTap: () => MedicalHistorySheet.show(
-                              context,
-                              patientName: activeProfile.fullName,
-                              chronicConditions: activeProfile.chronicConditions
-                                  .map((c) => c.title)
-                                  .toList(),
-                            ),
-                          ),
-                          const SizedBox(height: AppLayoutTokens.cardGap),
-                          ProfileImmunizationCard(
-                            immunizations: activeProfile.immunizations,
-                          ),
-                        ],
+                    // 2. Danh mục 5 tính năng chính bằng tiếng Việt thuần
+                    const Text(
+                      'Bạn muốn mở mục nào?',
+                      textAlign: TextAlign.left,
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.iceTextNavy,
+                        height: 1.4,
                       ),
                     ),
+                    const SizedBox(height: 16),
 
-                    // Khu vực 5: Gói nâng cấp & Bảo vệ hồ sơ
-                    SectionContainer(
-                      title: 'Gói dịch vụ & Tiện ích hồ sơ',
-                      icon: Icons.verified_user_outlined,
-                      bottomSpacing: 0,
-                      child: Column(
-                        children: [
-                          ProfileVaultProBanner(
-                            onTap: () => Navigator.of(context)
-                                .pushNamed(AppRoutes.paywall),
+                    _SimpleDirectoryCard(
+                      title: 'Thẻ Cấp Cứu Khẩn Cấp',
+                      subtitle: 'Nhóm máu, dị ứng & gọi nhanh người thân',
+                      icon: Icons.medical_information_outlined,
+                      accentColor: AppColors.iceDangerText,
+                      accentBg: AppColors.iceDangerBg,
+                      onTap: () => Navigator.pushNamed(
+                        context,
+                        AppRoutes.emergencyCard,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+
+                    _SimpleDirectoryCard(
+                      title: 'Lịch Sử Khám Bệnh',
+                      subtitle: 'Xem lại các đợt khám và đơn thuốc trước đây',
+                      icon: Icons.menu_book_rounded,
+                      onTap: () => Navigator.pushNamed(
+                        context,
+                        AppRoutes.timeline,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+
+                    _SimpleDirectoryCard(
+                      title: 'Giấy Tờ & Ảnh Toa Thuốc',
+                      subtitle: 'Lưu phiếu xét nghiệm, X-Quang & chụp toa thuốc',
+                      icon: Icons.folder_shared_rounded,
+                      onTap: () => Navigator.pushNamed(
+                        context,
+                        AppRoutes.documents,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+
+                    _SimpleDirectoryCard(
+                      title: 'Báo Cáo Gửi Bác Sĩ',
+                      subtitle: 'Xem biểu đồ huyết áp và tải file báo cáo',
+                      icon: Icons.monitor_heart_outlined,
+                      onTap: () => Navigator.pushNamed(
+                        context,
+                        AppRoutes.vitalReports,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+
+                    _SimpleDirectoryCard(
+                      title: 'Cài Đặt & Bảo Mật Máy',
+                      subtitle: 'Khóa mã PIN, sao lưu dữ liệu và tài khoản',
+                      icon: Icons.settings_outlined,
+                      onTap: () => Navigator.pushNamed(
+                        context,
+                        AppRoutes.securitySettings,
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+
+                    SizedBox(
+                      width: double.infinity,
+                      height: 52,
+                      child: OutlinedButton.icon(
+                        onPressed: _confirmAndLogout,
+                        icon: const Icon(
+                          Icons.logout_rounded,
+                          size: 22,
+                          color: AppColors.error,
+                        ),
+                        label: const Text(
+                          'Đăng xuất tài khoản',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 17,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.error,
+                            height: 1.4,
                           ),
-                          const SizedBox(height: AppLayoutTokens.cardGap),
-                          ProfileSecurityActionsBar(
-                            isEditLocked: state.isEditLocked,
-                            onToggleLock: _viewModel.toggleEditLock,
-                            onExportPdf: () => Navigator.of(context)
-                                .pushNamed(AppRoutes.vitalReports),
-                            onShareEmergency: () => Navigator.of(context)
-                                .pushNamed(AppRoutes.emergencyCard),
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          backgroundColor: AppColors.surfaceLight,
+                          foregroundColor: AppColors.error,
+                          side: const BorderSide(
+                            color: AppColors.error,
+                            width: 1.5,
                           ),
-                        ],
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
                       ),
                     ),
                   ],
@@ -418,31 +246,126 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
     );
   }
+}
 
-  Future<void> _confirmDeleteFamilyMember(
-    BuildContext context,
-    String memberId,
-    String memberName,
-  ) async {
-    final confirmed = await SeniorConfirmDialog.show(
-      context,
-      title: 'Xóa hồ sơ thành viên?',
-      message:
-          'Bạn có chắc chắn muốn xóa hồ sơ của "$memberName" không? Hồ sơ gốc của bạn vẫn được giữ nguyên an toàn.',
-      cancelLabel: 'Không, giữ lại',
-      confirmLabel: 'Có, xóa hồ sơ này',
+class _MyProfileSummaryCard extends StatelessWidget {
+  const _MyProfileSummaryCard({
+    required this.fullName,
+    required this.avatarAsset,
+    required this.bloodType,
+    required this.familyCount,
+    required this.isPrimary,
+    required this.onTap,
+  });
+
+  final String fullName;
+  final String avatarAsset;
+  final String bloodType;
+  final int familyCount;
+  final bool isPrimary;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final safeBlood = bloodType.trim().isNotEmpty && bloodType != 'Chưa rõ'
+        ? 'Nhóm máu $bloodType'
+        : 'Chạm để xem & sửa thông tin';
+
+    return CleanCard(
+      onTap: onTap,
+      padding: const EdgeInsets.all(16),
+      borderColor: AppColors.primary,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Container(
+            width: 56,
+            height: 56,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: AppColors.iceAccentCream,
+              border: Border.all(color: AppColors.primary, width: 1.5),
+            ),
+            child: ClipOval(
+              child: buildSafeAvatarImage(
+                imageSource: avatarAsset,
+                fallbackAsset: 'assets/images/img_profile_avatar.png',
+                fit: BoxFit.cover,
+              ),
+            ),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  isPrimary ? 'Hồ sơ của tôi' : 'Đang xem hồ sơ người thân',
+                  textAlign: TextAlign.left,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.primary,
+                    height: 1.35,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  fullName,
+                  textAlign: TextAlign.left,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.iceTextNavy,
+                    height: 1.35,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  familyCount > 1
+                      ? '$safeBlood • $familyCount hồ sơ gia đình'
+                      : safeBlood,
+                  textAlign: TextAlign.left,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w400,
+                    color: AppColors.iceTextSlate,
+                    height: 1.4,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          const Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                Icons.arrow_forward_rounded,
+                size: 22,
+                color: AppColors.primary,
+              ),
+              Text(
+                'Mở',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.primary,
+                  height: 1.3,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
     );
-    if (confirmed && mounted) {
-      await _viewModel.deleteFamilyMember(memberId);
-      if (mounted) {
-        _showSnack('Đã xóa hồ sơ thành viên "$memberName" thành công!');
-      }
-    }
   }
 }
 
-class _MedicalHubDirectoryCard extends StatelessWidget {
-  const _MedicalHubDirectoryCard({
+class _SimpleDirectoryCard extends StatelessWidget {
+  const _SimpleDirectoryCard({
     required this.title,
     required this.subtitle,
     required this.icon,
@@ -460,12 +383,12 @@ class _MedicalHubDirectoryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDanger = accentColor == AppColors.iceDangerText;
+
     return CleanCard(
       onTap: onTap,
       padding: const EdgeInsets.all(16),
-      borderColor: accentColor == AppColors.iceDangerText
-          ? AppColors.iceDangerText
-          : AppColors.checkboxBorder,
+      borderColor: isDanger ? AppColors.iceDangerText : AppColors.checkboxBorder,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
@@ -476,7 +399,7 @@ class _MedicalHubDirectoryCard extends StatelessWidget {
               color: accentBg,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: accentColor == AppColors.iceDangerText
+                color: isDanger
                     ? AppColors.iceDangerText
                     : AppColors.iceBorderCream,
                 width: 1.5,
@@ -496,7 +419,7 @@ class _MedicalHubDirectoryCard extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.w600,
-                    color: accentColor == AppColors.iceDangerText
+                    color: isDanger
                         ? AppColors.iceDangerText
                         : AppColors.iceTextNavy,
                     height: 1.4,
