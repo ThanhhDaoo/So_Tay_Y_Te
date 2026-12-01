@@ -129,7 +129,8 @@ class ElderCareLocalDataSourceImpl implements ElderCareLocalDataSource {
 
     final rows = await db.query(
       'daily_vitals_logs',
-      where: 'date_key = ? AND $uClause AND $mClause',
+      where:
+          "date_key = ? AND systolic > 0 AND (vital_kind IS NULL OR vital_kind IN ('blood_pressure', 'combined')) AND $uClause AND $mClause",
       whereArgs: args,
       orderBy: 'measured_at DESC',
       limit: 1,

@@ -21,14 +21,32 @@ class VitalChartPoint {
   final String dayLabel;
   final int systolic;
   final int diastolic;
+  final double? primaryValue;
+  final double? secondaryValue;
+  final String? calloutText;
   final bool isLatest;
 
   const VitalChartPoint({
     required this.dayLabel,
     required this.systolic,
     required this.diastolic,
+    this.primaryValue,
+    this.secondaryValue,
+    this.calloutText,
     this.isLatest = false,
   });
+
+  double get resolvedPrimary => primaryValue ?? systolic.toDouble();
+  double? get resolvedSecondary =>
+      secondaryValue ?? (diastolic > 0 ? diastolic.toDouble() : null);
+
+  String get resolvedCallout {
+    if (calloutText != null && calloutText!.isNotEmpty) return calloutText!;
+    final sec = resolvedSecondary;
+    if (sec != null) return '$systolic/$diastolic';
+    if (primaryValue != null) return primaryValue!.toStringAsFixed(1);
+    return '$systolic';
+  }
 }
 
 class DiagnosticEncounter {
@@ -84,6 +102,12 @@ class VitalReportsState {
   final String compliancePercent;
   final String monthlyAverageBp;
   final String monthlyAverageHeart;
+  final String monthlyAverageGlucose;
+  final String latestWeightAndHeight;
+  final String monthlyAverageBmi;
+  final String metricSummaryLine;
+  final double? profileHeightCm;
+  final double? profileWeightKg;
 
   // Chart data points
   final List<VitalChartPoint> chartPoints;
@@ -113,6 +137,12 @@ class VitalReportsState {
     this.compliancePercent = '96%',
     this.monthlyAverageBp = '119/79',
     this.monthlyAverageHeart = '73',
+    this.monthlyAverageGlucose = '--',
+    this.latestWeightAndHeight = '-- kg • -- cm',
+    this.monthlyAverageBmi = '--',
+    this.metricSummaryLine = 'TB tháng: 119/79 mmHg • Nhịp tim 73 bpm',
+    this.profileHeightCm,
+    this.profileWeightKg,
     this.chartPoints = const [
       VitalChartPoint(dayLabel: 'T2', systolic: 122, diastolic: 81),
       VitalChartPoint(dayLabel: 'T3', systolic: 125, diastolic: 82),
@@ -179,6 +209,12 @@ class VitalReportsState {
     String? compliancePercent,
     String? monthlyAverageBp,
     String? monthlyAverageHeart,
+    String? monthlyAverageGlucose,
+    String? latestWeightAndHeight,
+    String? monthlyAverageBmi,
+    String? metricSummaryLine,
+    double? profileHeightCm,
+    double? profileWeightKg,
     List<VitalChartPoint>? chartPoints,
     List<PrescriptionSummaryItem>? activePrescriptions,
     List<DiagnosticEncounter>? recentEncounters,
@@ -206,6 +242,12 @@ class VitalReportsState {
       compliancePercent: compliancePercent ?? this.compliancePercent,
       monthlyAverageBp: monthlyAverageBp ?? this.monthlyAverageBp,
       monthlyAverageHeart: monthlyAverageHeart ?? this.monthlyAverageHeart,
+      monthlyAverageGlucose: monthlyAverageGlucose ?? this.monthlyAverageGlucose,
+      latestWeightAndHeight: latestWeightAndHeight ?? this.latestWeightAndHeight,
+      monthlyAverageBmi: monthlyAverageBmi ?? this.monthlyAverageBmi,
+      metricSummaryLine: metricSummaryLine ?? this.metricSummaryLine,
+      profileHeightCm: profileHeightCm ?? this.profileHeightCm,
+      profileWeightKg: profileWeightKg ?? this.profileWeightKg,
       chartPoints: chartPoints ?? this.chartPoints,
       activePrescriptions: activePrescriptions ?? this.activePrescriptions,
       recentEncounters: recentEncounters ?? this.recentEncounters,

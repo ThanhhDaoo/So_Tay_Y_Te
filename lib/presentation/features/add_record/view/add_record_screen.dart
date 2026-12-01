@@ -34,6 +34,8 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
   late final TextEditingController _symptomsController;
   late final TextEditingController _bpController;
   late final TextEditingController _hrController;
+  late final TextEditingController _glucoseController;
+  late final TextEditingController _weightController;
 
   late DateTime _selectedDate;
   late String _selectedSpecialty;
@@ -71,6 +73,8 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
     _symptomsController = TextEditingController(text: edit?.description ?? '');
     _bpController = TextEditingController(text: edit?.bloodPressure ?? '');
     _hrController = TextEditingController(text: edit?.heartRate ?? '');
+    _glucoseController = TextEditingController(text: edit?.bloodGlucose ?? '');
+    _weightController = TextEditingController(text: edit?.weight ?? '');
 
     _selectedDate = edit?.date ?? DateTime.now();
     _selectedSpecialty = edit?.department ?? 'Khám tổng quát';
@@ -88,7 +92,9 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
     }
 
     _isVitalsExpanded = (_bpController.text.trim().isNotEmpty ||
-        _hrController.text.trim().isNotEmpty);
+        _hrController.text.trim().isNotEmpty ||
+        _glucoseController.text.trim().isNotEmpty ||
+        _weightController.text.trim().isNotEmpty);
     _isPrescriptionExpanded = _medicines.isNotEmpty;
     _isAttachmentsExpanded = _attachedFiles.isNotEmpty;
 
@@ -100,6 +106,8 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
       _symptomsController,
       _bpController,
       _hrController,
+      _glucoseController,
+      _weightController,
     ]) {
       ctrl.addListener(_markDirty);
     }
@@ -132,6 +140,8 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
     _symptomsController.dispose();
     _bpController.dispose();
     _hrController.dispose();
+    _glucoseController.dispose();
+    _weightController.dispose();
     super.dispose();
   }
 
@@ -641,6 +651,8 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
         heartRate: _hrController.text.trim(),
         spo2: widget.recordToEdit?.spo2,
         temperature: widget.recordToEdit?.temperature,
+        bloodGlucose: _glucoseController.text.trim(),
+        weight: _weightController.text.trim(),
         prescription: prescription,
         attachments: _attachedFiles,
         hospitalFee: widget.recordToEdit?.hospitalFee,
@@ -1009,9 +1021,11 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
                     _buildCollapsibleModule(
                       title: 'Chỉ Số Sinh Hiệu Đo Được',
                       subtitle: (_bpController.text.isNotEmpty ||
-                              _hrController.text.isNotEmpty)
+                              _hrController.text.isNotEmpty ||
+                              _glucoseController.text.isNotEmpty ||
+                              _weightController.text.isNotEmpty)
                           ? 'Đã nhập chỉ số đo'
-                          : 'Huyết áp, Nhịp tim',
+                          : 'Huyết áp, Nhịp tim, Đường huyết, Cân nặng',
                       icon: Icons.speed_outlined,
                       isExpanded: _isVitalsExpanded,
                       onToggle: () => setState(
@@ -1038,6 +1052,18 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
                                 label: 'Nhịp tim (bpm)',
                                 hint: 'VD: 72',
                                 validator: InputValidators.validateHeartRate,
+                              ),
+                              const SizedBox(height: 16),
+                              _buildInputField(
+                                controller: _glucoseController,
+                                label: 'Đường huyết lúc đói (mmol/L)',
+                                hint: 'VD: 5.6',
+                              ),
+                              const SizedBox(height: 16),
+                              _buildInputField(
+                                controller: _weightController,
+                                label: 'Cân nặng (kg)',
+                                hint: 'VD: 62.5',
                               ),
                             ],
                           ),

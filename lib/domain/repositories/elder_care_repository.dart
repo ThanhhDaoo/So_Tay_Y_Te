@@ -24,6 +24,27 @@ abstract class ElderCareRepository {
     bool syncToMedicalTimeline = true,
   });
 
+  Future<List<DailyVitalLog>> getRecentVitalLogs({
+    String? userId,
+    String? memberId,
+    int limit = 60,
+  });
+
+  Future<DailyVitalLog> saveDailyBloodGlucose({
+    required double mmolPerLiter,
+    String? note,
+    String? userId,
+    String? memberId,
+  });
+
+  Future<DailyVitalLog> saveDailyWeightAndHeight({
+    required double weightKg,
+    double? heightCm,
+    String? note,
+    String? userId,
+    String? memberId,
+  });
+
   // 2. Tiến độ thuốc & Việc cần làm trong ngày
   Future<TodayMedicationProgress> getTodayMedicationProgress({
     String? userId,

@@ -18,6 +18,8 @@ class MedicalEvent {
   final String? heartRate;
   final String? spo2;
   final String? temperature;
+  final String? bloodGlucose;
+  final String? weight;
   final Prescription? prescription;
   final List<String> attachments;
   final String? hospitalFee;
@@ -42,6 +44,8 @@ class MedicalEvent {
     this.heartRate,
     this.spo2,
     this.temperature,
+    this.bloodGlucose,
+    this.weight,
     this.prescription,
     this.attachments = const [],
     this.hospitalFee,

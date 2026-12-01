@@ -12,12 +12,92 @@ import 'vital_chart_painter.dart';
 class VitalTelemetryChartCard extends StatelessWidget {
   final VitalReportsState state;
   final ValueChanged<VitalTimeframe> onSelectTimeframe;
+  final VoidCallback? onRecordMetricTap;
 
   const VitalTelemetryChartCard({
     super.key,
     required this.state,
     required this.onSelectTimeframe,
+    this.onRecordMetricTap,
   });
+
+  bool get _isBmiMode =>
+      state.selectedMetric == VitalMetricType.bmiAndWeight &&
+      (state.latestUnit == 'kg/m²' ||
+          (state.profileHeightCm != null && state.profileHeightCm! > 0));
+
+  List<Widget> _buildMetricLegends() {
+    switch (state.selectedMetric) {
+      case VitalMetricType.bloodPressure:
+        return [
+          _buildLegendItem(
+            color: AppColors.reportZoneGreen,
+            label: 'Tối ưu (<120/80)',
+          ),
+          _buildLegendItem(
+            color: AppColors.reportZoneYellow,
+            label: 'Tiền THA (120–139)',
+          ),
+          _buildLegendItem(
+            color: AppColors.reportZoneRed,
+            label: 'Tăng HA (≥140/90)',
+          ),
+        ];
+      case VitalMetricType.bloodGlucose:
+        return [
+          _buildLegendItem(
+            color: AppColors.reportZoneGreen,
+            label: 'Ổn định (3.9–5.5)',
+          ),
+          _buildLegendItem(
+            color: AppColors.reportZoneYellow,
+            label: 'Tiền ĐTĐ (5.6–6.9)',
+          ),
+          _buildLegendItem(
+            color: AppColors.reportZoneRed,
+            label: 'Cao (≥7.0 mmol/L)',
+          ),
+        ];
+      case VitalMetricType.heartRate:
+        return [
+          _buildLegendItem(
+            color: AppColors.reportZoneGreen,
+            label: 'Bình thường (60–100)',
+          ),
+          _buildLegendItem(
+            color: AppColors.reportZoneYellow,
+            label: 'Nhịp chậm (<60)',
+          ),
+          _buildLegendItem(
+            color: AppColors.reportZoneRed,
+            label: 'Nhịp nhanh (>100)',
+          ),
+        ];
+      case VitalMetricType.bmiAndWeight:
+        if (_isBmiMode) {
+          return [
+            _buildLegendItem(
+              color: AppColors.reportZoneGreen,
+              label: 'Cân đối (18.5–22.9)',
+            ),
+            _buildLegendItem(
+              color: AppColors.reportZoneYellow,
+              label: 'Thừa cân (23–24.9)',
+            ),
+            _buildLegendItem(
+              color: AppColors.reportZoneRed,
+              label: 'Béo phì (≥25)',
+            ),
+          ];
+        }
+        return [
+          _buildLegendItem(
+            color: AppColors.reportZoneGreen,
+            label: 'Theo dõi cân nặng (kg)',
+          ),
+        ];
+    }
+  }
 
   String get _metricDisplayTitle => switch (state.selectedMetric) {
         VitalMetricType.bloodPressure => 'Huyết Áp Động Mạch',
@@ -193,24 +273,11 @@ class VitalTelemetryChartCard extends StatelessWidget {
           ),
           const SizedBox(height: 16),
 
-          // 3. Chú giải vùng sinh lý cỡ chữ >= 15px
+          // 3. Chú giải vùng sinh lý cỡ chữ >= 15px theo đúng chỉ số đang chọn
           Wrap(
             spacing: 16,
             runSpacing: 8,
-            children: [
-              _buildLegendItem(
-                color: AppColors.reportZoneGreen,
-                label: 'Tối ưu (<120/80)',
-              ),
-              _buildLegendItem(
-                color: AppColors.reportZoneYellow,
-                label: 'Tiền THA (120–139)',
-              ),
-              _buildLegendItem(
-                color: AppColors.reportZoneRed,
-                label: 'Tăng HA (≥140/90)',
-              ),
-            ],
+            children: _buildMetricLegends(),
           ),
           const SizedBox(height: 16),
 
@@ -223,52 +290,106 @@ class VitalTelemetryChartCard extends StatelessWidget {
               color: AppColors.iceBackground,
               borderRadius: BorderRadius.circular(16),
             ),
-            child: Column(
-              children: [
-                Expanded(
-                  child: CustomPaint(
-                    size: Size.infinite,
-                    painter: VitalChartPainter(points: state.chartPoints),
-                  ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(left: 0, right: 44, top: 8),
-                  child: Row(
-                    children: state.chartPoints.map((point) {
-                      final flex = point.dayLabel.length > 3 ? 2 : 1;
-                      return Expanded(
-                        flex: flex,
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 2),
-                            child: Text(
-                              point.dayLabel,
-                              style: TextStyle(
-                                fontSize: 14,
-                                fontWeight: point.isLatest
-                                    ? FontWeight.w700
-                                    : FontWeight.w500,
-                                color: point.isLatest
-                                    ? AppColors.reportTeal
-                                    : AppColors.iceTextSlate,
-                                height: 1.3,
-                              ),
+            child: state.chartPoints.isEmpty
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(
+                            Icons.show_chart_rounded,
+                            size: 40,
+                            color: AppColors.primary,
+                          ),
+                          const SizedBox(height: 10),
+                          Text(
+                            'Chưa có số đo $_metricDisplayTitle trong hồ sơ',
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.iceTextNavy,
+                              height: 1.4,
                             ),
                           ),
+                          const SizedBox(height: 4),
+                          const Text(
+                            'Bấm "Ghi nhận chỉ số mới" bên dưới để bắt đầu vẽ biểu đồ theo dõi.',
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w400,
+                              color: AppColors.iceTextSlate,
+                              height: 1.4,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                : Column(
+                    children: [
+                      Expanded(
+                        child: CustomPaint(
+                          size: Size.infinite,
+                          painter: VitalChartPainter(
+                            points: state.chartPoints,
+                            metric: state.selectedMetric,
+                            isBmiMode: _isBmiMode,
+                          ),
                         ),
-                      );
-                    }).toList(),
+                      ),
+                      Padding(
+                        padding: const EdgeInsets.only(left: 0, right: 48, top: 8),
+                        child: state.chartPoints.length == 1
+                            ? Center(
+                                child: Text(
+                                  state.chartPoints.first.dayLabel,
+                                  style: const TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.reportTeal,
+                                    height: 1.3,
+                                  ),
+                                ),
+                              )
+                            : Row(
+                                children: state.chartPoints.map((point) {
+                                  final flex = point.dayLabel.length > 3 ? 2 : 1;
+                                  return Expanded(
+                                    flex: flex,
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: Padding(
+                                        padding: const EdgeInsets.symmetric(horizontal: 2),
+                                        child: Text(
+                                          point.dayLabel,
+                                          style: TextStyle(
+                                            fontSize: 14,
+                                            fontWeight: point.isLatest
+                                                ? FontWeight.w700
+                                                : FontWeight.w500,
+                                            color: point.isLatest
+                                                ? AppColors.reportTeal
+                                                : AppColors.iceTextSlate,
+                                            height: 1.3,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  );
+                                }).toList(),
+                              ),
+                      ),
+                    ],
                   ),
-                ),
-              ],
-            ),
           ),
           const SizedBox(height: 16),
 
-          // 5. Hàng tóm tắt trung bình tháng + nút mở chi tiết (>= 48px)
+          // 5. Hàng tóm tắt trung bình tháng + nút ghi nhận / mở chi tiết (>= 48px)
           Text(
-            'TB tháng: ${state.monthlyAverageBp} mmHg • Nhịp tim ${state.monthlyAverageHeart} bpm',
+            state.metricSummaryLine,
             textAlign: TextAlign.left,
             style: const TextStyle(
               fontSize: 16,
@@ -278,6 +399,38 @@ class VitalTelemetryChartCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
+          if (onRecordMetricTap != null) ...[
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                onPressed: onRecordMetricTap,
+                icon: const Icon(Icons.add_circle_outline_rounded, size: 22),
+                label: const Text(
+                  'Ghi nhận chỉ số mới',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    height: 1.4,
+                  ),
+                ),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: Colors.white,
+                  elevation: 0,
+                  minimumSize: const Size(double.infinity, 48),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 10,
+                  ),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+          ],
           SizedBox(
             width: double.infinity,
             child: OutlinedButton.icon(
@@ -441,11 +594,23 @@ class VitalTelemetryChartCard extends StatelessWidget {
                       ),
                       KeyValueRow(
                         label: 'Huyết áp trung bình tháng',
-                        value: '${state.monthlyAverageBp} mmHg',
+                        value: state.monthlyAverageBp,
                       ),
                       KeyValueRow(
                         label: 'Nhịp tim trung bình tháng',
-                        value: '${state.monthlyAverageHeart} bpm',
+                        value: state.monthlyAverageHeart,
+                      ),
+                      KeyValueRow(
+                        label: 'Đường huyết trung bình',
+                        value: state.monthlyAverageGlucose,
+                      ),
+                      KeyValueRow(
+                        label: 'Cân nặng & Chiều cao',
+                        value: state.latestWeightAndHeight,
+                      ),
+                      KeyValueRow(
+                        label: 'Chỉ số BMI trung bình',
+                        value: state.monthlyAverageBmi,
                       ),
                     ],
                   ),

@@ -128,7 +128,7 @@ class ElderCareRepositoryImpl implements ElderCareRepository {
         limit: 10,
       );
       for (final item in recent) {
-        if (item.dateKey != todayKey) {
+        if (item.dateKey != todayKey && item.systolic > 0) {
           yesterdayLog = item;
           break;
         }
@@ -206,6 +206,131 @@ class ElderCareRepositoryImpl implements ElderCareRepository {
           attachments: imagePath != null && imagePath.isNotEmpty
               ? [imagePath]
               : (existing?.attachments ?? const []),
+          createdAt: existing?.createdAt ?? now,
+          updatedAt: now,
+        );
+        await medicalRecordRepository!.saveMedicalEvent(vitalEvent);
+      } catch (_) {}
+    }
+
+    AppSessionNotifier.instance.notifyMedicalRecordsChanged();
+    return log;
+  }
+
+  @override
+  Future<List<DailyVitalLog>> getRecentVitalLogs({
+    String? userId,
+    String? memberId,
+    int limit = 60,
+  }) async {
+    final uid = await _resolveUserId(userId);
+    final mid = _resolveMemberId(memberId);
+    return localDataSource.getRecentVitalLogs(
+      userId: uid,
+      memberId: mid,
+      limit: limit,
+    );
+  }
+
+  @override
+  Future<DailyVitalLog> saveDailyBloodGlucose({
+    required double mmolPerLiter,
+    String? note,
+    String? userId,
+    String? memberId,
+  }) async {
+    final uid = await _resolveUserId(userId);
+    final mid = _resolveMemberId(memberId);
+    final now = DateTime.now();
+    final todayKey = DailyVitalLog.formatDateKey(now);
+
+    final log = DailyVitalLog(
+      id: 'gl_${todayKey}_${mid}_${now.millisecondsSinceEpoch}',
+      userId: uid,
+      memberId: mid,
+      dateKey: todayKey,
+      measuredAt: now,
+      bloodGlucose: mmolPerLiter,
+      vitalKind: 'blood_glucose',
+      statusLevel: BloodPressureLevel.normal,
+      source: 'manual',
+      note: note,
+    );
+    await localDataSource.upsertVitalLog(log);
+
+    if (medicalRecordRepository != null) {
+      try {
+        final dailyEventId = 'vital_gl_${todayKey}_$mid';
+        final existing = await medicalRecordRepository!.getMedicalEventById(dailyEventId);
+        final vitalEvent = MedicalEvent(
+          id: dailyEventId,
+          userId: uid.isNotEmpty ? uid : null,
+          memberId: mid,
+          title: 'Theo dõi đường huyết (${mmolPerLiter.toStringAsFixed(1)} mmol/L)',
+          description: note ?? 'Cập nhật đường huyết lúc đói: ${mmolPerLiter.toStringAsFixed(1)} mmol/L.',
+          date: now,
+          type: MedicalEventType.symptomLog,
+          facilityName: 'Đo tại nhà',
+          diagnosis: mmolPerLiter >= 7.0
+              ? 'Đường huyết cao'
+              : (mmolPerLiter >= 5.6 ? 'Tiền đái tháo đường' : (mmolPerLiter < 3.9 ? 'Hạ đường huyết' : 'Đường huyết ổn định')),
+          bloodGlucose: mmolPerLiter.toStringAsFixed(1),
+          createdAt: existing?.createdAt ?? now,
+          updatedAt: now,
+        );
+        await medicalRecordRepository!.saveMedicalEvent(vitalEvent);
+      } catch (_) {}
+    }
+
+    AppSessionNotifier.instance.notifyMedicalRecordsChanged();
+    return log;
+  }
+
+  @override
+  Future<DailyVitalLog> saveDailyWeightAndHeight({
+    required double weightKg,
+    double? heightCm,
+    String? note,
+    String? userId,
+    String? memberId,
+  }) async {
+    final uid = await _resolveUserId(userId);
+    final mid = _resolveMemberId(memberId);
+    final now = DateTime.now();
+    final todayKey = DailyVitalLog.formatDateKey(now);
+
+    final log = DailyVitalLog(
+      id: 'bmi_${todayKey}_${mid}_${now.millisecondsSinceEpoch}',
+      userId: uid,
+      memberId: mid,
+      dateKey: todayKey,
+      measuredAt: now,
+      weightKg: weightKg,
+      heightCm: heightCm,
+      vitalKind: 'weight_bmi',
+      statusLevel: BloodPressureLevel.normal,
+      source: 'manual',
+      note: note,
+    );
+    await localDataSource.upsertVitalLog(log);
+
+    if (medicalRecordRepository != null) {
+      try {
+        final dailyEventId = 'vital_bmi_${todayKey}_$mid';
+        final existing = await medicalRecordRepository!.getMedicalEventById(dailyEventId);
+        final bmiText = (heightCm != null && heightCm > 0)
+            ? ' • BMI ${(weightKg / ((heightCm / 100) * (heightCm / 100))).toStringAsFixed(1)}'
+            : '';
+        final vitalEvent = MedicalEvent(
+          id: dailyEventId,
+          userId: uid.isNotEmpty ? uid : null,
+          memberId: mid,
+          title: 'Theo dõi cân nặng & BMI (${weightKg.toStringAsFixed(1)} kg)',
+          description: note ?? 'Cập nhật cân nặng ${weightKg.toStringAsFixed(1)} kg$bmiText.',
+          date: now,
+          type: MedicalEventType.symptomLog,
+          facilityName: 'Đo tại nhà',
+          weight: weightKg.toStringAsFixed(1),
           createdAt: existing?.createdAt ?? now,
           updatedAt: now,
         );

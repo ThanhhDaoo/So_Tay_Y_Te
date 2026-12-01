@@ -11,7 +11,7 @@ abstract class DatabaseHelper {
 
 class AppDatabaseHelper implements DatabaseHelper {
   static const String _dbName = 'so_tay_y_te.db';
-  static const int _dbVersion = 4;
+  static const int _dbVersion = 5;
 
   Database? _db;
 
@@ -59,6 +59,8 @@ class AppDatabaseHelper implements DatabaseHelper {
         heart_rate TEXT,
         spo2 TEXT,
         temperature TEXT,
+        blood_glucose TEXT,
+        weight TEXT,
         prescription_json TEXT,
         attachments TEXT,
         hospital_fee TEXT,
@@ -320,6 +322,8 @@ class AppDatabaseHelper implements DatabaseHelper {
         heart_rate TEXT,
         spo2 TEXT,
         temperature TEXT,
+        blood_glucose TEXT,
+        weight TEXT,
         prescription_json TEXT,
         attachments TEXT,
         hospital_fee TEXT,
@@ -345,6 +349,8 @@ class AppDatabaseHelper implements DatabaseHelper {
         'heart_rate': 'TEXT',
         'spo2': 'TEXT',
         'temperature': 'TEXT',
+        'blood_glucose': 'TEXT',
+        'weight': 'TEXT',
         'prescription_json': 'TEXT',
         'hospital_fee': 'TEXT',
         'sync_status': "TEXT DEFAULT 'dirty'",
@@ -434,12 +440,34 @@ class AppDatabaseHelper implements DatabaseHelper {
         systolic INTEGER NOT NULL,
         diastolic INTEGER NOT NULL,
         heart_rate INTEGER,
+        blood_glucose REAL,
+        weight_kg REAL,
+        height_cm REAL,
+        vital_kind TEXT NOT NULL DEFAULT 'blood_pressure',
         status_level TEXT NOT NULL,
         source TEXT NOT NULL DEFAULT 'manual',
         image_path TEXT,
         note TEXT
       )
     ''');
+
+    try {
+      final vitalsInfo = await db.rawQuery('PRAGMA table_info(daily_vitals_logs)');
+      final existingVitalCols = vitalsInfo.map((r) => r['name'] as String).toSet();
+      final extraVitalCols = {
+        'blood_glucose': 'REAL',
+        'weight_kg': 'REAL',
+        'height_cm': 'REAL',
+        'vital_kind': "TEXT NOT NULL DEFAULT 'blood_pressure'",
+      };
+      for (final entry in extraVitalCols.entries) {
+        if (!existingVitalCols.contains(entry.key)) {
+          try {
+            await db.execute('ALTER TABLE daily_vitals_logs ADD COLUMN ${entry.key} ${entry.value}');
+          } catch (_) {}
+        }
+      }
+    } catch (_) {}
 
     await db.execute('''
       CREATE TABLE IF NOT EXISTS daily_health_tasks (
@@ -646,7 +674,7 @@ class AppDatabaseHelper implements DatabaseHelper {
             'category': 'Xương khớp',
             'duration_label': '14 phút',
             'thumbnail_url': 'assets/images/img_doc_xray.png',
-            'video_url': 'https://www.youtube.com/watch?v=M6_3bB2RkZc',
+            'video_url': 'https://www.youtube.com/watch?v=_RvyXqO6MNU',
             'instructor_name': 'Chuyên gia Vật lý trị liệu Minh Trang',
             'description':
                 'Giúp tiết dịch khớp tự nhiên, giảm cứng khớp gối sau khi thức dậy mà không gây áp lực lên sụn khớp.',
@@ -699,6 +727,13 @@ class AppDatabaseHelper implements DatabaseHelper {
         for (final vid in sampleVideos) {
           await db.insert('health_videos', vid);
         }
+      } else {
+        await db.update(
+          'health_videos',
+          {'video_url': 'https://www.youtube.com/watch?v=_RvyXqO6MNU'},
+          where: 'id = ? AND video_url LIKE ?',
+          whereArgs: ['vid_knee_joint_02', '%M6_3bB2RkZc%'],
+        );
       }
 
       // 4. Seed Chế độ Dinh dưỡng Nên ăn / Nên kiêng

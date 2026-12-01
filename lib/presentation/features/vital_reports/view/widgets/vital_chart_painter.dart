@@ -1,16 +1,17 @@
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../viewmodel/vital_reports_state.dart';
 
 class VitalChartPainter extends CustomPainter {
   final List<VitalChartPoint> points;
-  final double minVal;
-  final double maxVal;
+  final VitalMetricType metric;
+  final bool isBmiMode;
 
   const VitalChartPainter({
     required this.points,
-    this.minVal = 60,
-    this.maxVal = 160,
+    this.metric = VitalMetricType.bloodPressure,
+    this.isBmiMode = true,
   });
 
   @override
@@ -22,19 +23,19 @@ class VitalChartPainter extends CustomPainter {
     const double topPad = 28.0;
     const double botPad = 16.0;
     final double chartHeight = height - topPad - botPad;
-    const double rightMargin = 44.0;
+    const double rightMargin = 48.0;
     final double chartWidth = width - rightMargin;
+    if (chartWidth <= 0 || chartHeight <= 0) return;
+
+    final config = _resolveMetricAxisConfig();
 
     double getY(double val) {
-      final norm = (val - minVal) / (maxVal - minVal);
+      final norm = ((val - config.minVal) / (config.maxVal - config.minVal))
+          .clamp(0.0, 1.0);
       return height - botPad - (norm * chartHeight);
     }
 
-    final double y140 = getY(140);
-    final double y120 = getY(120);
-    final double y80 = getY(80);
-
-    // 1. Vùng màu nền sinh lý nhẹ nhàng
+    // 1. Vùng màu nền sinh lý theo từng loại chỉ số
     final zoneRedPaint = Paint()
       ..color = AppColors.reportZoneRed.withValues(alpha: 0.06);
     final zoneYellowPaint = Paint()
@@ -42,108 +43,229 @@ class VitalChartPainter extends CustomPainter {
     final zoneGreenPaint = Paint()
       ..color = AppColors.reportZoneGreen.withValues(alpha: 0.06);
 
-    canvas.drawRect(Rect.fromLTRB(0, topPad, chartWidth, y140), zoneRedPaint);
-    canvas.drawRect(Rect.fromLTRB(0, y140, chartWidth, y120), zoneYellowPaint);
-    canvas.drawRect(
-      Rect.fromLTRB(0, y120, chartWidth, height - botPad),
-      zoneGreenPaint,
-    );
+    final double yHigh = getY(config.highThreshold);
+    final double yMid = getY(config.midThreshold);
+    final double yLow = getY(config.lowThreshold);
 
-    // 2. Đường ngưỡng đứt nét và chỉ số >= 14px rõ nét
+    if (metric == VitalMetricType.bloodPressure) {
+      canvas.drawRect(Rect.fromLTRB(0, topPad, chartWidth, yHigh), zoneRedPaint);
+      canvas.drawRect(Rect.fromLTRB(0, yHigh, chartWidth, yMid), zoneYellowPaint);
+      canvas.drawRect(
+        Rect.fromLTRB(0, yMid, chartWidth, height - botPad),
+        zoneGreenPaint,
+      );
+    } else if (metric == VitalMetricType.heartRate) {
+      canvas.drawRect(Rect.fromLTRB(0, topPad, chartWidth, yHigh), zoneRedPaint);
+      canvas.drawRect(Rect.fromLTRB(0, yHigh, chartWidth, yLow), zoneGreenPaint);
+      canvas.drawRect(
+        Rect.fromLTRB(0, yLow, chartWidth, height - botPad),
+        zoneYellowPaint,
+      );
+    } else if (metric == VitalMetricType.bloodGlucose ||
+        (metric == VitalMetricType.bmiAndWeight && isBmiMode)) {
+      canvas.drawRect(Rect.fromLTRB(0, topPad, chartWidth, yHigh), zoneRedPaint);
+      canvas.drawRect(Rect.fromLTRB(0, yHigh, chartWidth, yMid), zoneYellowPaint);
+      canvas.drawRect(Rect.fromLTRB(0, yMid, chartWidth, yLow), zoneGreenPaint);
+      canvas.drawRect(
+        Rect.fromLTRB(0, yLow, chartWidth, height - botPad),
+        zoneYellowPaint,
+      );
+    } else {
+      // Cân nặng thô (khi chưa có chiều cao để tính BMI)
+      canvas.drawRect(
+        Rect.fromLTRB(0, topPad, chartWidth, height - botPad),
+        zoneGreenPaint,
+      );
+    }
+
+    // 2. Đường ngưỡng đứt nét & nhãn trục Y bên phải
     _drawThresholdLine(
       canvas: canvas,
-      y: y140,
+      y: yHigh,
       width: chartWidth,
-      label: '140',
-      color: AppColors.reportZoneRed,
+      label: config.highLabel,
+      color: config.showRiskColors ? AppColors.reportZoneRed : AppColors.iceTextSlate,
       labelX: chartWidth + 8,
     );
-
     _drawThresholdLine(
       canvas: canvas,
-      y: y120,
+      y: yMid,
       width: chartWidth,
-      label: '120',
-      color: AppColors.accent,
+      label: config.midLabel,
+      color: config.showRiskColors ? AppColors.accent : AppColors.primary,
       labelX: chartWidth + 8,
     );
-
     _drawThresholdLine(
       canvas: canvas,
-      y: y80,
+      y: yLow,
       width: chartWidth,
-      label: '80',
+      label: config.lowLabel,
       color: AppColors.primaryDark,
       labelX: chartWidth + 8,
     );
 
-    // 3. Tọa độ điểm đo
+    // 3. Tọa độ các điểm đo
     final int count = points.length;
-    final double stepX = chartWidth / (count > 1 ? count - 1 : 1);
-
-    final List<Offset> systolicOffsets = [];
-    final List<Offset> diastolicOffsets = [];
+    final List<Offset> primaryOffsets = [];
+    final List<Offset> secondaryOffsets = [];
+    final bool drawSecondary = metric == VitalMetricType.bloodPressure;
 
     for (int i = 0; i < count; i++) {
-      final x = i * stepX;
-      final ySys = getY(points[i].systolic.toDouble());
-      final yDia = getY(points[i].diastolic.toDouble());
-      systolicOffsets.add(Offset(x, ySys));
-      diastolicOffsets.add(Offset(x, yDia));
+      final double x = count == 1
+          ? chartWidth / 2
+          : (i * (chartWidth / (count - 1)));
+      final yPrimary = getY(points[i].resolvedPrimary);
+      primaryOffsets.add(Offset(x, yPrimary));
+
+      final sec = points[i].resolvedSecondary;
+      if (drawSecondary && sec != null) {
+        secondaryOffsets.add(Offset(x, getY(sec)));
+      }
     }
 
-    // 4. Đường biểu diễn Tâm thu
+    // 4. Đường biểu diễn chính
     _drawSmoothCurve(
       canvas: canvas,
-      offsets: systolicOffsets,
+      offsets: primaryOffsets,
       strokeColor: AppColors.reportTeal,
       strokeWidth: 3.0,
     );
 
-    // 5. Đường biểu diễn Tâm trương
-    _drawSmoothCurve(
-      canvas: canvas,
-      offsets: diastolicOffsets,
-      strokeColor: AppColors.primary,
-      strokeWidth: 2.5,
-    );
+    // 5. Đường biểu diễn phụ (chỉ cho Huyết áp tâm trương)
+    if (drawSecondary && secondaryOffsets.length == primaryOffsets.length) {
+      _drawSmoothCurve(
+        canvas: canvas,
+        offsets: secondaryOffsets,
+        strokeColor: AppColors.primary,
+        strokeWidth: 2.5,
+      );
+    }
 
-    // 6. Các nút điểm đo rõ nét cho người lớn tuổi
+    // 6. Các nút điểm đo & Callout giá trị gần nhất
     for (int i = 0; i < count; i++) {
       final isLast = points[i].isLatest;
+      final primaryCenter = primaryOffsets[i];
 
-      final sysCenter = systolicOffsets[i];
       canvas.drawCircle(
-        sysCenter,
+        primaryCenter,
         isLast ? 6.5 : 5.0,
         Paint()..color = AppColors.surfaceLight,
       );
       canvas.drawCircle(
-        sysCenter,
+        primaryCenter,
         isLast ? 5.0 : 3.5,
         Paint()..color = AppColors.reportTeal,
       );
 
-      final diaCenter = diastolicOffsets[i];
-      canvas.drawCircle(
-        diaCenter,
-        isLast ? 6.0 : 4.5,
-        Paint()..color = AppColors.surfaceLight,
-      );
-      canvas.drawCircle(
-        diaCenter,
-        isLast ? 4.5 : 3.0,
-        Paint()..color = AppColors.primary,
-      );
+      if (drawSecondary && i < secondaryOffsets.length) {
+        final diaCenter = secondaryOffsets[i];
+        canvas.drawCircle(
+          diaCenter,
+          isLast ? 6.0 : 4.5,
+          Paint()..color = AppColors.surfaceLight,
+        );
+        canvas.drawCircle(
+          diaCenter,
+          isLast ? 4.5 : 3.0,
+          Paint()..color = AppColors.primary,
+        );
+      }
 
       if (isLast) {
         _drawCalloutBadge(
           canvas: canvas,
-          anchor: sysCenter,
+          anchor: primaryCenter,
           maxWidth: chartWidth,
-          text: '${points[i].systolic}/${points[i].diastolic}',
+          text: points[i].resolvedCallout,
         );
       }
+    }
+  }
+
+  _MetricAxisConfig _resolveMetricAxisConfig() {
+    double minSeen = double.infinity;
+    double maxSeen = double.negativeInfinity;
+    for (final p in points) {
+      minSeen = math.min(minSeen, p.resolvedPrimary);
+      maxSeen = math.max(maxSeen, p.resolvedPrimary);
+      if (metric == VitalMetricType.bloodPressure && p.resolvedSecondary != null) {
+        minSeen = math.min(minSeen, p.resolvedSecondary!);
+        maxSeen = math.max(maxSeen, p.resolvedSecondary!);
+      }
+    }
+    if (!minSeen.isFinite) minSeen = 0;
+    if (!maxSeen.isFinite) maxSeen = 100;
+
+    switch (metric) {
+      case VitalMetricType.bloodPressure:
+        final lo = math.min(60.0, minSeen - 8.0);
+        final hi = math.max(160.0, maxSeen + 10.0);
+        return _MetricAxisConfig(
+          minVal: lo,
+          maxVal: hi,
+          highThreshold: 140,
+          midThreshold: 120,
+          lowThreshold: 80,
+          highLabel: '140',
+          midLabel: '120',
+          lowLabel: '80',
+        );
+      case VitalMetricType.bloodGlucose:
+        final lo = math.min(3.0, (minSeen - 0.5).clamp(1.0, 3.0));
+        final hi = math.max(10.0, maxSeen + 1.0);
+        return _MetricAxisConfig(
+          minVal: lo,
+          maxVal: hi,
+          highThreshold: 7.0,
+          midThreshold: 5.6,
+          lowThreshold: 3.9,
+          highLabel: '7.0',
+          midLabel: '5.6',
+          lowLabel: '3.9',
+        );
+      case VitalMetricType.heartRate:
+        final lo = math.min(45.0, minSeen - 6.0);
+        final hi = math.max(120.0, maxSeen + 10.0);
+        return _MetricAxisConfig(
+          minVal: lo,
+          maxVal: hi,
+          highThreshold: 100,
+          midThreshold: 80,
+          lowThreshold: 60,
+          highLabel: '100',
+          midLabel: '80',
+          lowLabel: '60',
+        );
+      case VitalMetricType.bmiAndWeight:
+        if (isBmiMode) {
+          final lo = math.min(15.0, minSeen - 1.5);
+          final hi = math.max(30.0, maxSeen + 2.0);
+          return _MetricAxisConfig(
+            minVal: lo,
+            maxVal: hi,
+            highThreshold: 25.0,
+            midThreshold: 23.0,
+            lowThreshold: 18.5,
+            highLabel: '25.0',
+            midLabel: '23.0',
+            lowLabel: '18.5',
+          );
+        } else {
+          final lo = (minSeen - 5.0).clamp(20.0, 250.0);
+          final hi = math.max(lo + 10.0, maxSeen + 5.0);
+          final mid = (lo + hi) / 2;
+          return _MetricAxisConfig(
+            minVal: lo,
+            maxVal: hi,
+            highThreshold: hi - 2.0,
+            midThreshold: mid,
+            lowThreshold: lo + 2.0,
+            highLabel: (hi - 2.0).toStringAsFixed(0),
+            midLabel: mid.toStringAsFixed(0),
+            lowLabel: (lo + 2.0).toStringAsFixed(0),
+            showRiskColors: false,
+          );
+        }
     }
   }
 
@@ -238,8 +360,9 @@ class VitalChartPainter extends CustomPainter {
 
     final badgeWidth = textPainter.width + 16;
     final badgeHeight = textPainter.height + 8;
-    final rawLeft = anchor.dx - badgeWidth + 8;
-    final clampedLeft = rawLeft.clamp(0.0, (maxWidth - badgeWidth).clamp(0.0, maxWidth));
+    final rawLeft = anchor.dx - (badgeWidth / 2);
+    final clampedLeft =
+        rawLeft.clamp(0.0, (maxWidth - badgeWidth).clamp(0.0, maxWidth));
     final top = (anchor.dy - badgeHeight - 10).clamp(0.0, 200.0);
 
     final badgeRect = RRect.fromRectAndRadius(
@@ -263,6 +386,32 @@ class VitalChartPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant VitalChartPainter oldDelegate) {
-    return oldDelegate.points != points;
+    return oldDelegate.points != points ||
+        oldDelegate.metric != metric ||
+        oldDelegate.isBmiMode != isBmiMode;
   }
+}
+
+class _MetricAxisConfig {
+  final double minVal;
+  final double maxVal;
+  final double highThreshold;
+  final double midThreshold;
+  final double lowThreshold;
+  final String highLabel;
+  final String midLabel;
+  final String lowLabel;
+  final bool showRiskColors;
+
+  const _MetricAxisConfig({
+    required this.minVal,
+    required this.maxVal,
+    required this.highThreshold,
+    required this.midThreshold,
+    required this.lowThreshold,
+    required this.highLabel,
+    required this.midLabel,
+    required this.lowLabel,
+    this.showRiskColors = true,
+  });
 }

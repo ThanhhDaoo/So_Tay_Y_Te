@@ -107,6 +107,8 @@ class MedicalRecordRepositoryImpl implements MedicalRecordRepository {
       heartRate: event.heartRate,
       spo2: event.spo2,
       temperature: event.temperature,
+      bloodGlucose: event.bloodGlucose,
+      weight: event.weight,
       prescription: event.prescription,
       attachments: event.attachments,
       hospitalFee: event.hospitalFee,

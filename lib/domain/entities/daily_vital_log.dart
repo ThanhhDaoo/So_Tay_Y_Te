@@ -15,6 +15,10 @@ class DailyVitalLog {
   final int systolic;
   final int diastolic;
   final int? heartRate;
+  final double? bloodGlucose; // mmol/L
+  final double? weightKg;
+  final double? heightCm;
+  final String vitalKind; // 'blood_pressure' | 'blood_glucose' | 'weight_bmi' | 'heart_rate' | 'combined'
   final BloodPressureLevel statusLevel;
   final String source; // 'manual' | 'ocr_scan' | 'medical_event'
   final String? imagePath;
@@ -26,9 +30,13 @@ class DailyVitalLog {
     this.memberId = 'primary',
     required this.dateKey,
     required this.measuredAt,
-    required this.systolic,
-    required this.diastolic,
+    this.systolic = 0,
+    this.diastolic = 0,
     this.heartRate,
+    this.bloodGlucose,
+    this.weightKg,
+    this.heightCm,
+    this.vitalKind = 'blood_pressure',
     required this.statusLevel,
     this.source = 'manual',
     this.imagePath,
@@ -99,6 +107,10 @@ class DailyVitalLog {
     int? systolic,
     int? diastolic,
     int? heartRate,
+    double? bloodGlucose,
+    double? weightKg,
+    double? heightCm,
+    String? vitalKind,
     BloodPressureLevel? statusLevel,
     String? source,
     String? imagePath,
@@ -115,6 +127,10 @@ class DailyVitalLog {
       systolic: nextSys,
       diastolic: nextDia,
       heartRate: heartRate ?? this.heartRate,
+      bloodGlucose: bloodGlucose ?? this.bloodGlucose,
+      weightKg: weightKg ?? this.weightKg,
+      heightCm: heightCm ?? this.heightCm,
+      vitalKind: vitalKind ?? this.vitalKind,
       statusLevel: statusLevel ?? evaluateLevel(nextSys, nextDia),
       source: source ?? this.source,
       imagePath: imagePath ?? this.imagePath,
@@ -132,6 +148,10 @@ class DailyVitalLog {
       'systolic': systolic,
       'diastolic': diastolic,
       'heart_rate': heartRate,
+      'blood_glucose': bloodGlucose,
+      'weight_kg': weightKg,
+      'height_cm': heightCm,
+      'vital_kind': vitalKind,
       'status_level': statusLevel.name,
       'source': source,
       'image_path': imagePath,
@@ -140,8 +160,8 @@ class DailyVitalLog {
   }
 
   factory DailyVitalLog.fromMap(Map<String, dynamic> map) {
-    final sys = (map['systolic'] as num?)?.toInt() ?? 120;
-    final dia = (map['diastolic'] as num?)?.toInt() ?? 80;
+    final sys = (map['systolic'] as num?)?.toInt() ?? 0;
+    final dia = (map['diastolic'] as num?)?.toInt() ?? 0;
     final rawLevel = map['status_level'] as String?;
     final parsedLevel = BloodPressureLevel.values.firstWhere(
       (e) => e.name == rawLevel,
@@ -156,6 +176,10 @@ class DailyVitalLog {
       systolic: sys,
       diastolic: dia,
       heartRate: (map['heart_rate'] as num?)?.toInt(),
+      bloodGlucose: (map['blood_glucose'] as num?)?.toDouble(),
+      weightKg: (map['weight_kg'] as num?)?.toDouble(),
+      heightCm: (map['height_cm'] as num?)?.toDouble(),
+      vitalKind: (map['vital_kind'] as String?) ?? 'blood_pressure',
       statusLevel: parsedLevel,
       source: (map['source'] as String?) ?? 'manual',
       imagePath: map['image_path'] as String?,

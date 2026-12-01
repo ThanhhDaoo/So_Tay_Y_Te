@@ -63,12 +63,16 @@ class TimelineViewModel extends ChangeNotifier {
 
         String? latestBp;
         String? latestHr;
+        String? latestBs;
         for (final e in events) {
           if (latestBp == null && e.bloodPressure != null && e.bloodPressure!.trim().isNotEmpty) {
             latestBp = e.bloodPressure!.trim();
           }
           if (latestHr == null && e.heartRate != null && e.heartRate!.trim().isNotEmpty) {
             latestHr = e.heartRate!.trim();
+          }
+          if (latestBs == null && e.bloodGlucose != null && e.bloodGlucose!.trim().isNotEmpty) {
+            latestBs = e.bloodGlucose!.trim();
           }
         }
 
@@ -77,6 +81,7 @@ class TimelineViewModel extends ChangeNotifier {
           filters: dynamicFilters,
           latestBloodPressure: latestBp,
           latestHeartRate: latestHr,
+          latestBloodSugar: latestBs,
         );
       }
     } catch (e) {
