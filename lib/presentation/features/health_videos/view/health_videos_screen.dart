@@ -266,6 +266,17 @@ class _HealthVideosScreenState extends State<HealthVideosScreen> {
                 ),
               ),
               const SizedBox(height: 16),
+              if (_viewModel.searchQuery.trim().isNotEmpty &&
+                  !_viewModel.isSearchingOnline &&
+                  !_viewModel.hasExecutedOnlineSearch) ...[
+                ClinicalActionButton(
+                  label: 'Tìm "${_viewModel.searchQuery.trim()}" trên YouTube',
+                  icon: Icons.travel_explore_rounded,
+                  isPrimary: true,
+                  onPressed: () => _triggerSearch(),
+                ),
+                const SizedBox(height: 16),
+              ],
               if (_viewModel.isSearchingOnline) ...[
                 SeniorCard(
                   padding: const EdgeInsets.all(18),

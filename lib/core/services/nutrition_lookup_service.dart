@@ -12,12 +12,14 @@ typedef LookupHttpCallback = Future<String> Function(Uri uri,
 class NutritionLookupResult {
   final List<NutritionGuideline> guidelines;
   final List<DietarySupplement> supplements;
+  final Map<String, String> sourceUrls;
   final String? sourceNote;
   final bool isFromLiveNetwork;
 
   const NutritionLookupResult({
     this.guidelines = const [],
     this.supplements = const [],
+    this.sourceUrls = const {},
     this.sourceNote,
     this.isFromLiveNetwork = false,
   });
@@ -250,7 +252,7 @@ class NutritionLookupService {
     );
   }
 
-  /// Tra cứu trực tuyến món ăn / bệnh lý / thực phẩm chức năng qua Gemini AI hoặc Wikipedia Tiếng Việt.
+  /// Tra cứu trực tuyến món ăn / bệnh lý / thực phẩm chức năng qua Gemini AI, Web Y Khoa (DuckDuckGo) hoặc Wikipedia Tiếng Việt.
   Future<NutritionLookupResult> searchOnline(String query) async {
     final trimmed = query.trim();
     if (trimmed.isEmpty) return const NutritionLookupResult();
@@ -266,7 +268,17 @@ class NutritionLookupService {
       }
     }
 
-    // 2. Tra cứu Wikipedia Tiếng Việt REST API (miễn phí, không cần key, dữ liệu bách khoa thật)
+    // 2. Tra cứu Web Y Khoa trực tuyến (hỗ trợ cả câu hỏi tự nhiên tiếng Việt không cần API key)
+    if (_customRequester != null || !_isTestEnv) {
+      try {
+        final webRes = await _queryWebMedicalSearch(trimmed);
+        if (!webRes.isEmpty) return webRes;
+      } catch (e) {
+        debugPrint('[NutritionLookupService] web medical lookup error: $e');
+      }
+    }
+
+    // 3. Fallback Wikipedia Tiếng Việt REST API cho danh từ/thuật ngữ đơn
     if (_customRequester != null || !_isTestEnv) {
       try {
         final wikiRes = await _queryVietnameseWikipedia(trimmed);
@@ -277,6 +289,160 @@ class NutritionLookupService {
     }
 
     return searchLocalCatalog(trimmed);
+  }
+
+  Future<NutritionLookupResult> _queryWebMedicalSearch(String query) async {
+    final requester = _customRequester ?? _defaultGet;
+    final uri = Uri.https('lite.duckduckgo.com', '/lite/', {'q': query});
+    final html = await requester(uri);
+    return parseWebSearchHtml(html, query: query);
+  }
+
+  /// Trích xuất kết quả tra cứu y khoa thực tế từ trang HTML tìm kiếm nhẹ (lọc bỏ quảng cáo).
+  static NutritionLookupResult parseWebSearchHtml(
+    String html, {
+    String query = '',
+    int maxItems = 5,
+  }) {
+    final rowMatches = RegExp(
+      r'''<a[^>]*href=["']([^"']+)["'][^>]*class=["']result-link["'][^>]*>(.*?)</a>.*?<td[^>]*class=["']result-snippet["'][^>]*>(.*?)</td>''',
+      dotAll: true,
+      caseSensitive: false,
+    ).allMatches(html);
+
+    if (rowMatches.isEmpty) {
+      return const NutritionLookupResult();
+    }
+
+    final guidelines = <NutritionGuideline>[];
+    final supplements = <DietarySupplement>[];
+    final sourceUrls = <String, String>{};
+    final seenUrls = <String>{};
+    final now = DateTime.now();
+    final normQuery = VietnameseSearchHelper.normalize(query);
+    final isSupplementQuery = normQuery.contains('thuoc') ||
+        normQuery.contains('vien') ||
+        normQuery.contains('thuc pham chuc nang') ||
+        normQuery.contains('bo nao') ||
+        normQuery.contains('vitamin') ||
+        normQuery.contains('omega') ||
+        normQuery.contains('canxi') ||
+        normQuery.contains('ginkgo') ||
+        normQuery.contains('collagen') ||
+        normQuery.contains('glucosamine');
+
+    for (final m in rowMatches) {
+      final rawHref = _unescapeHtml(m.group(1) ?? '');
+      if (rawHref.contains('y.js') ||
+          rawHref.contains('aclick') ||
+          rawHref.contains('duckduckgo-help-pages')) {
+        continue;
+      }
+
+      final cleanUrl = _unwrapDuckDuckGoUrl(rawHref);
+      if (cleanUrl.isEmpty ||
+          !cleanUrl.startsWith('http') ||
+          seenUrls.contains(cleanUrl)) {
+        continue;
+      }
+
+      final title = _stripTagsAndClean(m.group(2) ?? '');
+      final snippet = _stripTagsAndClean(m.group(3) ?? '');
+      if (title.isEmpty || snippet.isEmpty) continue;
+
+      seenUrls.add(cleanUrl);
+      final domain = Uri.tryParse(cleanUrl)?.host.replaceFirst('www.', '') ?? 'Web Y khoa';
+      final normSnip = VietnameseSearchHelper.normalize(snippet);
+      final healthTag = _inferHealthTag(normQuery, normSnip);
+
+      if (isSupplementQuery) {
+        final id = 'web_sup_${supplements.length}_${now.millisecondsSinceEpoch}';
+        supplements.add(
+          DietarySupplement(
+            id: id,
+            productName: title,
+            category: 'Nguồn $domain',
+            benefits: snippet,
+            dosageGuide: 'Xem hướng dẫn chi tiết từ bài viết nguồn ($domain)',
+            usageStatus: SupplementUsageStatus.reference,
+            cautionNote: 'Thông tin tham khảo từ $domain — hỏi ý kiến bác sĩ trước khi dùng.',
+            createdAt: now,
+          ),
+        );
+        sourceUrls[id] = cleanUrl;
+      } else {
+        final isAvoid = normSnip.contains('tuyet doi khong') ||
+            normSnip.contains('nen kieng') ||
+            normSnip.contains('han che an') ||
+            normSnip.contains('khong nen an') ||
+            normSnip.contains('purin rat cao');
+        final id = 'web_nut_${guidelines.length}_${now.millisecondsSinceEpoch}';
+        guidelines.add(
+          NutritionGuideline(
+            id: id,
+            type: isAvoid
+                ? NutritionRuleType.shouldAvoid
+                : NutritionRuleType.shouldEat,
+            healthTag: healthTag,
+            foodName: title,
+            recommendedAmount: 'Nguồn: $domain',
+            benefitOrRisk: snippet,
+            iconKey: isAvoid ? 'warn' : 'info',
+            createdAt: now,
+          ),
+        );
+        sourceUrls[id] = cleanUrl;
+      }
+
+      if (guidelines.length + supplements.length >= maxItems) break;
+    }
+
+    final hasAny = guidelines.isNotEmpty || supplements.isNotEmpty;
+    return NutritionLookupResult(
+      guidelines: guidelines,
+      supplements: supplements,
+      sourceUrls: sourceUrls,
+      isFromLiveNetwork: hasAny,
+      sourceNote: hasAny
+          ? 'Kết quả tra cứu y khoa trực tuyến — bấm "Xem bài viết" để đọc chi tiết.'
+          : null,
+    );
+  }
+
+  static String _unwrapDuckDuckGoUrl(String href) {
+    final normalized = href.startsWith('//') ? 'https:$href' : href;
+    final parsed = Uri.tryParse(normalized);
+    if (parsed != null && parsed.queryParameters.containsKey('uddg')) {
+      return parsed.queryParameters['uddg'] ?? normalized;
+    }
+    return normalized;
+  }
+
+  static String _inferHealthTag(String normQuery, String normSnip) {
+    final joined = '$normQuery $normSnip';
+    if (joined.contains('tieu duong') || joined.contains('duong huyet') || joined.contains('dai thao duong')) {
+      return 'Đường huyết';
+    }
+    if (joined.contains('gout') || joined.contains('gut') || joined.contains('xuong') || joined.contains('khop')) {
+      return 'Xương khớp';
+    }
+    return 'Huyết áp & Tim mạch';
+  }
+
+  static String _stripTagsAndClean(String raw) {
+    final noTags = raw.replaceAll(RegExp(r'<[^>]+>'), ' ');
+    return _unescapeHtml(noTags).replaceAll(RegExp(r'\s+'), ' ').trim();
+  }
+
+  static String _unescapeHtml(String input) {
+    return input
+        .replaceAll('&amp;', '&')
+        .replaceAll('&quot;', '"')
+        .replaceAll('&#39;', "'")
+        .replaceAll('&#x27;', "'")
+        .replaceAll('&lt;', '<')
+        .replaceAll('&gt;', '>')
+        .replaceAll('&nbsp;', ' ');
   }
 
   Future<String> _resolveGeminiKey() async {

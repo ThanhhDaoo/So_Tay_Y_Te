@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../../../../core/di/injection_container.dart';
 import '../../../../core/services/ocr_service.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -626,6 +627,17 @@ class _NutritionSupplementsScreenState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (hasQuery &&
+            !_viewModel.isSearchingOnline &&
+            !_viewModel.hasExecutedOnlineSearch) ...[
+          ClinicalActionButton(
+            label: 'Tra cứu web y khoa cho "${_viewModel.searchQuery.trim()}"',
+            icon: Icons.travel_explore_rounded,
+            isPrimary: true,
+            onPressed: () => _triggerSearch(),
+          ),
+          const SizedBox(height: 14),
+        ],
         if (_viewModel.isSearchingOnline)
           SeniorCard(
             padding: const EdgeInsets.all(16),
@@ -685,6 +697,7 @@ class _NutritionSupplementsScreenState
                 for (int i = 0; i < online.length; i++) ...[
                   _SuggestedNutritionCard(
                     item: online[i],
+                    sourceUrl: _viewModel.sourceUrlFor(online[i].id),
                     onSave: () => _viewModel.saveSuggestedGuideline(online[i]),
                   ),
                   if (i < online.length - 1) const SizedBox(height: 12),
@@ -738,6 +751,44 @@ class _NutritionSupplementsScreenState
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
+        if (hasQuery &&
+            !_viewModel.isSearchingOnline &&
+            !_viewModel.hasExecutedOnlineSearch) ...[
+          ClinicalActionButton(
+            label: 'Tra cứu web cho "${_viewModel.searchQuery.trim()}"',
+            icon: Icons.travel_explore_rounded,
+            isPrimary: true,
+            onPressed: () => _triggerSearch(),
+          ),
+          const SizedBox(height: 14),
+        ],
+        if (_viewModel.isSearchingOnline)
+          SeniorCard(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                const SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.5,
+                    color: AppColors.heroBlueStart,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    'Đang tra cứu thông tin cho "${_viewModel.searchQuery.trim()}"...',
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.iceTextNavy,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
         if (combined.isNotEmpty)
           SeniorSectionBlock(
             title: 'Tra cứu Thực phẩm bổ sung (${combined.length})',
@@ -751,6 +802,7 @@ class _NutritionSupplementsScreenState
                 for (int i = 0; i < combined.length; i++) ...[
                   _SuggestedSupplementCard(
                     item: combined[i],
+                    sourceUrl: _viewModel.sourceUrlFor(combined[i].id),
                     onSave: () =>
                         _viewModel.saveSuggestedSupplement(combined[i]),
                   ),
@@ -1543,12 +1595,22 @@ class _SupplementBigCard extends StatelessWidget {
 
 class _SuggestedNutritionCard extends StatelessWidget {
   final NutritionGuideline item;
+  final String? sourceUrl;
   final VoidCallback onSave;
 
   const _SuggestedNutritionCard({
     required this.item,
+    this.sourceUrl,
     required this.onSave,
   });
+
+  Future<void> _openSource() async {
+    if (sourceUrl == null) return;
+    final uri = Uri.tryParse(sourceUrl!);
+    if (uri != null) {
+      await launchUrl(uri, mode: LaunchMode.inAppBrowserView);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1632,24 +1694,51 @@ class _SuggestedNutritionCard extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 10),
-          SizedBox(
-            width: double.infinity,
-            child: TextButton.icon(
-              onPressed: onSave,
-              icon: const Icon(Icons.bookmark_add_outlined, size: 18),
-              label: const Text(
-                'Lưu vào Sổ của tôi',
-                style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700),
-              ),
-              style: TextButton.styleFrom(
-                backgroundColor: AppColors.tonalBlueBg,
-                foregroundColor: AppColors.heroBlueStart,
-                minimumSize: const Size(double.infinity, 44),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+          Row(
+            children: [
+              Expanded(
+                child: TextButton.icon(
+                  onPressed: onSave,
+                  icon: const Icon(Icons.bookmark_add_outlined, size: 18),
+                  label: const Text(
+                    'Lưu vào Sổ của tôi',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style:
+                        TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                  ),
+                  style: TextButton.styleFrom(
+                    backgroundColor: AppColors.tonalBlueBg,
+                    foregroundColor: AppColors.heroBlueStart,
+                    minimumSize: const Size(0, 44),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
                 ),
               ),
-            ),
+              if (sourceUrl != null && sourceUrl!.isNotEmpty) ...[
+                const SizedBox(width: 8),
+                TextButton.icon(
+                  onPressed: _openSource,
+                  icon: const Icon(Icons.open_in_new_rounded, size: 16),
+                  label: const Text(
+                    'Xem bài viết',
+                    style:
+                        TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                  ),
+                  style: TextButton.styleFrom(
+                    backgroundColor: AppColors.iceBackground,
+                    foregroundColor: AppColors.iceTextNavy,
+                    minimumSize: const Size(0, 44),
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
+              ],
+            ],
           ),
         ],
       ),
@@ -1659,12 +1748,22 @@ class _SuggestedNutritionCard extends StatelessWidget {
 
 class _SuggestedSupplementCard extends StatelessWidget {
   final DietarySupplement item;
+  final String? sourceUrl;
   final VoidCallback onSave;
 
   const _SuggestedSupplementCard({
     required this.item,
+    this.sourceUrl,
     required this.onSave,
   });
+
+  Future<void> _openSource() async {
+    if (sourceUrl == null) return;
+    final uri = Uri.tryParse(sourceUrl!);
+    if (uri != null) {
+      await launchUrl(uri, mode: LaunchMode.inAppBrowserView);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1729,24 +1828,51 @@ class _SuggestedSupplementCard extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 10),
-          SizedBox(
-            width: double.infinity,
-            child: TextButton.icon(
-              onPressed: onSave,
-              icon: const Icon(Icons.add_circle_outline_rounded, size: 18),
-              label: const Text(
-                'Lưu vào Sổ thuốc bổ',
-                style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700),
-              ),
-              style: TextButton.styleFrom(
-                backgroundColor: AppColors.tonalBlueBg,
-                foregroundColor: AppColors.heroBlueStart,
-                minimumSize: const Size(double.infinity, 44),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+          Row(
+            children: [
+              Expanded(
+                child: TextButton.icon(
+                  onPressed: onSave,
+                  icon: const Icon(Icons.add_circle_outline_rounded, size: 18),
+                  label: const Text(
+                    'Lưu vào Sổ thuốc bổ',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style:
+                        TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                  ),
+                  style: TextButton.styleFrom(
+                    backgroundColor: AppColors.tonalBlueBg,
+                    foregroundColor: AppColors.heroBlueStart,
+                    minimumSize: const Size(0, 44),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
                 ),
               ),
-            ),
+              if (sourceUrl != null && sourceUrl!.isNotEmpty) ...[
+                const SizedBox(width: 8),
+                TextButton.icon(
+                  onPressed: _openSource,
+                  icon: const Icon(Icons.open_in_new_rounded, size: 16),
+                  label: const Text(
+                    'Xem bài viết',
+                    style:
+                        TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
+                  ),
+                  style: TextButton.styleFrom(
+                    backgroundColor: AppColors.iceBackground,
+                    foregroundColor: AppColors.iceTextNavy,
+                    minimumSize: const Size(0, 44),
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
+              ],
+            ],
           ),
         ],
       ),

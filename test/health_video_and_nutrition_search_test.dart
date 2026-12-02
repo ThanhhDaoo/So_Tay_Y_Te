@@ -293,6 +293,30 @@ void main() {
       final wikiRes = await wikiService.searchOnline('tổ yến');
       expect(wikiRes.isFromLiveNetwork, isTrue);
       expect(wikiRes.guidelines.first.foodName, 'Tổ yến');
+
+      const sampleWebHtml = '''
+      <table>
+        <tr><td><a rel="nofollow" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fduckduckgo.com%2Fy.js%3Fad_domain%3Debay.com&rut=1" class="result-link">Ad Link</a></td></tr>
+        <tr><td class="result-snippet">Buy now!</td></tr>
+        <tr><td><a rel="nofollow" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Fwww.vinmec.com%2Fvie%2Fbai-viet%2Fbi-benh-tieu-duong-an-xoai-duoc-khong-vi&amp;rut=abc" class="result-link">Bị bệnh tiểu đường ăn xoài được không? - Vinmec</a></td></tr>
+        <tr><td class="result-snippet">Người bệnh đái tháo đường vẫn có thể ăn khoảng 100g xoài tươi với khẩu phần hợp lý.</td></tr>
+        <tr><td><a rel="nofollow" href="//duckduckgo.com/l/?uddg=https%3A%2F%2Ftamanhhospital.vn%2Fbenh-gut-canh-cua&amp;rut=def" class="result-link">Bệnh gút có ăn được canh cua không?</a></td></tr>
+        <tr><td class="result-snippet">Cua đồng chứa lượng purin rất cao nên người bệnh tuyệt đối không được ăn trong giai đoạn cấp.</td></tr>
+      </table>
+      ''';
+      final webParsed = NutritionLookupService.parseWebSearchHtml(
+        sampleWebHtml,
+        query: 'tiểu đường ăn xoài được không',
+      );
+      expect(webParsed.isFromLiveNetwork, isTrue);
+      expect(webParsed.guidelines, hasLength(2));
+      expect(webParsed.guidelines.first.foodName, contains('Vinmec'));
+      expect(webParsed.guidelines.first.isShouldEat, isTrue);
+      expect(
+        webParsed.sourceUrls[webParsed.guidelines.first.id],
+        'https://www.vinmec.com/vie/bai-viet/bi-benh-tieu-duong-an-xoai-duoc-khong-vi',
+      );
+      expect(webParsed.guidelines.last.isShouldEat, isFalse);
     });
   });
 

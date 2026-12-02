@@ -34,6 +34,7 @@ class NutritionViewModel extends ChangeNotifier {
   List<DietarySupplement> _supplements = const [];
   List<NutritionGuideline> _onlineGuidelines = const [];
   List<DietarySupplement> _onlineSupplements = const [];
+  Map<String, String> _onlineSourceUrls = const {};
   String _selectedHealthTag = 'Tất cả';
   String _searchQuery = '';
   bool _isLoading = true;
@@ -85,6 +86,8 @@ class NutritionViewModel extends ChangeNotifier {
 
   List<NutritionGuideline> get onlineGuidelines => _onlineGuidelines;
   List<DietarySupplement> get onlineSupplements => _onlineSupplements;
+  Map<String, String> get onlineSourceUrls => _onlineSourceUrls;
+  String? sourceUrlFor(String itemId) => _onlineSourceUrls[itemId];
   String get selectedHealthTag => _selectedHealthTag;
   String get searchQuery => _searchQuery;
   bool get isLoading => _isLoading;
@@ -160,6 +163,7 @@ class NutritionViewModel extends ChangeNotifier {
     if (query.trim().isEmpty) {
       _onlineGuidelines = const [];
       _onlineSupplements = const [];
+      _onlineSourceUrls = const {};
       _hasExecutedOnlineSearch = false;
       _searchSourceNote = null;
     }
@@ -170,6 +174,7 @@ class NutritionViewModel extends ChangeNotifier {
     _searchQuery = '';
     _onlineGuidelines = const [];
     _onlineSupplements = const [];
+    _onlineSourceUrls = const {};
     _hasExecutedOnlineSearch = false;
     _isSearchingOnline = false;
     _searchSourceNote = null;
@@ -195,6 +200,7 @@ class NutritionViewModel extends ChangeNotifier {
       final result = await _lookupService.searchOnline(q);
       _onlineGuidelines = result.guidelines;
       _onlineSupplements = result.supplements;
+      _onlineSourceUrls = result.sourceUrls;
       _searchSourceNote = result.sourceNote ??
           (result.isEmpty &&
                   catalogGuidelines.isEmpty &&
