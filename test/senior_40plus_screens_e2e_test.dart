@@ -298,6 +298,7 @@ void main() {
     await tester.scrollUntilVisible(
       find.text('Đã uống 1/3 cữ'),
       240,
+      scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('Đã uống 1/3 cữ'), findsOneWidget);
   });

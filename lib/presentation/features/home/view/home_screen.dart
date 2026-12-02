@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../common_widgets/layout/app_layout.dart';
+import '../../../common_widgets/modern_clinical/clinical_ui_primitives.dart';
 import '../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 import '../../../routes/app_routes.dart';
+import '../../assistant/view/medical_assistant_sheet.dart';
 import '../viewmodel/home_state.dart';
 import '../viewmodel/home_viewmodel.dart';
 import 'widgets/home_blood_pressure_card.dart';
@@ -14,12 +17,14 @@ import 'widgets/medication_reminder_popup.dart';
 
 class HomeScreen extends StatefulWidget {
   final ValueChanged<int>? onSelectMainTab;
+  final VoidCallback? onOpenAssistant;
   final HomeViewModel? viewModel;
   final bool enableAutoMedicationPopup;
 
   const HomeScreen({
     super.key,
     this.onSelectMainTab,
+    this.onOpenAssistant,
     this.viewModel,
     this.enableAutoMedicationPopup = true,
   });
@@ -262,6 +267,27 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  void _openAssistant() {
+    if (widget.onOpenAssistant != null) {
+      widget.onOpenAssistant!();
+    } else {
+      MedicalAssistantSheet.show(
+        context,
+        onSwitchMainTab: widget.onSelectMainTab,
+      );
+    }
+  }
+
+  Future<void> _openBpScan() async {
+    final saved = await Navigator.pushNamed(
+      context,
+      AppRoutes.scanBloodPressure,
+    );
+    if (saved == true) {
+      _viewModel.loadDashboard();
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final bottomPad = MediaQuery.paddingOf(context).bottom;
@@ -271,159 +297,96 @@ class _HomeScreenState extends State<HomeScreen> {
       builder: (context, _) {
         final state = _viewModel.state;
 
-        return Scaffold(
-          backgroundColor: AppColors.iceBackground,
-          appBar: const MedVaultGlassAppBar(
-            title: 'Sổ Tay Y Tế',
-          ),
-          body: RefreshIndicator(
-            color: AppColors.primary,
-            onRefresh: _viewModel.loadDashboard,
-            child: ListView(
-              padding: EdgeInsets.fromLTRB(
-                AppLayoutTokens.screenPadding,
-                16,
-                AppLayoutTokens.screenPadding,
-                bottomPad + 144,
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: SystemUiOverlayStyle.light,
+          child: Scaffold(
+            backgroundColor: AppColors.iceBackground,
+            body: RefreshIndicator(
+              color: AppColors.heroBlueStart,
+              onRefresh: _viewModel.loadDashboard,
+              child: ListView(
+                padding: EdgeInsets.only(bottom: bottomPad + 104),
+                children: [
+                  // KHỐI 1: Hero Header chuyển sắc xanh Sapphire + Thanh AI + 4 Tiện ích nhanh
+                  HomeUserTimeHeader(
+                    fullName: state.fullName,
+                    ageLabel: state.ageLabel,
+                    genderLabel: state.genderLabel,
+                    avatarPath: state.avatarPath,
+                    onOpenEmergencyCard: () => Navigator.pushNamed(
+                      context,
+                      AppRoutes.emergencyCard,
+                      arguments: true,
+                    ),
+                    onTapProfile: () => widget.onSelectMainTab?.call(3),
+                    onOpenAssistant: _openAssistant,
+                    onScanBp: _openBpScan,
+                    onOpenTimeline: () => Navigator.pushNamed(
+                      context,
+                      AppRoutes.timeline,
+                    ),
+                    onOpenDoctors: () => Navigator.pushNamed(
+                      context,
+                      AppRoutes.myDoctors,
+                    ),
+                    onOpenReports: () => Navigator.pushNamed(
+                      context,
+                      AppRoutes.vitalReports,
+                    ),
+                  ),
+                  const SizedBox(height: 22),
+
+                  Padding(
+                    padding: AppLayoutTokens.horizontalScreenPadding,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // KHỐI 2: Huyết áp hằng ngày + Thước đo phân vùng màu
+                        HomeBloodPressureCard(
+                          comparison: state.bpComparison,
+                          onOpenCharts: () => Navigator.pushNamed(
+                            context,
+                            AppRoutes.vitalReports,
+                          ),
+                          onUpdateManual: () {
+                            ManualBloodPressureSheet.show(
+                              context,
+                              previousLog: state.bpComparison.today ??
+                                  state.bpComparison.yesterday,
+                              onSave: (sys, dia, pulse, note) =>
+                                  _viewModel.saveManualBloodPressure(
+                                systolic: sys,
+                                diastolic: dia,
+                                heartRate: pulse,
+                                note: note,
+                              ),
+                            );
+                          },
+                          onScanMachine: _openBpScan,
+                        ),
+                        const SizedBox(height: 24),
+
+                        // KHỐI 3: Tiến độ thuốc & Việc cần làm
+                        HomeMedicationTasksSection(
+                          medicationProgress: state.medicationProgress,
+                          tasks: state.todayTasks,
+                          onOpenMedicationPopup: () => _openMedicationPopup(),
+                          onToggleTask: _viewModel.toggleTask,
+                          onAddCustomTask: _showAddTaskDialog,
+                        ),
+                        const SizedBox(height: 24),
+
+                        // KHỐI 4: Tổng quan sức khỏe dạng Bento Grid 2x2
+                        _buildHealthOverviewBento(state.healthOverview),
+                        const SizedBox(height: 24),
+
+                        // KHỐI 5: Chăm sóc chủ động (Dải thẻ ngang hiện đại)
+                        _buildCareProgramsStrip(),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-              children: [
-                // KHỐI 1: Header thông tin bệnh nhân & thời gian thực
-                HomeUserTimeHeader(
-                  fullName: state.fullName,
-                  ageLabel: state.ageLabel,
-                  genderLabel: state.genderLabel,
-                  avatarPath: state.avatarPath,
-                  onOpenEmergencyCard: () => Navigator.pushNamed(
-                    context,
-                    AppRoutes.emergencyCard,
-                    arguments: true,
-                  ),
-                  onTapProfile: () => widget.onSelectMainTab?.call(3),
-                ),
-                const SizedBox(height: SeniorTokens.sectionGap),
-
-                // KHỐI 2: Huyết áp hằng ngày (Ưu tiên số 1)
-                HomeBloodPressureCard(
-                  comparison: state.bpComparison,
-                  onUpdateManual: () {
-                    ManualBloodPressureSheet.show(
-                      context,
-                      previousLog: state.bpComparison.today ??
-                          state.bpComparison.yesterday,
-                      onSave: (sys, dia, pulse, note) =>
-                          _viewModel.saveManualBloodPressure(
-                        systolic: sys,
-                        diastolic: dia,
-                        heartRate: pulse,
-                        note: note,
-                      ),
-                    );
-                  },
-                  onScanMachine: () async {
-                    final saved = await Navigator.pushNamed(
-                      context,
-                      AppRoutes.scanBloodPressure,
-                    );
-                    if (saved == true) {
-                      _viewModel.loadDashboard();
-                    }
-                  },
-                ),
-
-                // KHỐI 3: Việc cần làm & Tiến độ uống thuốc
-                HomeMedicationTasksSection(
-                  medicationProgress: state.medicationProgress,
-                  tasks: state.todayTasks,
-                  onOpenMedicationPopup: () => _openMedicationPopup(),
-                  onToggleTask: _viewModel.toggleTask,
-                  onAddCustomTask: _showAddTaskDialog,
-                ),
-
-                // KHỐI 4: Tổng quan sức khỏe chung
-                _buildHealthOverviewBlock(state.healthOverview),
-
-                // KHỐI 5: Lưới Tiện ích sức khỏe (2 cột rộng rãi, tự co giãn chiều cao)
-                SeniorSectionBlock(
-                  title: 'Tiện ích chăm sóc sức khỏe',
-                  subtitle: 'Chạm vào từng mục để mở trang chuyên biệt',
-                  icon: Icons.grid_view_rounded,
-                  iconColor: AppColors.primary,
-                  bottomSpacing: 0,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      IntrinsicHeight(
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Expanded(
-                              child: SeniorBigGridCard(
-                                title: 'Hồ sơ bệnh án',
-                                subtitle: 'Tiền sử, lưu ý đặc biệt & đợt khám',
-                                icon: Icons.assignment_outlined,
-                                svgAsset:
-                                    'assets/icons/ic_timeline_history.svg',
-                                accentColor: AppColors.primary,
-                                onTap: () => Navigator.pushNamed(
-                                  context,
-                                  AppRoutes.timeline,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 16),
-                            Expanded(
-                              child: SeniorBigGridCard(
-                                title: 'Bác sĩ của tôi',
-                                subtitle: 'Danh bạ bác sĩ khám & gọi trực tiếp',
-                                icon: Icons.medical_services_outlined,
-                                svgAsset: 'assets/icons/ic_doctor_bag.svg',
-                                accentColor: AppColors.reportTeal,
-                                onTap: () => Navigator.pushNamed(
-                                  context,
-                                  AppRoutes.myDoctors,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      IntrinsicHeight(
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Expanded(
-                              child: SeniorBigGridCard(
-                                title: 'Video sức khỏe',
-                                subtitle: 'Bài tập dưỡng sinh, khớp gối & thở',
-                                icon: Icons.play_circle_outline_rounded,
-                                accentColor: AppColors.primary,
-                                onTap: () => Navigator.pushNamed(
-                                  context,
-                                  AppRoutes.healthVideos,
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 16),
-                            Expanded(
-                              child: SeniorBigGridCard(
-                                title: 'Dinh dưỡng & Thuốc bổ',
-                                subtitle: 'Thực đơn nên ăn, nên kiêng & TPCN',
-                                icon: Icons.spa_outlined,
-                                accentColor: AppColors.reportTeal,
-                                onTap: () => Navigator.pushNamed(
-                                  context,
-                                  AppRoutes.nutritionSupplements,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
             ),
           ),
         );
@@ -431,142 +394,383 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildHealthOverviewBlock(HomeHealthOverviewSummary summary) {
-    return SeniorSectionBlock(
-      title: 'Tổng quan sức khỏe',
-      subtitle: 'Thông số cơ thể & bệnh lý đang theo dõi',
-      iconAsset: 'assets/icons/ic_vitals_pulse.svg',
-      iconColor: AppColors.primary,
-      trailing: SeniorLabeledIconButton(
-        icon: Icons.insights_rounded,
-        label: 'Biểu đồ',
-        onTap: () => Navigator.pushNamed(context, AppRoutes.vitalReports),
-      ),
-      child: SeniorCard(
-        padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: AppColors.iceBackground,
-                borderRadius: BorderRadius.circular(14),
+  Widget _buildHealthOverviewBento(HomeHealthOverviewSummary summary) {
+    final hasAllergy = summary.allergies.isNotEmpty;
+    final chronicText = summary.chronicConditions.isNotEmpty
+        ? summary.chronicConditions.join(', ')
+        : 'Ổn định • Chưa ghi nhận';
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        ClinicalSectionHeaderRow(
+          title: 'Tổng quan sức khỏe',
+          actionLabel: 'Biểu đồ',
+          onActionTap: () =>
+              Navigator.pushNamed(context, AppRoutes.vitalReports),
+        ),
+        const SizedBox(height: 12),
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: _BentoInfoTile(
+                  icon: Icons.water_drop_rounded,
+                  iconColor: AppColors.coralAccent,
+                  iconBg: AppColors.tonalCoralBg,
+                  label: 'Nhóm máu',
+                  value: summary.bloodType,
+                  valueLarge: true,
+                  subtitle: hasAllergy
+                      ? 'Dị ứng: ${summary.allergies.first}'
+                      : 'Chưa ghi nhận dị ứng',
+                ),
               ),
-              child: Row(
-                children: [
-                  const PastelIconBadge(
-                    icon: Icons.water_drop_rounded,
-                    iconColor: AppColors.iceDangerText,
-                    backgroundColor: AppColors.iceDangerBg,
-                    size: 46,
-                    iconSize: 24,
-                  ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Nhóm máu',
-                          textAlign: TextAlign.left,
-                          style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w500,
-                            color: AppColors.iceTextSlate,
-                            height: 1.4,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          summary.bloodType,
-                          textAlign: TextAlign.left,
-                          style: const TextStyle(
-                            fontSize: 28,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.iceTextNavy,
-                            height: 1.25,
-                          ),
-                        ),
-                      ],
+              const SizedBox(width: 12),
+              Expanded(
+                child: _BentoInfoTile(
+                  icon: Icons.monitor_weight_rounded,
+                  iconColor: AppColors.tealAccent,
+                  iconBg: AppColors.tonalTealBg,
+                  label: 'Thể trạng',
+                  value: summary.bmiStatusText,
+                  subtitle: summary.heightWeightText,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: _BentoInfoTile(
+                  icon: Icons.health_and_safety_rounded,
+                  iconColor: AppColors.indigoAccent,
+                  iconBg: AppColors.tonalIndigoBg,
+                  label: 'Bệnh nền theo dõi',
+                  value: chronicText,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _BentoInfoTile(
+                  icon: Icons.event_note_rounded,
+                  iconColor: AppColors.heroBlueStart,
+                  iconBg: AppColors.tonalBlueBg,
+                  label: 'Khám gần nhất',
+                  value: summary.latestCheckupSummary,
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (hasAllergy) ...[
+          const SizedBox(height: 12),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(
+              color: AppColors.tonalCoralBg,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 1),
+                  child: SvgPicture.asset(
+                    'assets/icons/ic_prof_allergy_alert.svg',
+                    width: 18,
+                    height: 18,
+                    colorFilter: const ColorFilter.mode(
+                      AppColors.coralAccent,
+                      BlendMode.srcIn,
                     ),
                   ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-            KeyValueRow(
-              label: 'Thể trạng',
-              value: summary.bmiStatusText,
-            ),
-            KeyValueRow(
-              label: 'Chiều cao • Cân nặng',
-              value: summary.heightWeightText,
-            ),
-            KeyValueRow(
-              label: 'Bệnh nền theo dõi',
-              value: summary.chronicConditions.isNotEmpty
-                  ? summary.chronicConditions.join(', ')
-                  : 'Ổn định • Chưa ghi nhận',
-            ),
-            if (summary.allergies.isNotEmpty)
-              KeyValueRow(
-                label: 'Cảnh báo dị ứng',
-                value: summary.allergies.join(', '),
-                valueColor: AppColors.iceDangerText,
-                valueWeight: FontWeight.w700,
-              ),
-            KeyValueRow(
-              label: 'Khám gần nhất',
-              value: summary.latestCheckupSummary,
-            ),
-            if (summary.allergies.isNotEmpty) ...[
-              const SizedBox(height: 8),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: AppColors.iceDangerBg,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: AppColors.iceDangerText,
-                    width: 1.5,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    'Dị ứng: ${summary.allergies.join(', ')} — Luôn báo bác sĩ trước khi nhận đơn.',
+                    style: const TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.iceDangerText,
+                      height: 1.4,
+                    ),
                   ),
                 ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildCareProgramsStrip() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const ClinicalSectionHeaderRow(
+          title: 'Chăm sóc & Hướng dẫn',
+        ),
+        const SizedBox(height: 12),
+        SizedBox(
+          height: 142,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            clipBehavior: Clip.none,
+            children: [
+              _HorizontalFeatureCard(
+                title: 'Video sức khỏe',
+                subtitle: 'Bài tập dưỡng sinh, khớp gối & thở',
+                badge: 'Bài tập tại nhà',
+                icon: Icons.play_circle_filled_rounded,
+                gradientColors: const [
+                  Color(0xFF0F766E),
+                  Color(0xFF14B8A6),
+                ],
+                onTap: () => Navigator.pushNamed(
+                  context,
+                  AppRoutes.healthVideos,
+                ),
+              ),
+              const SizedBox(width: 12),
+              _HorizontalFeatureCard(
+                title: 'Dinh dưỡng & Thuốc bổ',
+                subtitle: 'Thực đơn nên ăn, nên kiêng & TPCN',
+                badge: 'Gợi ý ăn uống',
+                icon: Icons.spa_rounded,
+                gradientColors: const [
+                  AppColors.heroBlueStart,
+                  AppColors.heroBlueEnd,
+                ],
+                onTap: () => Navigator.pushNamed(
+                  context,
+                  AppRoutes.nutritionSupplements,
+                ),
+              ),
+              const SizedBox(width: 12),
+              _HorizontalFeatureCard(
+                title: 'Thẻ Cấp Cứu ICE',
+                subtitle: 'Gọi người thân & 115 chỉ 1 chạm',
+                badge: 'Khẩn cấp',
+                icon: Icons.emergency_rounded,
+                gradientColors: const [
+                  Color(0xFFBE123C),
+                  Color(0xFFE11D48),
+                ],
+                onTap: () => Navigator.pushNamed(
+                  context,
+                  AppRoutes.emergencyCard,
+                  arguments: true,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _BentoInfoTile extends StatelessWidget {
+  final IconData icon;
+  final Color iconColor;
+  final Color iconBg;
+  final String label;
+  final String value;
+  final String? subtitle;
+  final bool valueLarge;
+
+  const _BentoInfoTile({
+    required this.icon,
+    required this.iconColor,
+    required this.iconBg,
+    required this.label,
+    required this.value,
+    this.subtitle,
+    this.valueLarge = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceLight,
+        borderRadius: BorderRadius.circular(18),
+        boxShadow: AppColors.softCardShadow,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 34,
+                height: 34,
+                decoration: BoxDecoration(
+                  color: iconBg,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                alignment: Alignment.center,
+                child: Icon(icon, size: 18, color: iconColor),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.iceTextSlate,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            value,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(
+              fontSize: valueLarge ? 22 : 15,
+              fontWeight: FontWeight.w700,
+              color: AppColors.iceTextNavy,
+              height: 1.25,
+            ),
+          ),
+          if (subtitle != null && subtitle!.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              subtitle!,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 12.5,
+                fontWeight: FontWeight.w400,
+                color: AppColors.iceTextSlate,
+                height: 1.3,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _HorizontalFeatureCard extends StatelessWidget {
+  final String title;
+  final String subtitle;
+  final String badge;
+  final IconData icon;
+  final List<Color> gradientColors;
+  final VoidCallback onTap;
+
+  const _HorizontalFeatureCard({
+    required this.title,
+    required this.subtitle,
+    required this.badge,
+    required this.icon,
+    required this.gradientColors,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 236,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: gradientColors,
+        ),
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: AppColors.softCardShadow,
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(20),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(20),
+          child: Padding(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: SvgPicture.asset(
-                        'assets/icons/ic_prof_allergy_alert.svg',
-                        width: 20,
-                        height: 20,
-                        colorFilter: const ColorFilter.mode(
-                          AppColors.iceDangerText,
-                          BlendMode.srcIn,
+                    Flexible(
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 4,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withValues(alpha: 0.2),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          badge,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white,
+                          ),
                         ),
                       ),
                     ),
-                    const SizedBox(width: 12),
-                    const Expanded(
-                      child: Text(
-                        'Luôn thông báo tiền sử dị ứng cho bác sĩ trước khi nhận đơn.',
-                        textAlign: TextAlign.left,
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w500,
-                          color: AppColors.iceDangerText,
-                          height: 1.45,
-                        ),
+                    const SizedBox(width: 8),
+                    Icon(icon, size: 26, color: Colors.white),
+                  ],
+                ),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 16.5,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      subtitle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w400,
+                        color: Colors.white.withValues(alpha: 0.9),
+                        height: 1.3,
                       ),
                     ),
                   ],
                 ),
-              ),
-            ],
-          ],
+              ],
+            ),
+          ),
         ),
       ),
     );

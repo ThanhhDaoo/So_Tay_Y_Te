@@ -49,7 +49,7 @@ class _MainShellScreenState extends State<MainShellScreen> {
   Widget build(BuildContext context) {
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
     final assistantBottomOffset =
-        _selectedIndex == 1 ? bottomPadding + 152 : bottomPadding + 88;
+        _selectedIndex == 1 ? bottomPadding + 148 : bottomPadding + 84;
 
     return Scaffold(
       backgroundColor: AppColors.iceBackground,
@@ -59,19 +59,23 @@ class _MainShellScreenState extends State<MainShellScreen> {
           IndexedStack(
             index: _selectedIndex,
             children: [
-              HomeScreen(onSelectMainTab: _onSelectTab),
+              HomeScreen(
+                onSelectMainTab: _onSelectTab,
+                onOpenAssistant: _openAssistant,
+              ),
               const MedicalDossierScreen(showBottomNav: false),
               const PrescriptionsScreen(showBottomNav: false),
               const ProfileScreen(showBottomNav: false),
             ],
           ),
-          AnimatedPositioned(
-            duration: const Duration(milliseconds: 220),
-            curve: Curves.easeOutCubic,
-            right: AppLayoutTokens.screenPadding,
-            bottom: assistantBottomOffset,
-            child: _FloatingAssistantButton(onTap: _openAssistant),
-          ),
+          if (_selectedIndex != 0)
+            AnimatedPositioned(
+              duration: const Duration(milliseconds: 220),
+              curve: Curves.easeOutCubic,
+              right: AppLayoutTokens.screenPadding,
+              bottom: assistantBottomOffset,
+              child: _FloatingAssistantButton(onTap: _openAssistant),
+            ),
         ],
       ),
       bottomNavigationBar: SeniorBottomNavBar(
@@ -92,55 +96,54 @@ class _FloatingAssistantButton extends StatelessWidget {
     return Semantics(
       button: true,
       label: 'Trợ lý Y tế',
-      child: Container(
+      child: DecoratedBox(
         decoration: BoxDecoration(
-          color: AppColors.surfaceLight,
-          borderRadius: BorderRadius.circular(12),
-          boxShadow: AppColors.softCardShadow,
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              AppColors.heroBlueStart,
+              AppColors.heroBlueEnd,
+            ],
+          ),
+          borderRadius: BorderRadius.circular(999),
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x331246A3),
+              blurRadius: 16,
+              offset: Offset(0, 6),
+            ),
+          ],
         ),
         child: Material(
           color: Colors.transparent,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(999),
           child: InkWell(
             onTap: onTap,
-            borderRadius: BorderRadius.circular(12),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 52),
-              child: Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: AppColors.primary,
-                    width: 1.5,
+            borderRadius: BorderRadius.circular(999),
+            child: const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.auto_awesome_rounded,
+                    color: Colors.white,
+                    size: 20,
                   ),
-                ),
-                child: const Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.support_agent_rounded,
-                      color: AppColors.primary,
-                      size: 24,
+                  SizedBox(width: 8),
+                  Text(
+                    'Trợ lý AI',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.w600,
+                      height: 1.2,
                     ),
-                    SizedBox(width: 8),
-                    Flexible(
-                      child: Text(
-                        'Trợ lý Y tế',
-                        textAlign: TextAlign.center,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: AppColors.primary,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          height: 1.4,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),
