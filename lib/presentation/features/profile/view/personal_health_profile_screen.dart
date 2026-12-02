@@ -169,6 +169,7 @@ class _PersonalHealthProfileScreenState
                             initialDob: activeProfile.dob,
                             initialGender: activeProfile.gender,
                             initialBloodType: activeProfile.bloodType,
+                            initialOrganDonor: activeProfile.organDonor,
                             initialHeight:
                                 activeProfile.heightText.replaceAll(' cm', ''),
                             initialWeight:

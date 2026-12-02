@@ -384,12 +384,22 @@ class AuthLocalDataSourceImpl implements AuthLocalDataSource {
       if (organDonor != null) profileUpdates['organ_donor'] = organDonor;
       if (region != null) profileUpdates['region'] = region;
 
-      await txn.update(
+      final updatedProfileCount = await txn.update(
         'user_profile',
         profileUpdates,
         where: 'id = ?',
         whereArgs: [userId],
       );
+      if (updatedProfileCount == 0) {
+        await txn.insert(
+          'user_profile',
+          {
+            'id': userId,
+            ...profileUpdates,
+          },
+          conflictAlgorithm: ConflictAlgorithm.replace,
+        );
+      }
     });
 
     return await findById(userId);

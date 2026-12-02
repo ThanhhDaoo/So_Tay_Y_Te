@@ -159,15 +159,30 @@ class _EditPersonalProfileSheetState extends State<EditPersonalProfileSheet> {
     'ĐÃ ĐĂNG KÝ',
   ];
 
+  String _sanitizeInitialMetric(String? raw, String unit) {
+    final cleaned = (raw ?? '').replaceAll(unit, '').trim();
+    if (cleaned.isEmpty ||
+        cleaned == '--' ||
+        cleaned == 'Chưa rõ' ||
+        cleaned == 'Chưa cập nhật' ||
+        cleaned == 'Chưa có') {
+      return '';
+    }
+    return cleaned;
+  }
+
   @override
   void initState() {
     super.initState();
-    _nameCtrl = TextEditingController(text: widget.initialFullName);
+    final rawName = widget.initialFullName.trim();
+    _nameCtrl = TextEditingController(
+      text: rawName == 'Chưa cập nhật' ? '' : rawName,
+    );
     _heightCtrl = TextEditingController(
-      text: widget.initialHeight?.replaceAll(' cm', '') ?? '',
+      text: _sanitizeInitialMetric(widget.initialHeight, ' cm'),
     );
     _weightCtrl = TextEditingController(
-      text: widget.initialWeight?.replaceAll(' kg', '') ?? '',
+      text: _sanitizeInitialMetric(widget.initialWeight, ' kg'),
     );
     final rawIce = widget.initialEmergencyContact?.trim() ?? '';
     final initialIceClean = (!rawIce.contains('@')) ? rawIce : '';
@@ -261,26 +276,17 @@ class _EditPersonalProfileSheetState extends State<EditPersonalProfileSheet> {
         dateOfBirth: dobStr,
         gender: _gender,
         bloodType: _bloodType,
-        height: _heightCtrl.text.trim().isNotEmpty
-            ? _heightCtrl.text.trim()
-            : null,
-        weight: _weightCtrl.text.trim().isNotEmpty
-            ? _weightCtrl.text.trim()
-            : null,
-        emergencyContact: _iceContactCtrl.text.trim().isNotEmpty
-            ? _iceContactCtrl.text.trim()
-            : null,
-        allergies: _allergiesCtrl.text.trim().isNotEmpty
-            ? _allergiesCtrl.text.trim()
-            : null,
-        chronicConditions: _conditionsCtrl.text.trim().isNotEmpty
-            ? _conditionsCtrl.text.trim()
-            : null,
+        height: _heightCtrl.text.trim(),
+        weight: _weightCtrl.text.trim(),
+        emergencyContact: _iceContactCtrl.text.trim(),
+        allergies: _allergiesCtrl.text.trim(),
+        chronicConditions: _conditionsCtrl.text.trim(),
         organDonor: _organDonor,
-        region: (_regionCtrl.text.trim().isNotEmpty &&
-                !_regionCtrl.text.trim().contains('@'))
-            ? _regionCtrl.text.trim()
-            : null,
+        region: (!_regionCtrl.text.trim().contains('@'))
+            ? (_regionCtrl.text.trim().isNotEmpty
+                ? _regionCtrl.text.trim()
+                : 'Chưa cập nhật')
+            : 'Chưa cập nhật',
         avatarUrl: _currentAvatar,
       );
 

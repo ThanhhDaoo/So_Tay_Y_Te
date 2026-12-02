@@ -85,9 +85,14 @@ class ProfileViewModel extends ChangeNotifier {
           String bmiLabel = 'Chưa tính';
           String regionDisplay = 'Chưa cập nhật';
           String iceContact = '';
+          String organDonorStatus = 'CHƯA ĐĂNG KÝ';
 
           final details = await authRepo.getUserProfileDetails(session.id);
           if (details != null) {
+            final rawDonor = details['organ_donor'] as String?;
+            if (rawDonor != null && rawDonor.trim().isNotEmpty) {
+              organDonorStatus = rawDonor.trim().toUpperCase();
+            }
             final rawIce = details['emergency_contact'] as String?;
             if (rawIce != null && rawIce.trim().isNotEmpty && !rawIce.contains('@')) {
               iceContact = rawIce.trim();
@@ -199,6 +204,8 @@ class ProfileViewModel extends ChangeNotifier {
             dob: dobFormatted,
             region: regionDisplay,
             contact: iceContact,
+            gender: session.gender ?? 'Chưa rõ',
+            organDonor: organDonorStatus,
             heroImageAsset: resolvedPrimaryAvatar.isNotEmpty
                 ? resolvedPrimaryAvatar
                 : 'assets/images/img_profile_hero_portrait.png',
@@ -455,6 +462,7 @@ class ProfileViewModel extends ChangeNotifier {
           where: 'id = ?',
           whereArgs: [memberId],
         );
+        AppSessionNotifier.instance.notifyProfileChanged();
         await loadCurrentUserProfile();
       }
     } catch (_) {}
@@ -470,6 +478,7 @@ class ProfileViewModel extends ChangeNotifier {
           where: 'id = ?',
           whereArgs: [memberId],
         );
+        AppSessionNotifier.instance.notifyProfileChanged();
         await loadCurrentUserProfile();
       }
     } catch (_) {}
@@ -484,6 +493,7 @@ class ProfileViewModel extends ChangeNotifier {
           _state = _state.copyWith(selectedMemberId: 'primary');
           AppSessionNotifier.instance.resetActiveMember();
         }
+        AppSessionNotifier.instance.notifyProfileChanged();
         await loadCurrentUserProfile();
       }
     } catch (_) {}

@@ -364,4 +364,52 @@ void main() {
     expect(find.byType(ClinicalQrCodeWidget), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('EditPersonalProfileSheet strips placeholder height/weight "--" and allows saving', (tester) async {
+    String? savedName;
+    String? savedHeight;
+    String? savedWeight;
+    String? savedOrganDonor;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: EditPersonalProfileSheet(
+            initialFullName: 'Hồng Tịnh',
+            initialHeight: '-- cm',
+            initialWeight: '-- kg',
+            initialOrganDonor: 'ĐÃ ĐĂNG KÝ',
+            onSave: ({
+              required fullName,
+              allergies,
+              avatarUrl,
+              bloodType,
+              chronicConditions,
+              dateOfBirth,
+              emergencyContact,
+              gender,
+              height,
+              organDonor,
+              region,
+              weight,
+            }) async {
+              savedName = fullName;
+              savedHeight = height;
+              savedWeight = weight;
+              savedOrganDonor = organDonor;
+            },
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('--'), findsNothing);
+    await tester.tap(find.text('Lưu Thay Đổi'));
+    await tester.pumpAndSettle();
+
+    expect(savedName, 'Hồng Tịnh');
+    expect(savedHeight, '');
+    expect(savedWeight, '');
+    expect(savedOrganDonor, 'ĐÃ ĐĂNG KÝ');
+  });
 }

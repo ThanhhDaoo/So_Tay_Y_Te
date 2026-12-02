@@ -69,6 +69,7 @@ class MemberMedicalProfile {
     this.contact = '',
     this.relationship = 'Bản thân',
     this.gender = 'Chưa rõ',
+    this.organDonor = 'CHƯA ĐĂNG KÝ',
     required this.heroImageAsset,
     required this.vitalsUpdatedAt,
     required this.bloodType,
@@ -91,6 +92,7 @@ class MemberMedicalProfile {
   final String contact;
   final String relationship;
   final String gender;
+  final String organDonor;
   final String heroImageAsset;
   final String vitalsUpdatedAt;
   final String bloodType;
