@@ -90,43 +90,43 @@ class _AddFamilyMemberSheetState extends State<AddFamilyMemberSheet> {
     final name = _nameCtrl.text.trim();
     widget.onAdd(name, _selectedRelation, _selectedBlood, resolvedDob);
     Navigator.pop(context);
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Đã thêm thành viên "$name" vào hồ sơ gia đình!'),
-        backgroundColor: AppColors.primary,
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Đã thêm thành viên "$name" vào hồ sơ gia đình!'),
+          backgroundColor: AppColors.heroBlueStart,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
   }
 
   InputDecoration _fieldDecoration({String? hintText}) {
     return InputDecoration(
       hintText: hintText,
       hintStyle: const TextStyle(
-        fontSize: 16,
+        fontSize: 15,
         color: AppColors.iceTextSlate,
       ),
       filled: true,
-      fillColor: AppColors.surfaceLight,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      fillColor: AppColors.iceBackground,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
         borderSide: const BorderSide(
-          color: AppColors.checkboxBorder,
-          width: 1.5,
+          color: AppColors.divider,
+          width: 1,
         ),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
         borderSide: const BorderSide(
-          color: AppColors.checkboxBorder,
-          width: 1.5,
+          color: AppColors.divider,
+          width: 1,
         ),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
         borderSide: const BorderSide(
-          color: AppColors.primary,
+          color: AppColors.heroBlueStart,
           width: 1.5,
         ),
       ),
@@ -140,12 +140,12 @@ class _AddFamilyMemberSheetState extends State<AddFamilyMemberSheet> {
 
     return Container(
       decoration: const BoxDecoration(
-        color: AppColors.iceBackground,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        color: AppColors.surfaceLight,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       padding: EdgeInsets.fromLTRB(
         AppLayoutTokens.screenPadding,
-        16,
+        12,
         AppLayoutTokens.screenPadding,
         24 + bottomPadding,
       ),
@@ -154,39 +154,47 @@ class _AddFamilyMemberSheetState extends State<AddFamilyMemberSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: AppColors.divider,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
             Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 const Expanded(
                   child: Text(
                     'Thêm Thành Viên Gia Đình',
                     textAlign: TextAlign.left,
                     style: TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w600,
+                      fontSize: 19,
+                      fontWeight: FontWeight.w700,
                       color: AppColors.iceTextNavy,
-                      height: 1.4,
+                      height: 1.3,
                     ),
                   ),
                 ),
-                const SizedBox(width: 12),
-                OutlinedButton.icon(
-                  onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.close_rounded, size: 20),
-                  label: const Text(
-                    'Đóng',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-                  ),
-                  style: OutlinedButton.styleFrom(
-                    backgroundColor: AppColors.surfaceLight,
-                    foregroundColor: AppColors.iceTextNavy,
-                    minimumSize: const Size(92, 48),
-                    side: const BorderSide(
-                      color: AppColors.checkboxBorder,
-                      width: 1.5,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                const SizedBox(width: 10),
+                Material(
+                  color: AppColors.iceBackground,
+                  shape: const CircleBorder(),
+                  child: InkWell(
+                    onTap: () => Navigator.pop(context),
+                    customBorder: const CircleBorder(),
+                    child: const SizedBox(
+                      width: 36,
+                      height: 36,
+                      child: Icon(
+                        Icons.close_rounded,
+                        size: 20,
+                        color: AppColors.iceTextSlate,
+                      ),
                     ),
                   ),
                 ),
@@ -295,54 +303,54 @@ class _AddFamilyMemberSheetState extends State<AddFamilyMemberSheet> {
                   label: Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 4,
-                      vertical: 4,
+                      vertical: 3,
                     ),
                     child: Text(r),
                   ),
                   selected: isSelected,
-                  selectedColor: AppColors.iceAccentCream,
-                  backgroundColor: AppColors.surfaceLight,
+                  showCheckmark: false,
+                  selectedColor: AppColors.heroBlueStart,
+                  backgroundColor: AppColors.iceBackground,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(999),
                     side: BorderSide(
                       color: isSelected
-                          ? AppColors.primary
-                          : AppColors.checkboxBorder,
-                      width: 1.5,
+                          ? Colors.transparent
+                          : AppColors.divider,
+                      width: 1,
                     ),
                   ),
                   labelStyle: TextStyle(
-                    fontSize: 16,
-                    fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                    color: isSelected
-                        ? AppColors.primary
-                        : AppColors.iceTextNavy,
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w600,
+                    color: isSelected ? Colors.white : AppColors.iceTextNavy,
                   ),
                   onSelected: (_) => setState(() => _selectedRelation = r),
                 );
               }).toList(),
             ),
-            const SizedBox(height: 24),
+            const SizedBox(height: 22),
             SizedBox(
               width: double.infinity,
               height: 52,
               child: ElevatedButton.icon(
                 onPressed: _submit,
-                icon: const Icon(Icons.check_rounded, size: 22),
+                icon: const Icon(Icons.check_rounded, size: 20),
                 label: const Text(
                   'Thêm Thành Viên Vào Sổ Gia Đình',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w600,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
+                  backgroundColor: AppColors.heroBlueStart,
                   foregroundColor: Colors.white,
                   elevation: 0,
+                  shadowColor: Colors.transparent,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                 ),
               ),

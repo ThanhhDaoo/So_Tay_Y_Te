@@ -289,7 +289,7 @@ class _EditPersonalProfileSheetState extends State<EditPersonalProfileSheet> {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
             content: Text('Đã cập nhật thông tin hồ sơ thành công!'),
-            backgroundColor: AppColors.primary,
+            backgroundColor: AppColors.heroBlueStart,
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -329,15 +329,12 @@ class _EditPersonalProfileSheetState extends State<EditPersonalProfileSheet> {
 
     return Container(
       decoration: const BoxDecoration(
-        color: AppColors.iceBackground,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-        border: Border(
-          top: BorderSide(color: AppColors.checkboxBorder, width: 1.5),
-        ),
+        color: AppColors.surfaceLight,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       padding: EdgeInsets.fromLTRB(
         AppLayoutTokens.screenPadding,
-        16,
+        12,
         AppLayoutTokens.screenPadding,
         viewInsets.bottom + bottomPadding + 16,
       ),
@@ -350,76 +347,96 @@ class _EditPersonalProfileSheetState extends State<EditPersonalProfileSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: Text(
-                    widget.sheetTitle ?? 'Cập Nhật Thông Tin Cá Nhân',
-                    textAlign: TextAlign.left,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.iceTextNavy,
-                      height: 1.4,
-                    ),
-                  ),
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: AppColors.divider,
+                  borderRadius: BorderRadius.circular(999),
                 ),
-                const SizedBox(width: 12),
-                OutlinedButton.icon(
-                  onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.close_rounded, size: 20),
-                  label: const Text(
-                    'Đóng',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-                  ),
-                  style: OutlinedButton.styleFrom(
-                    backgroundColor: AppColors.surfaceLight,
-                    foregroundColor: AppColors.iceTextNavy,
-                    minimumSize: const Size(92, 48),
-                    side: const BorderSide(
-                      color: AppColors.checkboxBorder,
-                      width: 1.5,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            const Text(
-              'Tự động đồng bộ vào Thẻ Cấp Cứu Khẩn Cấp (ICE).',
-              textAlign: TextAlign.left,
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w400,
-                color: AppColors.iceTextSlate,
-                height: 1.45,
               ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 12),
             Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
                 Expanded(
-                  child: _SheetTabButton(
-                    label: '1. Cá nhân',
-                    isSelected: _activeTabIndex == 0,
-                    onTap: () => setState(() => _activeTabIndex = 0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        widget.sheetTitle ?? 'Cập Nhật Thông Tin Cá Nhân',
+                        textAlign: TextAlign.left,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 19,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.iceTextNavy,
+                          height: 1.3,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      const Text(
+                        'Tự động đồng bộ vào Thẻ Cấp Cứu Khẩn Cấp (ICE).',
+                        textAlign: TextAlign.left,
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w400,
+                          color: AppColors.iceTextSlate,
+                          height: 1.35,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _SheetTabButton(
-                    label: '2. Y tế & ICE',
-                    isSelected: _activeTabIndex == 1,
-                    onTap: () => setState(() => _activeTabIndex = 1),
+                const SizedBox(width: 10),
+                Material(
+                  color: AppColors.iceBackground,
+                  shape: const CircleBorder(),
+                  child: InkWell(
+                    onTap: () => Navigator.pop(context),
+                    customBorder: const CircleBorder(),
+                    child: const SizedBox(
+                      width: 36,
+                      height: 36,
+                      child: Icon(
+                        Icons.close_rounded,
+                        size: 20,
+                        color: AppColors.iceTextSlate,
+                      ),
+                    ),
                   ),
                 ),
               ],
+            ),
+            const SizedBox(height: 14),
+            Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: AppColors.iceBackground,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _SheetTabButton(
+                      label: '1. Cá nhân',
+                      isSelected: _activeTabIndex == 0,
+                      onTap: () => setState(() => _activeTabIndex = 0),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: _SheetTabButton(
+                      label: '2. Y tế & ICE',
+                      isSelected: _activeTabIndex == 1,
+                      onTap: () => setState(() => _activeTabIndex = 1),
+                    ),
+                  ),
+                ],
+              ),
             ),
             const SizedBox(height: 16),
             Flexible(
@@ -439,12 +456,13 @@ class _EditPersonalProfileSheetState extends State<EditPersonalProfileSheet> {
               height: 52,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
+                  backgroundColor: AppColors.heroBlueStart,
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                   elevation: 0,
+                  shadowColor: Colors.transparent,
                 ),
                 onPressed: _isSaving ? null : _submit,
                 child: _isSaving
@@ -460,8 +478,8 @@ class _EditPersonalProfileSheetState extends State<EditPersonalProfileSheet> {
                         'Lưu Thay Đổi',
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.w600,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
               ),
@@ -479,12 +497,13 @@ class _EditPersonalProfileSheetState extends State<EditPersonalProfileSheet> {
         Row(
           children: [
             Container(
-              width: 64,
-              height: 64,
+              width: 60,
+              height: 60,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
+                color: AppColors.tonalBlueBg,
                 border: Border.all(
-                  color: AppColors.checkboxBorder,
+                  color: AppColors.heroBlueStart.withValues(alpha: 0.2),
                   width: 1.5,
                 ),
               ),
@@ -492,40 +511,36 @@ class _EditPersonalProfileSheetState extends State<EditPersonalProfileSheet> {
                 child: buildSafeAvatarImage(
                   imageSource: _currentAvatar ?? '',
                   fallbackAsset: 'assets/images/img_profile_avatar.png',
-                  width: 64,
-                  height: 64,
+                  width: 60,
+                  height: 60,
                   fit: BoxFit.cover,
                 ),
               ),
             ),
-            const SizedBox(width: 16),
+            const SizedBox(width: 14),
             Expanded(
               child: SizedBox(
-                height: 48,
-                child: OutlinedButton.icon(
+                height: 46,
+                child: TextButton.icon(
                   onPressed: _handlePickAvatar,
                   icon: const Icon(
                     Icons.photo_camera_outlined,
-                    size: 20,
-                    color: AppColors.primary,
+                    size: 19,
+                    color: AppColors.heroBlueStart,
                   ),
                   label: const Text(
                     'Đổi ảnh đại diện',
                     style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.primary,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.heroBlueStart,
                     ),
                   ),
-                  style: OutlinedButton.styleFrom(
-                    backgroundColor: AppColors.surfaceLight,
-                    foregroundColor: AppColors.primary,
-                    side: const BorderSide(
-                      color: AppColors.primary,
-                      width: 1.5,
-                    ),
+                  style: TextButton.styleFrom(
+                    backgroundColor: AppColors.tonalBlueBg,
+                    foregroundColor: AppColors.heroBlueStart,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(14),
                     ),
                   ),
                 ),
@@ -541,25 +556,25 @@ class _EditPersonalProfileSheetState extends State<EditPersonalProfileSheet> {
               v == null || v.trim().isEmpty ? 'Vui lòng nhập họ tên' : null,
           decoration: _inputDeco(hint: 'VD: Nguyễn Thu Trang'),
           style: const TextStyle(
-            fontSize: 17,
+            fontSize: 16,
             fontWeight: FontWeight.w500,
             color: AppColors.iceTextNavy,
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 14),
         _buildLabel('Ngày sinh'),
         InkWell(
           onTap: _pickDob,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(14),
           child: Container(
-            constraints: const BoxConstraints(minHeight: 52),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            constraints: const BoxConstraints(minHeight: 50),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
-              color: AppColors.surfaceLight,
-              borderRadius: BorderRadius.circular(12),
+              color: AppColors.iceBackground,
+              borderRadius: BorderRadius.circular(14),
               border: Border.all(
-                color: AppColors.checkboxBorder,
-                width: 1.5,
+                color: AppColors.divider,
+                width: 1,
               ),
             ),
             child: Row(
@@ -570,21 +585,21 @@ class _EditPersonalProfileSheetState extends State<EditPersonalProfileSheet> {
                       ? '${_selectedDob!.day.toString().padLeft(2, '0')}/${_selectedDob!.month.toString().padLeft(2, '0')}/${_selectedDob!.year}'
                       : 'Chạm để chọn ngày sinh',
                   style: const TextStyle(
-                    fontSize: 17,
+                    fontSize: 16,
                     fontWeight: FontWeight.w500,
                     color: AppColors.iceTextNavy,
                   ),
                 ),
                 const Icon(
                   Icons.calendar_today_outlined,
-                  size: 20,
-                  color: AppColors.primary,
+                  size: 19,
+                  color: AppColors.heroBlueStart,
                 ),
               ],
             ),
           ),
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 14),
         _buildLabel('Giới tính'),
         _buildDropdownBox(
           value: _genderOptions.contains(_gender) ? _gender : 'Chưa rõ',
@@ -669,12 +684,12 @@ class _EditPersonalProfileSheetState extends State<EditPersonalProfileSheet> {
         const SizedBox(height: 16),
         _buildLabel('Đăng ký hiến tạng'),
         Container(
-          constraints: const BoxConstraints(minHeight: 52),
-          padding: const EdgeInsets.symmetric(horizontal: 16),
+          constraints: const BoxConstraints(minHeight: 50),
+          padding: const EdgeInsets.symmetric(horizontal: 14),
           decoration: BoxDecoration(
-            color: AppColors.surfaceLight,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.checkboxBorder, width: 1.5),
+            color: AppColors.iceBackground,
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.divider, width: 1),
           ),
           alignment: Alignment.centerLeft,
           child: DropdownButtonHideUnderline(
@@ -683,13 +698,14 @@ class _EditPersonalProfileSheetState extends State<EditPersonalProfileSheet> {
                   ? _organDonor
                   : 'CHƯA ĐĂNG KÝ',
               isExpanded: true,
+              iconEnabledColor: AppColors.heroBlueStart,
               items: const [
                 DropdownMenuItem(
                   value: 'CHƯA ĐĂNG KÝ',
                   child: Text(
                     'Chưa đăng ký',
                     style: TextStyle(
-                      fontSize: 17,
+                      fontSize: 16,
                       fontWeight: FontWeight.w500,
                       color: AppColors.iceTextNavy,
                     ),
@@ -700,7 +716,7 @@ class _EditPersonalProfileSheetState extends State<EditPersonalProfileSheet> {
                   child: Text(
                     'Đã đăng ký',
                     style: TextStyle(
-                      fontSize: 17,
+                      fontSize: 16,
                       fontWeight: FontWeight.w500,
                       color: AppColors.iceTextNavy,
                     ),
@@ -762,18 +778,19 @@ class _EditPersonalProfileSheetState extends State<EditPersonalProfileSheet> {
     required ValueChanged<String?> onChanged,
   }) {
     return Container(
-      constraints: const BoxConstraints(minHeight: 52),
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      constraints: const BoxConstraints(minHeight: 50),
+      padding: const EdgeInsets.symmetric(horizontal: 14),
       decoration: BoxDecoration(
-        color: AppColors.surfaceLight,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.checkboxBorder, width: 1.5),
+        color: AppColors.iceBackground,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.divider, width: 1),
       ),
       alignment: Alignment.centerLeft,
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String>(
           value: value,
           isExpanded: true,
+          iconEnabledColor: AppColors.heroBlueStart,
           items: items
               .map(
                 (item) => DropdownMenuItem(
@@ -781,7 +798,7 @@ class _EditPersonalProfileSheetState extends State<EditPersonalProfileSheet> {
                   child: Text(
                     item,
                     style: const TextStyle(
-                      fontSize: 17,
+                      fontSize: 16,
                       fontWeight: FontWeight.w500,
                       color: AppColors.iceTextNavy,
                     ),
@@ -797,15 +814,15 @@ class _EditPersonalProfileSheetState extends State<EditPersonalProfileSheet> {
 
   Widget _buildLabel(String text) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.only(bottom: 7),
       child: Text(
         text,
         textAlign: TextAlign.left,
         style: const TextStyle(
-          fontSize: 16,
+          fontSize: 14.5,
           fontWeight: FontWeight.w600,
           color: AppColors.iceTextNavy,
-          height: 1.4,
+          height: 1.35,
         ),
       ),
     );
@@ -814,27 +831,27 @@ class _EditPersonalProfileSheetState extends State<EditPersonalProfileSheet> {
   InputDecoration _inputDeco({required String hint}) {
     return InputDecoration(
       hintText: hint,
-      hintStyle: const TextStyle(fontSize: 16, color: AppColors.iceTextSlate),
+      hintStyle: const TextStyle(fontSize: 15, color: AppColors.iceTextSlate),
       filled: true,
-      fillColor: AppColors.surfaceLight,
-      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      fillColor: AppColors.iceBackground,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
       border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
         borderSide: const BorderSide(
-          color: AppColors.checkboxBorder,
-          width: 1.5,
+          color: AppColors.divider,
+          width: 1,
         ),
       ),
       enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
         borderSide: const BorderSide(
-          color: AppColors.checkboxBorder,
-          width: 1.5,
+          color: AppColors.divider,
+          width: 1,
         ),
       ),
       focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+        borderRadius: BorderRadius.circular(14),
+        borderSide: const BorderSide(color: AppColors.heroBlueStart, width: 1.5),
       ),
     );
   }
@@ -854,21 +871,14 @@ class _SheetTabButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: isSelected ? AppColors.iceAccentCream : AppColors.surfaceLight,
-      borderRadius: BorderRadius.circular(12),
+      color: isSelected ? AppColors.heroBlueStart : Colors.transparent,
+      borderRadius: BorderRadius.circular(10),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(10),
         child: Container(
-          constraints: const BoxConstraints(minHeight: 48),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: isSelected ? AppColors.primary : AppColors.checkboxBorder,
-              width: 1.5,
-            ),
-          ),
+          constraints: const BoxConstraints(minHeight: 42),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           alignment: Alignment.center,
           child: Text(
             label,
@@ -876,10 +886,10 @@ class _SheetTabButton extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: isSelected ? AppColors.primary : AppColors.iceTextNavy,
-              height: 1.35,
+              fontSize: 15,
+              fontWeight: FontWeight.w700,
+              color: isSelected ? Colors.white : AppColors.iceTextSlate,
+              height: 1.3,
             ),
           ),
         ),
