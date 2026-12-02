@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import '../../../../../core/theme/app_colors.dart';
+import '../../../../common_widgets/modern_clinical/clinical_ui_primitives.dart';
 
-/// Hai nút thao tác nhanh xếp 2 cột cân đối, cao >= 52px, bọc Flexible chống tràn ở 360px.
+/// Hai nút thao tác nhanh xếp 2 cột cân đối, không viền 1.5px cứng, chống tràn ở 360px.
 class RxQuickActionsRow extends StatelessWidget {
   final VoidCallback onAddPrescription;
   final VoidCallback onScanOcr;
@@ -21,135 +22,27 @@ class RxQuickActionsRow extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Expanded(
-            child: emphasizePrimary
-                ? ElevatedButton(
-                    onPressed: onAddPrescription,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
-                      foregroundColor: Colors.white,
-                      elevation: 0,
-                      minimumSize: const Size(0, 52),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 12,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    child: const Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.add_circle_outline_rounded,
-                          size: 20,
-                          color: Colors.white,
-                        ),
-                        SizedBox(width: 6),
-                        Flexible(
-                          child: Text(
-                            'Thêm đơn thuốc mới',
-                            textAlign: TextAlign.center,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                              color: Colors.white,
-                              height: 1.3,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  )
-                : OutlinedButton(
-                    onPressed: onAddPrescription,
-                    style: OutlinedButton.styleFrom(
-                      backgroundColor: AppColors.surfaceLight,
-                      foregroundColor: AppColors.primary,
-                      minimumSize: const Size(0, 52),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 12,
-                      ),
-                      side: const BorderSide(
-                        color: AppColors.primary,
-                        width: 1.5,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    child: const Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(
-                          Icons.add_circle_outline_rounded,
-                          size: 20,
-                          color: AppColors.primary,
-                        ),
-                        SizedBox(width: 6),
-                        Flexible(
-                          child: Text(
-                            'Thêm đơn thuốc mới',
-                            textAlign: TextAlign.center,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.primary,
-                              height: 1.3,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
+            child: ClinicalActionButton(
+              label: 'Thêm đơn thuốc mới',
+              icon: Icons.add_circle_outline_rounded,
+              isPrimary: emphasizePrimary,
+              backgroundColor: emphasizePrimary
+                  ? AppColors.tealAccent
+                  : AppColors.tonalTealBg,
+              foregroundColor:
+                  emphasizePrimary ? Colors.white : AppColors.tealAccent,
+              onPressed: onAddPrescription,
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
-            child: OutlinedButton(
+            child: ClinicalActionButton(
+              label: 'Quét toa thuốc (OCR)',
+              icon: Icons.document_scanner_rounded,
+              isPrimary: false,
+              backgroundColor: AppColors.tonalBlueBg,
+              foregroundColor: AppColors.heroBlueStart,
               onPressed: onScanOcr,
-              style: OutlinedButton.styleFrom(
-                backgroundColor: AppColors.surfaceLight,
-                foregroundColor: AppColors.primary,
-                minimumSize: const Size(0, 52),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 12,
-                ),
-                side: const BorderSide(color: AppColors.primary, width: 1.5),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              child: const Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    Icons.document_scanner_outlined,
-                    size: 20,
-                    color: AppColors.primary,
-                  ),
-                  SizedBox(width: 6),
-                  Flexible(
-                    child: Text(
-                      'Quét đơn thuốc bằng AI (OCR)',
-                      textAlign: TextAlign.center,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.primary,
-                        height: 1.3,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
             ),
           ),
         ],

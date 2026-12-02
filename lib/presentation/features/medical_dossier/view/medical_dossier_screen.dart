@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../../../core/database/database_helper.dart';
 import '../../../../core/di/injection_container.dart';
 import '../../../../core/services/user_session_manager.dart';
@@ -7,6 +8,7 @@ import '../../../../data/datasources/local/elder_care_local_datasource.dart';
 import '../../../../data/repositories/elder_care_repository_impl.dart';
 import '../../../../domain/repositories/elder_care_repository.dart';
 import '../../../common_widgets/layout/app_layout_tokens.dart';
+import '../../../common_widgets/modern_clinical/clinical_ui_primitives.dart';
 import '../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 import '../../../routes/app_routes.dart';
 import '../../profile/view/widgets/edit_personal_profile_sheet.dart';
@@ -196,36 +198,74 @@ class _MedicalDossierScreenState extends State<MedicalDossierScreen> {
         final records = tState.filteredRecords;
 
         final canPop = Navigator.of(context).canPop();
-        return Scaffold(
-          backgroundColor: AppColors.iceBackground,
-          appBar: MedVaultGlassAppBar(
-            title: 'Hồ Sơ & Bệnh Án',
-            onBack: widget.onBack ??
-                (canPop ? () => Navigator.of(context).maybePop() : null),
-            trailing: canPop || widget.onBack != null
-                ? null
-                : _OutlinedHeaderButton(
-                    icon: Icons.folder_outlined,
-                    label: 'Tài liệu',
-                    onTap: () =>
-                        Navigator.pushNamed(context, AppRoutes.documents),
-                  ),
-          ),
-          body: RefreshIndicator(
-            color: AppColors.primary,
-            onRefresh: () async {
-              await _profileVm.loadCurrentUserProfile();
-              await _timelineVm.loadRecords();
-              await _loadSpecialNote();
-            },
-            child: ListView(
-              padding: EdgeInsets.fromLTRB(
-                AppLayoutTokens.screenPadding,
-                16,
-                AppLayoutTokens.screenPadding,
-                bottomPad + 32,
-              ),
+        final effectiveBack = widget.onBack ??
+            (canPop ? () => Navigator.of(context).maybePop() : null);
+
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: SystemUiOverlayStyle.light,
+          child: Scaffold(
+            backgroundColor: AppColors.iceBackground,
+            body: Column(
               children: [
+                ClinicalFeatureHeader(
+                  title: 'Hồ Sơ & Bệnh Án',
+                  subtitle: activeProfile.fullName,
+                  onBack: effectiveBack,
+                  trailing: effectiveBack != null
+                      ? null
+                      : Material(
+                          color: Colors.white.withValues(alpha: 0.16),
+                          borderRadius: BorderRadius.circular(999),
+                          child: InkWell(
+                            onTap: () => Navigator.pushNamed(
+                              context,
+                              AppRoutes.documents,
+                            ),
+                            borderRadius: BorderRadius.circular(999),
+                            child: const Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 12,
+                                vertical: 8,
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.folder_outlined,
+                                    size: 17,
+                                    color: Colors.white,
+                                  ),
+                                  SizedBox(width: 6),
+                                  Text(
+                                    'Tài liệu',
+                                    style: TextStyle(
+                                      fontSize: 13.5,
+                                      fontWeight: FontWeight.w600,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                ),
+                Expanded(
+                  child: RefreshIndicator(
+                    color: AppColors.heroBlueStart,
+                    onRefresh: () async {
+                      await _profileVm.loadCurrentUserProfile();
+                      await _timelineVm.loadRecords();
+                      await _loadSpecialNote();
+                    },
+                    child: ListView(
+                      padding: EdgeInsets.fromLTRB(
+                        AppLayoutTokens.screenPadding,
+                        16,
+                        AppLayoutTokens.screenPadding,
+                        bottomPad + 96,
+                      ),
+                      children: [
                 if (pState.familyMembers.length > 1) ...[
                   ProfileFamilySwitcher(
                     members: pState.familyMembers,
@@ -518,32 +558,32 @@ class _MedicalDossierScreenState extends State<MedicalDossierScreen> {
                               selected: selected,
                               showCheckmark: false,
                               onSelected: (_) => _timelineVm.selectFilter(f.id),
-                              selectedColor: AppColors.iceAccentCream,
+                              selectedColor: AppColors.tonalBlueBg,
                               backgroundColor: AppColors.surfaceLight,
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(999),
                                 side: BorderSide(
                                   color: selected
-                                      ? AppColors.primary
-                                      : AppColors.checkboxBorder,
-                                  width: 1.5,
+                                      ? AppColors.heroBlueStart.withValues(alpha: 0.35)
+                                      : AppColors.divider,
+                                  width: 1,
                                 ),
                               ),
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
+                                horizontal: 14,
                                 vertical: 8,
                               ),
                               label: Text(
                                 f.label,
                                 style: TextStyle(
-                                  fontSize: 16,
+                                  fontSize: 14.5,
                                   fontWeight: selected
                                       ? FontWeight.w600
                                       : FontWeight.w500,
                                   color: selected
-                                      ? AppColors.primary
+                                      ? AppColors.heroBlueStart
                                       : AppColors.iceTextNavy,
-                                  height: 1.4,
+                                  height: 1.3,
                                 ),
                               ),
                             );
@@ -562,7 +602,11 @@ class _MedicalDossierScreenState extends State<MedicalDossierScreen> {
               ],
             ),
           ),
-        );
+        ),
+      ],
+    ),
+  ),
+);
       },
     );
   }
@@ -696,27 +740,31 @@ class _OutlinedHeaderButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return OutlinedButton.icon(
-      onPressed: onTap,
-      icon: Icon(icon, size: 22, color: AppColors.primary),
-      label: Text(
-        label,
-        textAlign: TextAlign.center,
-        style: const TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.w600,
-          color: AppColors.primary,
-          height: 1.4,
-        ),
-      ),
-      style: OutlinedButton.styleFrom(
-        backgroundColor: AppColors.surfaceLight,
-        foregroundColor: AppColors.primary,
-        minimumSize: const Size(0, 48),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        side: const BorderSide(color: AppColors.primary, width: 1.5),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+    return Material(
+      color: AppColors.tonalBlueBg,
+      borderRadius: BorderRadius.circular(999),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(999),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 18, color: AppColors.heroBlueStart),
+              const SizedBox(width: 6),
+              Text(
+                label,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.heroBlueStart,
+                  height: 1.25,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

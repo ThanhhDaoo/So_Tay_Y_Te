@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../common_widgets/layout/app_layout.dart';
+import '../../../../common_widgets/modern_clinical/clinical_ui_primitives.dart';
 
-/// Thẻ tóm tắt kế hoạch uống thuốc trong ngày:
-/// Tỷ lệ tuân thủ hiển thị cỡ chữ Cấp 1 (30px Bold), căn lề trái, viền rõ nét 1.5px.
+/// Thẻ tóm tắt kế hoạch uống thuốc trong ngày phong cách Y tế hiện đại:
+/// Vòng/thanh tiến độ Teal sắc nét, pill đếm cữ gọn gàng.
 class RxAdherenceSummaryCard extends StatelessWidget {
   final String dayTitle;
   final String planSubtitle;
@@ -25,118 +26,133 @@ class RxAdherenceSummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final progressValue = (adherencePercent / 100.0).clamp(0.0, 1.0);
+    final isAllDone = totalCount > 0 && completedCount >= totalCount;
 
     return CleanCard(
-      padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
+      padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            crossAxisAlignment: WrapCrossAlignment.center,
+          Row(
             children: [
-              Text(
-                dayTitle,
-                textAlign: TextAlign.left,
-                style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.iceTextNavy,
-                  height: 1.4,
-                ),
-              ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 4,
-                ),
-                decoration: BoxDecoration(
-                  color: AppColors.iceAccentCream,
-                  borderRadius: BorderRadius.circular(8),
-                ),
+              Expanded(
                 child: Text(
-                  '$completedCount/$totalCount cữ',
-                  textAlign: TextAlign.left,
+                  dayTitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                   style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.primary,
-                    height: 1.4,
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.2,
+                    color: AppColors.iceTextNavy,
                   ),
                 ),
               ),
+              const SizedBox(width: 8),
+              ClinicalStatusPill(
+                label: '$completedCount/$totalCount cữ',
+                foregroundColor:
+                    isAllDone ? AppColors.tealAccent : AppColors.heroBlueStart,
+                backgroundColor:
+                    isAllDone ? AppColors.tonalTealBg : AppColors.tonalBlueBg,
+                icon: isAllDone
+                    ? Icons.check_circle_rounded
+                    : Icons.medication_rounded,
+              ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 12),
           Row(
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
               Text(
                 '$adherencePercent%',
-                textAlign: TextAlign.left,
-                style: const TextStyle(
-                  fontSize: 30,
+                style: TextStyle(
+                  fontSize: 32,
                   fontWeight: FontWeight.w700,
-                  fontFeatures: [FontFeature.tabularFigures()],
-                  color: AppColors.primary,
-                  height: 1.4,
+                  letterSpacing: -0.5,
+                  fontFeatures: const [FontFeature.tabularFigures()],
+                  color:
+                      isAllDone ? AppColors.tealAccent : AppColors.heroBlueStart,
+                  height: 1.15,
                 ),
               ),
               const SizedBox(width: 8),
               const Expanded(
                 child: Text(
                   'tuân thủ lịch uống thuốc',
-                  textAlign: TextAlign.left,
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: 14.5,
                     fontWeight: FontWeight.w500,
                     color: AppColors.iceTextSlate,
-                    height: 1.4,
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           ClipRRect(
-            borderRadius: BorderRadius.circular(8),
+            borderRadius: BorderRadius.circular(999),
             child: LinearProgressIndicator(
               value: progressValue,
               minHeight: 8,
-              backgroundColor: AppColors.rxProgressTrack,
-              valueColor: const AlwaysStoppedAnimation<Color>(
-                AppColors.primary,
+              backgroundColor: AppColors.tonalTealBg,
+              valueColor: AlwaysStoppedAnimation<Color>(
+                isAllDone ? AppColors.tealAccent : AppColors.heroBlueStart,
               ),
             ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 12),
           Text(
             planSubtitle,
-            textAlign: TextAlign.left,
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-              fontSize: 16,
+              fontSize: 14,
               fontWeight: FontWeight.w400,
               color: AppColors.iceTextSlate,
-              height: 1.45,
+              height: 1.4,
             ),
           ),
-          const SizedBox(height: 8),
-          Text(
-            totalCount > 0
-                ? 'Cữ tiếp theo: $nextDoseHighlight'
-                : nextDoseHighlight,
-            textAlign: TextAlign.left,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w600,
-              color: AppColors.primary,
-              height: 1.45,
+          const SizedBox(height: 10),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+            decoration: BoxDecoration(
+              color: isAllDone ? AppColors.tonalTealBg : AppColors.tonalBlueBg,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(
+              children: [
+                Icon(
+                  isAllDone
+                      ? Icons.verified_rounded
+                      : Icons.access_time_filled_rounded,
+                  size: 16,
+                  color: isAllDone
+                      ? AppColors.tealAccent
+                      : AppColors.heroBlueStart,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    totalCount > 0
+                        ? 'Cữ tiếp theo: $nextDoseHighlight'
+                        : nextDoseHighlight,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w600,
+                      color: isAllDone
+                          ? AppColors.tealAccent
+                          : AppColors.heroBlueStart,
+                      height: 1.35,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ],

@@ -259,60 +259,60 @@ class _RxDoseSlotCardState extends State<RxDoseSlotCard> {
             ),
           )
         else
-          OutlinedButton.icon(
+          ElevatedButton.icon(
             onPressed: widget.onMarkTaken,
-            style: OutlinedButton.styleFrom(
-              backgroundColor: AppColors.surfaceLight,
-              foregroundColor: AppColors.primary,
-              minimumSize: const Size(double.infinity, 52),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.tonalBlueBg,
+              foregroundColor: AppColors.heroBlueStart,
+              elevation: 0,
+              minimumSize: const Size(double.infinity, 50),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              side: const BorderSide(color: AppColors.primary, width: 1.5),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(14),
               ),
             ),
             icon: const Icon(
               Icons.check_circle_outline_rounded,
-              size: 24,
-              color: AppColors.primary,
+              size: 22,
+              color: AppColors.heroBlueStart,
             ),
             label: const Text(
               'Đã uống thuốc cữ này',
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 17,
+                fontSize: 16,
                 fontWeight: FontWeight.w600,
-                color: AppColors.primary,
-                height: 1.4,
+                color: AppColors.heroBlueStart,
+                height: 1.35,
               ),
             ),
           ),
-        const SizedBox(height: 16),
-        OutlinedButton.icon(
+        const SizedBox(height: 10),
+        ElevatedButton.icon(
           onPressed: widget.onSnooze,
-          style: OutlinedButton.styleFrom(
-            backgroundColor: AppColors.surfaceLight,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppColors.iceBackground,
             foregroundColor: AppColors.iceTextNavy,
-            minimumSize: const Size(double.infinity, 52),
+            elevation: 0,
+            minimumSize: const Size(double.infinity, 48),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            side: const BorderSide(color: AppColors.checkboxBorder, width: 1.5),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(14),
             ),
           ),
           icon: const Icon(
             Icons.snooze_rounded,
-            size: 22,
+            size: 20,
             color: AppColors.iceTextNavy,
           ),
           label: const Text(
             'Nhắc lại sau 15 phút',
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: 17,
+              fontSize: 15.5,
               fontWeight: FontWeight.w600,
               color: AppColors.iceTextNavy,
-              height: 1.4,
+              height: 1.35,
             ),
           ),
         ),
