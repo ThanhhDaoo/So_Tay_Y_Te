@@ -22,15 +22,16 @@ class PulsingBiometricButton extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: 52),
       child: SizedBox(
         width: double.infinity,
-        child: OutlinedButton(
+        child: ElevatedButton(
           onPressed: isLoading ? null : onTap,
-          style: OutlinedButton.styleFrom(
-            backgroundColor: AppColors.surfaceLight,
-            foregroundColor: AppColors.primary,
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppColors.tonalBlueBg,
+            foregroundColor: AppColors.heroBlueStart,
+            elevation: 0,
+            shadowColor: Colors.transparent,
             minimumSize: const Size(double.infinity, 52),
-            side: const BorderSide(color: AppColors.primary, width: 1.5),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(14),
             ),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           ),
@@ -44,7 +45,7 @@ class PulsingBiometricButton extends StatelessWidget {
                 width: 22,
                 height: 22,
                 colorFilter: const ColorFilter.mode(
-                  AppColors.primary,
+                  AppColors.heroBlueStart,
                   BlendMode.srcIn,
                 ),
               ),
@@ -56,10 +57,10 @@ class PulsingBiometricButton extends StatelessWidget {
                       : 'Mở nhanh bằng Vân tay',
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    fontSize: 16,
+                    fontSize: 15.5,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.primary,
-                    height: 1.4,
+                    color: AppColors.heroBlueStart,
+                    height: 1.35,
                   ),
                 ),
               ),

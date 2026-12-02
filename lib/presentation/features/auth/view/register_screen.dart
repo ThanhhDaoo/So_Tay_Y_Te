@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -10,6 +11,7 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/input_validators.dart';
 import '../../../../domain/entities/user_account.dart';
 import '../../../common_widgets/layout/app_layout.dart';
+import '../../../common_widgets/modern_clinical/clinical_ui_primitives.dart';
 import '../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 import '../../../routes/app_routes.dart';
 import '../viewmodel/register_state.dart';
@@ -139,37 +141,43 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Widget build(BuildContext context) {
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
 
-    return Scaffold(
-      backgroundColor: AppColors.iceBackground,
-      body: Stack(
-        children: [
-          const Positioned.fill(
-            child: AuthAmbientBackground(),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const AuthHeader(),
-              Expanded(
-                child: ListenableBuilder(
-                  listenable: _viewModel,
-                  builder: (context, _) {
-                    final state = _viewModel.state;
-                    return SingleChildScrollView(
-                      padding: EdgeInsets.fromLTRB(
-                        AppLayoutTokens.screenPadding,
-                        24,
-                        AppLayoutTokens.screenPadding,
-                        32 + bottomPadding,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          AuthAnimatedEntrance(
-                            delay: const Duration(milliseconds: 60),
-                            child: _buildTopAssuranceBlock(),
-                          ),
-                          const SizedBox(height: AppLayoutTokens.sectionGap),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: AppColors.iceBackground,
+        body: Stack(
+          children: [
+            const Positioned.fill(
+              child: AuthAmbientBackground(),
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const AuthHeader(
+                  title: 'Tạo Tài Khoản Mới',
+                  subtitle:
+                      'Khởi tạo két hồ sơ y tế cá nhân & gia đình mã hóa đầu cuối',
+                ),
+                Expanded(
+                  child: ListenableBuilder(
+                    listenable: _viewModel,
+                    builder: (context, _) {
+                      final state = _viewModel.state;
+                      return SingleChildScrollView(
+                        padding: EdgeInsets.fromLTRB(
+                          AppLayoutTokens.screenPadding,
+                          16,
+                          AppLayoutTokens.screenPadding,
+                          32 + bottomPadding,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const AuthAnimatedEntrance(
+                              delay: Duration(milliseconds: 60),
+                              child: CloudBackendStatusBadge(),
+                            ),
+                            const SizedBox(height: 14),
                           Form(
                             key: _viewModel.formKey,
                             child: Column(
@@ -472,6 +480,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           ),
         ],
       ),
+    ),
     );
   }
 
@@ -708,34 +717,34 @@ class _RegisterScreenState extends State<RegisterScreen> {
               Expanded(
                 child: Material(
                   color: selectedGender == genders[i]
-                      ? AppColors.iceAccentCream
-                      : AppColors.surfaceLight,
+                      ? AppColors.tonalBlueBg
+                      : const Color(0xFFF8FAFC),
                   borderRadius: BorderRadius.circular(12),
                   child: InkWell(
                     onTap: () => _viewModel.setGender(genders[i]),
                     borderRadius: BorderRadius.circular(12),
                     child: Container(
-                      height: 48,
+                      height: 46,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
                           color: selectedGender == genders[i]
-                              ? AppColors.primary
-                              : AppColors.checkboxBorder,
-                          width: 1.5,
+                              ? AppColors.heroBlueStart.withValues(alpha: 0.4)
+                              : AppColors.divider,
+                          width: 1,
                         ),
                       ),
                       child: Text(
                         genders[i],
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          fontSize: 16,
+                          fontSize: 15,
                           fontWeight: FontWeight.w600,
                           color: selectedGender == genders[i]
-                              ? AppColors.primary
+                              ? AppColors.heroBlueStart
                               : AppColors.iceTextNavy,
-                          height: 1.4,
+                          height: 1.3,
                         ),
                       ),
                     ),
@@ -744,37 +753,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
               ),
             ],
           ],
-        ),
-      ],
-    );
-  }
-
-  Widget _buildTopAssuranceBlock() {
-    return const Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        CloudBackendStatusBadge(),
-        SizedBox(height: 16),
-        Text(
-          'Tạo Tài Khoản Mới',
-          textAlign: TextAlign.left,
-          style: TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.w600,
-            color: AppColors.iceTextNavy,
-            height: 1.4,
-          ),
-        ),
-        SizedBox(height: 8),
-        Text(
-          'Khởi tạo két hồ sơ y tế cá nhân & gia đình mã hóa đầu cuối.',
-          textAlign: TextAlign.left,
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w400,
-            color: AppColors.iceTextSlate,
-            height: 1.45,
-          ),
         ),
       ],
     );
@@ -966,11 +944,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 }
               },
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primary,
+          backgroundColor: AppColors.heroBlueStart,
           foregroundColor: Colors.white,
           elevation: 0,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(14),
           ),
         ),
         child: isLoading
@@ -1101,42 +1079,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
           'Đã có tài khoản Sổ Tay Y Tế?',
           textAlign: TextAlign.left,
           style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w500,
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
             color: AppColors.iceTextNavy,
             height: 1.4,
           ),
         ),
-        const SizedBox(height: 12),
-        SizedBox(
-          width: double.infinity,
-          height: 52,
-          child: OutlinedButton.icon(
-            onPressed: () => Navigator.pop(context),
-            icon: const Icon(
-              Icons.login_rounded,
-              size: 22,
-              color: AppColors.primary,
-            ),
-            label: const Text(
-              'Đăng nhập ngay',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: AppColors.primary,
-                height: 1.4,
-              ),
-            ),
-            style: OutlinedButton.styleFrom(
-              backgroundColor: AppColors.surfaceLight,
-              foregroundColor: AppColors.primary,
-              side: const BorderSide(color: AppColors.primary, width: 1.5),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-          ),
+        const SizedBox(height: 10),
+        ClinicalActionButton(
+          label: 'Đăng nhập ngay',
+          icon: Icons.login_rounded,
+          isPrimary: false,
+          onPressed: () => Navigator.pop(context),
         ),
       ],
     );

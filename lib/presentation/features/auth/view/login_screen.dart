@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -7,6 +8,7 @@ import '../../../../core/config/supabase_config.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/utils/input_validators.dart';
 import '../../../common_widgets/layout/app_layout.dart';
+import '../../../common_widgets/modern_clinical/clinical_ui_primitives.dart';
 import '../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 import '../../../routes/app_routes.dart';
 import '../viewmodel/login_viewmodel.dart';
@@ -170,45 +172,49 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
 
-    return Scaffold(
-      backgroundColor: AppColors.iceBackground,
-      body: Stack(
-        children: [
-          const Positioned.fill(
-            child: AuthAmbientBackground(),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const AuthHeader(),
-              Expanded(
-                child: ListenableBuilder(
-                  listenable: _viewModel,
-                  builder: (context, _) {
-                    final state = _viewModel.state;
-                    return SingleChildScrollView(
-                      padding: EdgeInsets.fromLTRB(
-                        AppLayoutTokens.screenPadding,
-                        24,
-                        AppLayoutTokens.screenPadding,
-                        32 + bottomPadding,
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          AuthAnimatedEntrance(
-                            delay: const Duration(milliseconds: 60),
-                            child: _buildWelcomeHeading(),
-                          ),
-                          const SizedBox(height: AppLayoutTokens.sectionGap),
-                          Form(
-                            key: _viewModel.formKey,
-                            child: AuthAnimatedEntrance(
-                              delay: const Duration(milliseconds: 140),
-                              child: CleanCard(
-                                padding: const EdgeInsets.all(
-                                  AppLayoutTokens.cardPadding,
-                                ),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: AppColors.iceBackground,
+        body: Stack(
+          children: [
+            const Positioned.fill(
+              child: AuthAmbientBackground(),
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const AuthHeader(
+                  title: 'Chào mừng trở lại',
+                  subtitle:
+                      'Đăng nhập để đồng bộ hồ sơ sức khỏe & chia sẻ cùng bác sĩ',
+                ),
+                Expanded(
+                  child: ListenableBuilder(
+                    listenable: _viewModel,
+                    builder: (context, _) {
+                      final state = _viewModel.state;
+                      return SingleChildScrollView(
+                        padding: EdgeInsets.fromLTRB(
+                          AppLayoutTokens.screenPadding,
+                          16,
+                          AppLayoutTokens.screenPadding,
+                          32 + bottomPadding,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const AuthAnimatedEntrance(
+                              delay: Duration(milliseconds: 60),
+                              child: CloudBackendStatusBadge(),
+                            ),
+                            const SizedBox(height: 14),
+                            Form(
+                              key: _viewModel.formKey,
+                              child: AuthAnimatedEntrance(
+                                delay: const Duration(milliseconds: 140),
+                                child: CleanCard(
+                                  padding: const EdgeInsets.all(18),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
@@ -373,37 +379,7 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         ],
       ),
-    );
-  }
-
-  Widget _buildWelcomeHeading() {
-    return const Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        CloudBackendStatusBadge(),
-        SizedBox(height: 16),
-        Text(
-          'Chào mừng trở lại',
-          textAlign: TextAlign.left,
-          style: TextStyle(
-            fontSize: 24,
-            fontWeight: FontWeight.w600,
-            color: AppColors.iceTextNavy,
-            height: 1.4,
-          ),
-        ),
-        SizedBox(height: 8),
-        Text(
-          'Đăng nhập để đồng bộ hồ sơ sức khỏe với Cloud và chia sẻ an toàn cùng bác sĩ.',
-          textAlign: TextAlign.left,
-          style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w400,
-            color: AppColors.iceTextSlate,
-            height: 1.45,
-          ),
-        ),
-      ],
+    ),
     );
   }
 
@@ -604,12 +580,12 @@ class _LoginScreenState extends State<LoginScreen> {
                     if (ok) await _handleLoginSuccess();
                   },
             style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primary,
+              backgroundColor: AppColors.heroBlueStart,
               foregroundColor: Colors.white,
               elevation: 0,
               padding: const EdgeInsets.symmetric(horizontal: 12),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(14),
               ),
             ),
             child: isLoading
@@ -672,42 +648,18 @@ class _LoginScreenState extends State<LoginScreen> {
           'Chưa có tài khoản Sổ Tay Y Tế?',
           textAlign: TextAlign.left,
           style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w500,
+            fontSize: 15,
+            fontWeight: FontWeight.w600,
             color: AppColors.iceTextNavy,
             height: 1.4,
           ),
         ),
-        const SizedBox(height: 12),
-        SizedBox(
-          width: double.infinity,
-          height: 52,
-          child: OutlinedButton.icon(
-            onPressed: () => Navigator.pushNamed(context, AppRoutes.register),
-            icon: const Icon(
-              Icons.person_add_alt_1_outlined,
-              size: 22,
-              color: AppColors.primary,
-            ),
-            label: const Text(
-              'Đăng ký ngay',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: AppColors.primary,
-                height: 1.4,
-              ),
-            ),
-            style: OutlinedButton.styleFrom(
-              backgroundColor: AppColors.surfaceLight,
-              foregroundColor: AppColors.primary,
-              side: const BorderSide(color: AppColors.primary, width: 1.5),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-            ),
-          ),
+        const SizedBox(height: 10),
+        ClinicalActionButton(
+          label: 'Đăng ký ngay',
+          icon: Icons.person_add_alt_1_rounded,
+          isPrimary: false,
+          onPressed: () => Navigator.pushNamed(context, AppRoutes.register),
         ),
       ],
     );

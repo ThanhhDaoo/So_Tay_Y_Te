@@ -63,10 +63,10 @@ class AuthTextField extends StatelessWidget {
               textAlign: TextAlign.left,
               text: TextSpan(
                 style: const TextStyle(
-                  fontSize: 16,
+                  fontSize: 14.5,
                   fontWeight: FontWeight.w600,
                   color: AppColors.iceTextNavy,
-                  height: 1.4,
+                  height: 1.35,
                 ),
                 children: [
                   TextSpan(text: label),
@@ -104,58 +104,58 @@ class AuthTextField extends StatelessWidget {
           validator: validator,
           keyboardType: keyboardType,
           style: const TextStyle(
-            fontSize: 17,
+            fontSize: 16,
             fontWeight: FontWeight.w500,
             color: AppColors.iceTextNavy,
             height: 1.4,
           ),
           decoration: InputDecoration(
             filled: true,
-            fillColor: AppColors.surfaceLight,
+            fillColor: const Color(0xFFF8FAFC),
             hintText: hintText,
             hintStyle: TextStyle(
-              fontSize: 16,
+              fontSize: 15,
               fontWeight: FontWeight.w400,
-              color: hintColor,
+              color: hintColor.withValues(alpha: 0.8),
             ),
             errorStyle: const TextStyle(
-              fontSize: 14,
+              fontSize: 13.5,
               fontWeight: FontWeight.w500,
               color: AppColors.error,
             ),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(14),
               borderSide: const BorderSide(
-                color: AppColors.checkboxBorder,
-                width: 1.5,
+                color: AppColors.divider,
+                width: 1,
               ),
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(14),
               borderSide: const BorderSide(
-                color: AppColors.checkboxBorder,
-                width: 1.5,
+                color: AppColors.divider,
+                width: 1,
               ),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(14),
               borderSide: const BorderSide(
-                color: AppColors.primary,
-                width: 1.5,
+                color: AppColors.heroBlueStart,
+                width: 1.8,
               ),
             ),
             errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(14),
               borderSide: const BorderSide(
                 color: AppColors.error,
-                width: 1.5,
+                width: 1.2,
               ),
             ),
             focusedErrorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(14),
               borderSide: const BorderSide(
                 color: AppColors.error,
-                width: 1.5,
+                width: 1.8,
               ),
             ),
             contentPadding: const EdgeInsets.symmetric(
