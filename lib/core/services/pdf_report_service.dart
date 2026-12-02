@@ -39,21 +39,35 @@ class PdfReportServiceImpl implements PdfReportService {
     pw.Font fontItalic;
 
     try {
-      final regData = await rootBundle.load('assets/fonts/Roboto-Regular.ttf');
-      final boldData = await rootBundle.load('assets/fonts/Roboto-Bold.ttf');
-      final italicData = await rootBundle.load('assets/fonts/Roboto-Italic.ttf');
+      final regData =
+          await rootBundle.load('assets/fonts/TimesNewRoman-Regular.ttf');
+      final boldData =
+          await rootBundle.load('assets/fonts/TimesNewRoman-Bold.ttf');
+      final italicData =
+          await rootBundle.load('assets/fonts/TimesNewRoman-Italic.ttf');
       font = pw.Font.ttf(regData);
       fontBold = pw.Font.ttf(boldData);
       fontItalic = pw.Font.ttf(italicData);
     } catch (_) {
       try {
-        font = await PdfGoogleFonts.robotoRegular();
-        fontBold = await PdfGoogleFonts.robotoBold();
-        fontItalic = await PdfGoogleFonts.robotoItalic();
+        final regData =
+            await rootBundle.load('assets/fonts/Roboto-Regular.ttf');
+        final boldData = await rootBundle.load('assets/fonts/Roboto-Bold.ttf');
+        final italicData =
+            await rootBundle.load('assets/fonts/Roboto-Italic.ttf');
+        font = pw.Font.ttf(regData);
+        fontBold = pw.Font.ttf(boldData);
+        fontItalic = pw.Font.ttf(italicData);
       } catch (_) {
-        font = pw.Font.helvetica();
-        fontBold = pw.Font.helveticaBold();
-        fontItalic = pw.Font.helveticaOblique();
+        try {
+          font = await PdfGoogleFonts.robotoRegular();
+          fontBold = await PdfGoogleFonts.robotoBold();
+          fontItalic = await PdfGoogleFonts.robotoItalic();
+        } catch (_) {
+          font = pw.Font.helvetica();
+          fontBold = pw.Font.helveticaBold();
+          fontItalic = pw.Font.helveticaOblique();
+        }
       }
     }
 

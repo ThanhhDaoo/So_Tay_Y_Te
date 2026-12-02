@@ -1,14 +1,9 @@
-import 'dart:io';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'app_colors.dart';
+import 'app_typography.dart';
 
 class AppTheme {
-  static bool get _isTestEnv =>
-      !kIsWeb && Platform.environment.containsKey('FLUTTER_TEST');
-
   static ThemeData get lightTheme {
     final baseScheme = ColorScheme.fromSeed(
       seedColor: AppColors.primary,
@@ -21,20 +16,15 @@ class AppTheme {
       error: AppColors.error,
     );
 
-    String? fontFamily;
-    if (!_isTestEnv) {
-      // Trigger loading Be Vietnam Pro weights 400-700 and apply globally via fontFamily.
-      GoogleFonts.beVietnamPro(fontWeight: FontWeight.w400);
-      GoogleFonts.beVietnamPro(fontWeight: FontWeight.w500);
-      GoogleFonts.beVietnamPro(fontWeight: FontWeight.w600);
-      fontFamily = GoogleFonts.beVietnamPro(fontWeight: FontWeight.w700).fontFamily;
-    }
+    const fontFamily = AppTypography.fontFamily;
+    const fontFamilyFallback = AppTypography.fontFamilyFallback;
 
     final baseTheme = ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
       colorScheme: baseScheme,
       fontFamily: fontFamily,
+      fontFamilyFallback: fontFamilyFallback,
       scaffoldBackgroundColor: AppColors.iceBackground,
       dividerColor: AppColors.divider,
     );
@@ -42,10 +32,15 @@ class AppTheme {
     return baseTheme.copyWith(
       textTheme: baseTheme.textTheme.apply(
         fontFamily: fontFamily,
+        fontFamilyFallback: fontFamilyFallback,
         bodyColor: AppColors.iceTextNavy,
         displayColor: AppColors.iceTextNavy,
       ),
-      appBarTheme: AppBarTheme(
+      primaryTextTheme: baseTheme.primaryTextTheme.apply(
+        fontFamily: fontFamily,
+        fontFamilyFallback: fontFamilyFallback,
+      ),
+      appBarTheme: const AppBarTheme(
         backgroundColor: AppColors.surfaceLight,
         foregroundColor: AppColors.iceTextNavy,
         surfaceTintColor: Colors.transparent,
@@ -53,9 +48,9 @@ class AppTheme {
         centerTitle: false,
         titleTextStyle: TextStyle(
           fontFamily: fontFamily,
+          fontFamilyFallback: fontFamilyFallback,
           fontSize: 20,
           fontWeight: FontWeight.w700,
-          letterSpacing: -0.2,
           height: 1.35,
           color: AppColors.iceTextNavy,
         ),
@@ -89,14 +84,26 @@ class AppTheme {
           shadowColor: Colors.transparent,
           minimumSize: const Size(double.infinity, 52),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          textStyle: TextStyle(
+          textStyle: const TextStyle(
             fontFamily: fontFamily,
+            fontFamilyFallback: fontFamilyFallback,
             fontSize: 16,
             fontWeight: FontWeight.w600,
             height: 1.35,
           ),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
+          ),
+        ),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          textStyle: const TextStyle(
+            fontFamily: fontFamily,
+            fontFamilyFallback: fontFamilyFallback,
+            fontSize: 15,
+            fontWeight: FontWeight.w700,
+            height: 1.35,
           ),
         ),
       ),
@@ -108,8 +115,9 @@ class AppTheme {
           minimumSize: const Size(double.infinity, 52),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           side: const BorderSide(color: AppColors.iceBorderCream, width: 1.2),
-          textStyle: TextStyle(
+          textStyle: const TextStyle(
             fontFamily: fontFamily,
+            fontFamilyFallback: fontFamilyFallback,
             fontSize: 16,
             fontWeight: FontWeight.w600,
             height: 1.35,
@@ -123,18 +131,24 @@ class AppTheme {
         filled: true,
         fillColor: AppColors.surfaceLight,
         hintStyle: const TextStyle(
+          fontFamily: fontFamily,
+          fontFamilyFallback: fontFamilyFallback,
           fontSize: 16,
           color: AppColors.iceTextSlate,
           fontWeight: FontWeight.w400,
           height: 1.45,
         ),
         labelStyle: const TextStyle(
+          fontFamily: fontFamily,
+          fontFamilyFallback: fontFamilyFallback,
           fontSize: 16,
           color: AppColors.iceTextNavy,
           fontWeight: FontWeight.w500,
           height: 1.45,
         ),
         errorStyle: const TextStyle(
+          fontFamily: fontFamily,
+          fontFamilyFallback: fontFamilyFallback,
           fontSize: 15,
           color: AppColors.error,
           fontWeight: FontWeight.w500,
@@ -174,6 +188,8 @@ class AppTheme {
         side: const BorderSide(color: AppColors.checkboxBorder, width: 1.5),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         labelStyle: const TextStyle(
+          fontFamily: fontFamily,
+          fontFamilyFallback: fontFamilyFallback,
           fontSize: 16,
           fontWeight: FontWeight.w500,
           color: AppColors.iceTextNavy,
@@ -183,6 +199,14 @@ class AppTheme {
           borderRadius: BorderRadius.circular(12),
         ),
       ),
+      snackBarTheme: const SnackBarThemeData(
+        contentTextStyle: TextStyle(
+          fontFamily: fontFamily,
+          fontFamilyFallback: fontFamilyFallback,
+          fontSize: 15,
+          color: Colors.white,
+        ),
+      ),
     );
   }
 
@@ -190,6 +214,8 @@ class AppTheme {
     return ThemeData(
       useMaterial3: true,
       brightness: Brightness.dark,
+      fontFamily: AppTypography.fontFamily,
+      fontFamilyFallback: AppTypography.fontFamilyFallback,
       colorScheme: ColorScheme.fromSeed(
         seedColor: AppColors.primary,
         brightness: Brightness.dark,
