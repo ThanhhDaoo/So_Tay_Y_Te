@@ -200,24 +200,24 @@ class _ManualBloodPressureSheetState extends State<ManualBloodPressureSheet> {
                   color: AppColors.iceTextSlate,
                 ),
                 filled: true,
-                fillColor: AppColors.surfaceLight,
+                fillColor: AppColors.iceBackground,
                 contentPadding: const EdgeInsets.all(16),
                 enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(14),
                   borderSide: const BorderSide(
-                    color: AppColors.checkboxBorder,
-                    width: 1.5,
+                    color: AppColors.divider,
+                    width: 1,
                   ),
                 ),
                 focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(14),
                   borderSide: const BorderSide(
-                    color: AppColors.primary,
+                    color: AppColors.heroBlueStart,
                     width: 1.5,
                   ),
                 ),
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(14),
                 ),
               ),
             ),

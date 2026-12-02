@@ -211,37 +211,32 @@ class DocumentPrescriptionOcrCard extends StatelessWidget {
           const SizedBox(height: 16),
           SizedBox(
             width: double.infinity,
-            child: OutlinedButton.icon(
+            child: TextButton.icon(
               onPressed: onViewScannedRx,
               icon: const Icon(
                 Icons.receipt_long_outlined,
                 size: 20,
-                color: AppColors.primary,
+                color: AppColors.heroBlueStart,
               ),
               label: const Text(
                 'Xem toa quét',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.primary,
-                  height: 1.4,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.heroBlueStart,
                 ),
               ),
-              style: OutlinedButton.styleFrom(
-                backgroundColor: AppColors.surfaceLight,
-                foregroundColor: AppColors.primary,
+              style: TextButton.styleFrom(
+                backgroundColor: AppColors.tonalBlueBg,
+                foregroundColor: AppColors.heroBlueStart,
                 minimumSize: const Size(double.infinity, 48),
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,
                   vertical: 10,
                 ),
-                side: const BorderSide(
-                  color: AppColors.primary,
-                  width: 1.5,
-                ),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(14),
                 ),
               ),
             ),

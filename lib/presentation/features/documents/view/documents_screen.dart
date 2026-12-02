@@ -253,33 +253,28 @@ class _DocumentsScreenState extends State<DocumentsScreen> {
             const SizedBox(height: 16),
             SizedBox(
               width: double.infinity,
-              child: OutlinedButton.icon(
+              child: TextButton.icon(
                 onPressed: () =>
                     _viewModel.selectCategory(DocumentCategory.all),
-                icon: const Icon(Icons.clear_all_rounded, size: 22),
+                icon: const Icon(Icons.clear_all_rounded, size: 20),
                 label: const Text(
                   'Xem tất cả tài liệu',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w600,
-                    height: 1.4,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
-                style: OutlinedButton.styleFrom(
-                  backgroundColor: AppColors.surfaceLight,
-                  foregroundColor: AppColors.primary,
+                style: TextButton.styleFrom(
+                  backgroundColor: AppColors.tonalBlueBg,
+                  foregroundColor: AppColors.heroBlueStart,
                   minimumSize: const Size(double.infinity, 52),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16,
                     vertical: 12,
                   ),
-                  side: const BorderSide(
-                    color: AppColors.primary,
-                    width: 1.5,
-                  ),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                 ),
               ),
@@ -451,12 +446,12 @@ class _DynamicDocumentCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Expanded(
-                  child: OutlinedButton.icon(
+                  child: TextButton.icon(
                     onPressed: onTap,
                     icon: const Icon(
                       Icons.visibility_outlined,
-                      size: 20,
-                      color: AppColors.primary,
+                      size: 18,
+                      color: AppColors.heroBlueStart,
                     ),
                     label: const Text(
                       'Xem chi tiết',
@@ -464,23 +459,18 @@ class _DynamicDocumentCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.primary,
-                        height: 1.4,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.heroBlueStart,
                       ),
                     ),
-                    style: OutlinedButton.styleFrom(
-                      backgroundColor: AppColors.surfaceLight,
-                      foregroundColor: AppColors.primary,
-                      minimumSize: const Size(0, 48),
+                    style: TextButton.styleFrom(
+                      backgroundColor: AppColors.tonalBlueBg,
+                      foregroundColor: AppColors.heroBlueStart,
+                      minimumSize: const Size(0, 44),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 10,
                         vertical: 10,
-                      ),
-                      side: const BorderSide(
-                        color: AppColors.primary,
-                        width: 1.5,
                       ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),
@@ -488,13 +478,13 @@ class _DynamicDocumentCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 10),
                 Expanded(
-                  child: OutlinedButton.icon(
+                  child: TextButton.icon(
                     onPressed: onDelete,
                     icon: const Icon(
                       Icons.delete_outline_rounded,
-                      size: 20,
+                      size: 18,
                       color: AppColors.error,
                     ),
                     label: const Text(
@@ -503,23 +493,18 @@ class _DynamicDocumentCard extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
                         color: AppColors.error,
-                        height: 1.4,
                       ),
                     ),
-                    style: OutlinedButton.styleFrom(
-                      backgroundColor: AppColors.surfaceLight,
+                    style: TextButton.styleFrom(
+                      backgroundColor: AppColors.tonalCoralBg,
                       foregroundColor: AppColors.error,
-                      minimumSize: const Size(0, 48),
+                      minimumSize: const Size(0, 44),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 10,
                         vertical: 10,
-                      ),
-                      side: const BorderSide(
-                        color: AppColors.error,
-                        width: 1.5,
                       ),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(12),

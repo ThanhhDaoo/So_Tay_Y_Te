@@ -193,31 +193,26 @@ class _ShareDoctorQrModalState extends State<ShareDoctorQrModal> {
                   ),
                 ),
                 const SizedBox(width: 8),
-                OutlinedButton.icon(
+                TextButton.icon(
                   onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.close_rounded, size: 20),
+                  icon: const Icon(Icons.close_rounded, size: 18),
                   label: const Text(
                     'Đóng',
                     style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      height: 1.4,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
-                  style: OutlinedButton.styleFrom(
-                    backgroundColor: AppColors.surfaceLight,
-                    foregroundColor: AppColors.iceTextNavy,
-                    minimumSize: const Size(88, 48),
+                  style: TextButton.styleFrom(
+                    backgroundColor: AppColors.tonalBlueBg,
+                    foregroundColor: AppColors.heroBlueStart,
+                    minimumSize: const Size(80, 40),
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
+                      horizontal: 14,
                       vertical: 8,
                     ),
-                    side: const BorderSide(
-                      color: AppColors.checkboxBorder,
-                      width: 1.5,
-                    ),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(999),
                     ),
                   ),
                 ),
@@ -500,8 +495,8 @@ class _ShareDoctorQrModalState extends State<ShareDoctorQrModal> {
                 ),
                 const SizedBox(height: 24),
 
-                // Danger revoke button — Outlined 52px
-                OutlinedButton.icon(
+                // Danger revoke button — Soft Coral 52px
+                TextButton.icon(
                   onPressed: () async {
                     await _persistOrUpdateToken(isRevoked: true);
                     if (!context.mounted) return;
@@ -519,7 +514,7 @@ class _ShareDoctorQrModalState extends State<ShareDoctorQrModal> {
                   },
                   icon: const Icon(
                     Icons.block_rounded,
-                    size: 22,
+                    size: 20,
                     color: AppColors.error,
                   ),
                   label: const Text(
@@ -527,25 +522,20 @@ class _ShareDoctorQrModalState extends State<ShareDoctorQrModal> {
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: AppColors.error,
-                      fontSize: 17,
-                      fontWeight: FontWeight.w600,
-                      height: 1.4,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
-                  style: OutlinedButton.styleFrom(
-                    backgroundColor: AppColors.surfaceLight,
+                  style: TextButton.styleFrom(
+                    backgroundColor: AppColors.tonalCoralBg,
                     foregroundColor: AppColors.error,
                     minimumSize: const Size(double.infinity, 52),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16,
                       vertical: 12,
                     ),
-                    side: const BorderSide(
-                      color: AppColors.error,
-                      width: 1.5,
-                    ),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(14),
                     ),
                   ),
                 ),

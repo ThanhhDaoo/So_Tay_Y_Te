@@ -146,12 +146,12 @@ class DocumentEndoscopyCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: OutlinedButton.icon(
+                child: TextButton.icon(
                   onPressed: onTapDetail,
                   icon: const Icon(
                     Icons.visibility_outlined,
-                    size: 20,
-                    color: AppColors.primary,
+                    size: 18,
+                    color: AppColors.heroBlueStart,
                   ),
                   label: const Text(
                     'Xem chi tiết',
@@ -159,23 +159,18 @@ class DocumentEndoscopyCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.primary,
-                      height: 1.4,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.heroBlueStart,
                     ),
                   ),
-                  style: OutlinedButton.styleFrom(
-                    backgroundColor: AppColors.surfaceLight,
-                    foregroundColor: AppColors.primary,
-                    minimumSize: const Size(0, 48),
+                  style: TextButton.styleFrom(
+                    backgroundColor: AppColors.tonalBlueBg,
+                    foregroundColor: AppColors.heroBlueStart,
+                    minimumSize: const Size(0, 44),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
                       vertical: 10,
-                    ),
-                    side: const BorderSide(
-                      color: AppColors.primary,
-                      width: 1.5,
                     ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
@@ -184,35 +179,30 @@ class DocumentEndoscopyCard extends StatelessWidget {
                 ),
               ),
               if (onMoreTap != null) ...[
-                const SizedBox(width: 12),
-                OutlinedButton.icon(
+                const SizedBox(width: 10),
+                TextButton.icon(
                   onPressed: onMoreTap,
                   icon: const Icon(
                     Icons.more_horiz_rounded,
-                    size: 20,
+                    size: 18,
                     color: AppColors.iceTextNavy,
                   ),
                   label: const Text(
                     'Tùy chọn',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
                       color: AppColors.iceTextNavy,
-                      height: 1.4,
                     ),
                   ),
-                  style: OutlinedButton.styleFrom(
-                    backgroundColor: AppColors.surfaceLight,
+                  style: TextButton.styleFrom(
+                    backgroundColor: AppColors.iceBackground,
                     foregroundColor: AppColors.iceTextNavy,
-                    minimumSize: const Size(112, 48),
+                    minimumSize: const Size(108, 44),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
                       vertical: 10,
-                    ),
-                    side: const BorderSide(
-                      color: AppColors.checkboxBorder,
-                      width: 1.5,
                     ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),

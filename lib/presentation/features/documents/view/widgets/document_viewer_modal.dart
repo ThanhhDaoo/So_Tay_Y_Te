@@ -117,31 +117,26 @@ class DocumentViewerModal extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                OutlinedButton.icon(
+                TextButton.icon(
                   onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.close_rounded, size: 20),
+                  icon: const Icon(Icons.close_rounded, size: 18),
                   label: const Text(
                     'Đóng',
                     style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      height: 1.4,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
-                  style: OutlinedButton.styleFrom(
-                    backgroundColor: AppColors.surfaceLight,
-                    foregroundColor: AppColors.iceTextNavy,
-                    minimumSize: const Size(88, 48),
+                  style: TextButton.styleFrom(
+                    backgroundColor: AppColors.tonalBlueBg,
+                    foregroundColor: AppColors.heroBlueStart,
+                    minimumSize: const Size(80, 40),
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
+                      horizontal: 14,
                       vertical: 8,
                     ),
-                    side: const BorderSide(
-                      color: AppColors.checkboxBorder,
-                      width: 1.5,
-                    ),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(999),
                     ),
                   ),
                 ),
@@ -323,7 +318,7 @@ class DocumentViewerModal extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 16),
-                OutlinedButton.icon(
+                TextButton.icon(
                   onPressed: () {
                     Navigator.pop(context);
                     ScaffoldMessenger.of(context).showSnackBar(
@@ -332,40 +327,35 @@ class DocumentViewerModal extends StatelessWidget {
                           'Đang tải tệp PDF gốc độ phân giải cao...',
                           style: TextStyle(fontSize: 16, height: 1.4),
                         ),
-                        backgroundColor: AppColors.primary,
+                        backgroundColor: AppColors.heroBlueStart,
                         behavior: SnackBarBehavior.floating,
                       ),
                     );
                   },
                   icon: const Icon(
                     Icons.file_download_outlined,
-                    size: 22,
-                    color: AppColors.primary,
+                    size: 20,
+                    color: AppColors.heroBlueStart,
                   ),
                   label: const Text(
                     'Tải Tệp Gốc',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.primary,
-                      height: 1.4,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.heroBlueStart,
                     ),
                   ),
-                  style: OutlinedButton.styleFrom(
-                    backgroundColor: AppColors.surfaceLight,
-                    foregroundColor: AppColors.primary,
+                  style: TextButton.styleFrom(
+                    backgroundColor: AppColors.tonalBlueBg,
+                    foregroundColor: AppColors.heroBlueStart,
                     minimumSize: const Size(double.infinity, 52),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16,
                       vertical: 12,
                     ),
-                    side: const BorderSide(
-                      color: AppColors.primary,
-                      width: 1.5,
-                    ),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(14),
                     ),
                   ),
                 ),

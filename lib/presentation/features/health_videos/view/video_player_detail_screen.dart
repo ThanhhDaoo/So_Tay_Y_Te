@@ -880,23 +880,19 @@ class _PlayerOutlineBtn extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.surfaceLight,
-      borderRadius: BorderRadius.circular(12),
+      color: AppColors.tonalBlueBg,
+      borderRadius: BorderRadius.circular(14),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 52),
-          child: Container(
+          constraints: const BoxConstraints(minHeight: 50),
+          child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 10),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: AppColors.primary, width: 1.5),
-            ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(icon, color: AppColors.primary, size: 22),
+                Icon(icon, color: AppColors.heroBlueStart, size: 20),
                 const SizedBox(width: 6),
                 Flexible(
                   child: Text(
@@ -905,10 +901,10 @@ class _PlayerOutlineBtn extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: const TextStyle(
-                      color: AppColors.primary,
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      height: 1.4,
+                      color: AppColors.heroBlueStart,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
+                      height: 1.35,
                     ),
                   ),
                 ),

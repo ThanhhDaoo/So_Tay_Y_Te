@@ -386,15 +386,9 @@ class _BloodPressureScanScreenState extends State<BloodPressureScanScreen> {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             color: autoDetected
-                ? AppColors.reportTealSoft
-                : AppColors.iceAllergyBg,
+                ? AppColors.tonalTealBg
+                : AppColors.tonalAmberBg,
             borderRadius: BorderRadius.circular(16),
-            border: autoDetected
-                ? null
-                : Border.all(
-                    color: AppColors.iceAllergyBorder,
-                    width: 1.5,
-                  ),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,

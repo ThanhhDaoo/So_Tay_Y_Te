@@ -712,10 +712,15 @@ class _OptionToggleButton extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
+              color: selected
+                  ? activeColor.withValues(alpha: 0.12)
+                  : AppColors.iceBackground,
+              borderRadius: BorderRadius.circular(999),
               border: Border.all(
-                color: selected ? activeColor : AppColors.checkboxBorder,
-                width: 1.5,
+                color: selected
+                    ? activeColor.withValues(alpha: 0.35)
+                    : AppColors.divider,
+                width: 1,
               ),
             ),
             child: Row(
@@ -793,24 +798,24 @@ class _NutritionInputField extends StatelessWidget {
               color: AppColors.iceTextSlate,
             ),
             filled: true,
-            fillColor: AppColors.surfaceLight,
+            fillColor: AppColors.iceBackground,
             contentPadding: const EdgeInsets.all(16),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(14),
               borderSide: const BorderSide(
-                color: AppColors.checkboxBorder,
-                width: 1.5,
+                color: AppColors.divider,
+                width: 1,
               ),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(14),
               borderSide: const BorderSide(
-                color: AppColors.primary,
+                color: AppColors.heroBlueStart,
                 width: 1.5,
               ),
             ),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(14),
             ),
           ),
         ),
@@ -1080,11 +1085,11 @@ class _SupplementBigCard extends StatelessWidget {
               width: double.infinity,
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: AppColors.iceAllergyBg,
+                color: AppColors.tonalAmberBg,
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: AppColors.iceAllergyBorder,
-                  width: 1.5,
+                  color: AppColors.iceAllergyBorder.withValues(alpha: 0.4),
+                  width: 1,
                 ),
               ),
               child: Text(

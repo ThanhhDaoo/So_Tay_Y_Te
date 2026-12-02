@@ -161,28 +161,28 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 decoration: InputDecoration(
                   filled: true,
-                  fillColor: AppColors.surfaceLight,
+                  fillColor: AppColors.iceBackground,
                   hintText: 'VD: Đo đường huyết',
                   hintStyle: const TextStyle(
                     fontSize: 16,
                     color: AppColors.iceTextSlate,
                   ),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                     borderSide: const BorderSide(
-                      color: AppColors.checkboxBorder,
-                      width: 1.5,
+                      color: AppColors.divider,
+                      width: 1,
                     ),
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                     borderSide: const BorderSide(
-                      color: AppColors.primary,
+                      color: AppColors.heroBlueStart,
                       width: 1.5,
                     ),
                   ),
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                 ),
               ),
@@ -207,28 +207,28 @@ class _HomeScreenState extends State<HomeScreen> {
                 ),
                 decoration: InputDecoration(
                   filled: true,
-                  fillColor: AppColors.surfaceLight,
+                  fillColor: AppColors.iceBackground,
                   hintText: 'VD: 09:00',
                   hintStyle: const TextStyle(
                     fontSize: 16,
                     color: AppColors.iceTextSlate,
                   ),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                     borderSide: const BorderSide(
-                      color: AppColors.checkboxBorder,
-                      width: 1.5,
+                      color: AppColors.divider,
+                      width: 1,
                     ),
                   ),
                   focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                     borderSide: const BorderSide(
-                      color: AppColors.primary,
+                      color: AppColors.heroBlueStart,
                       width: 1.5,
                     ),
                   ),
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                 ),
               ),

@@ -318,31 +318,26 @@ class _AiOcrScannerModalState extends State<AiOcrScannerModal>
                   ),
                 ),
                 const SizedBox(width: 8),
-                OutlinedButton.icon(
+                TextButton.icon(
                   onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.close_rounded, size: 20),
+                  icon: const Icon(Icons.close_rounded, size: 18),
                   label: const Text(
                     'Đóng',
                     style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      height: 1.4,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
-                  style: OutlinedButton.styleFrom(
-                    backgroundColor: AppColors.surfaceLight,
-                    foregroundColor: AppColors.iceTextNavy,
-                    minimumSize: const Size(88, 48),
+                  style: TextButton.styleFrom(
+                    backgroundColor: AppColors.tonalBlueBg,
+                    foregroundColor: AppColors.heroBlueStart,
+                    minimumSize: const Size(80, 40),
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
+                      horizontal: 14,
                       vertical: 8,
                     ),
-                    side: const BorderSide(
-                      color: AppColors.checkboxBorder,
-                      width: 1.5,
-                    ),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(999),
                     ),
                   ),
                 ),
@@ -539,7 +534,7 @@ class _AiOcrScannerModalState extends State<AiOcrScannerModal>
                         ),
                       ),
                       const SizedBox(height: 12),
-                      OutlinedButton.icon(
+                      TextButton.icon(
                         onPressed: () => setState(() {
                           _isDone = false;
                           _scannedResult = null;
@@ -547,33 +542,28 @@ class _AiOcrScannerModalState extends State<AiOcrScannerModal>
                         }),
                         icon: const Icon(
                           Icons.refresh_rounded,
-                          size: 22,
+                          size: 20,
                           color: AppColors.iceTextNavy,
                         ),
                         label: const Text(
                           'Quét lại',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w600,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
                             color: AppColors.iceTextNavy,
-                            height: 1.4,
                           ),
                         ),
-                        style: OutlinedButton.styleFrom(
-                          backgroundColor: AppColors.surfaceLight,
+                        style: TextButton.styleFrom(
+                          backgroundColor: AppColors.iceBackground,
                           foregroundColor: AppColors.iceTextNavy,
                           minimumSize: const Size(double.infinity, 52),
                           padding: const EdgeInsets.symmetric(
                             horizontal: 16,
                             vertical: 12,
                           ),
-                          side: const BorderSide(
-                            color: AppColors.checkboxBorder,
-                            width: 1.5,
-                          ),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(14),
                           ),
                         ),
                       ),
@@ -605,14 +595,13 @@ class _AiOcrScannerModalState extends State<AiOcrScannerModal>
                           _isProcessing ? 'Đang quét...' : 'Chụp Quét',
                           textAlign: TextAlign.center,
                           style: const TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w600,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
                             color: Colors.white,
-                            height: 1.4,
                           ),
                         ),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
+                          backgroundColor: AppColors.heroBlueStart,
                           foregroundColor: Colors.white,
                           elevation: 0,
                           shadowColor: Colors.transparent,
@@ -622,45 +611,40 @@ class _AiOcrScannerModalState extends State<AiOcrScannerModal>
                             vertical: 12,
                           ),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(14),
                           ),
                         ),
                       ),
                       const SizedBox(height: 12),
-                      OutlinedButton.icon(
+                      TextButton.icon(
                         onPressed: _isProcessing
                             ? null
                             : () =>
                                 _triggerCapture(source: ImageSource.gallery),
                         icon: const Icon(
                           Icons.photo_library_outlined,
-                          size: 22,
-                          color: AppColors.primary,
+                          size: 20,
+                          color: AppColors.heroBlueStart,
                         ),
                         label: const Text(
                           'Chọn từ album',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.primary,
-                            height: 1.4,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.heroBlueStart,
                           ),
                         ),
-                        style: OutlinedButton.styleFrom(
-                          backgroundColor: AppColors.surfaceLight,
-                          foregroundColor: AppColors.primary,
+                        style: TextButton.styleFrom(
+                          backgroundColor: AppColors.tonalBlueBg,
+                          foregroundColor: AppColors.heroBlueStart,
                           minimumSize: const Size(double.infinity, 52),
                           padding: const EdgeInsets.symmetric(
                             horizontal: 16,
                             vertical: 12,
                           ),
-                          side: const BorderSide(
-                            color: AppColors.primary,
-                            width: 1.5,
-                          ),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(14),
                           ),
                         ),
                       ),

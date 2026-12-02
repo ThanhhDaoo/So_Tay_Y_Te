@@ -173,16 +173,16 @@ class _MedicalAssistantSheetState extends State<MedicalAssistantSheet> {
           surfaceTintColor: Colors.transparent,
           insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(24),
           ),
           title: const Text(
             'Cấu hình Trợ lý Gemini AI',
             textAlign: TextAlign.left,
             style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w600,
+              fontSize: 19,
+              fontWeight: FontWeight.w700,
               color: AppColors.iceTextNavy,
-              height: 1.4,
+              height: 1.35,
             ),
           ),
           content: SingleChildScrollView(
@@ -194,94 +194,94 @@ class _MedicalAssistantSheetState extends State<MedicalAssistantSheet> {
                   'Nhập Gemini API Key để phân tích triệu chứng bằng AI (ẩn danh thông tin định danh cá nhân).',
                   textAlign: TextAlign.left,
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: 15,
                     color: AppColors.iceTextSlate,
                     height: 1.45,
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 14),
                 const Text(
                   'Gemini API Key',
                   textAlign: TextAlign.left,
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: 14.5,
                     fontWeight: FontWeight.w600,
                     color: AppColors.iceTextNavy,
-                    height: 1.4,
+                    height: 1.35,
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 7),
                 TextField(
                   controller: keyCtrl,
                   obscureText: true,
                   style: const TextStyle(
-                    fontSize: 16,
+                    fontSize: 15.5,
                     color: AppColors.iceTextNavy,
                   ),
                   decoration: InputDecoration(
                     hintText: 'Dán API Key vào đây...',
                     hintStyle: const TextStyle(
-                      fontSize: 16,
+                      fontSize: 15,
                       color: AppColors.iceTextSlate,
                     ),
                     filled: true,
-                    fillColor: AppColors.surfaceLight,
+                    fillColor: AppColors.iceBackground,
                     enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(14),
                       borderSide: const BorderSide(
-                        color: AppColors.checkboxBorder,
-                        width: 1.5,
+                        color: AppColors.divider,
+                        width: 1,
                       ),
                     ),
                     focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(14),
                       borderSide: const BorderSide(
-                        color: AppColors.primary,
+                        color: AppColors.heroBlueStart,
                         width: 1.5,
                       ),
                     ),
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(14),
                     ),
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 14),
                 const Text(
                   'Mô hình AI',
                   textAlign: TextAlign.left,
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: 14.5,
                     fontWeight: FontWeight.w600,
                     color: AppColors.iceTextNavy,
-                    height: 1.4,
+                    height: 1.35,
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 7),
                 DropdownButtonFormField<String>(
                   initialValue: selectedModel,
                   style: const TextStyle(
-                    fontSize: 16,
+                    fontSize: 15.5,
                     color: AppColors.iceTextNavy,
                   ),
                   decoration: InputDecoration(
                     filled: true,
-                    fillColor: AppColors.surfaceLight,
+                    fillColor: AppColors.iceBackground,
                     enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(14),
                       borderSide: const BorderSide(
-                        color: AppColors.checkboxBorder,
-                        width: 1.5,
+                        color: AppColors.divider,
+                        width: 1,
                       ),
                     ),
                     focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(14),
                       borderSide: const BorderSide(
-                        color: AppColors.primary,
+                        color: AppColors.heroBlueStart,
                         width: 1.5,
                       ),
                     ),
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(14),
                     ),
                   ),
                   items: MedicalAssistantService.supportedModels
@@ -291,7 +291,7 @@ class _MedicalAssistantSheetState extends State<MedicalAssistantSheet> {
                           child: Text(
                             m,
                             style: const TextStyle(
-                              fontSize: 16,
+                              fontSize: 15.5,
                               color: AppColors.iceTextNavy,
                             ),
                           ),
@@ -308,29 +308,60 @@ class _MedicalAssistantSheetState extends State<MedicalAssistantSheet> {
             ),
           ),
           actions: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                SeniorActionButton(
-                  label: 'Lưu cấu hình',
-                  icon: Icons.check_circle_rounded,
-                  variant: SeniorButtonVariant.primary,
-                  onPressed: () async {
-                    await _viewModel.updateGeminiConfig(
-                      apiKey: keyCtrl.text,
-                      model: selectedModel,
-                    );
-                    if (ctx.mounted) Navigator.pop(ctx);
-                  },
-                ),
-                const SizedBox(height: 12),
-                SeniorActionButton(
-                  label: 'Hủy',
-                  icon: Icons.close_rounded,
-                  variant: SeniorButtonVariant.secondaryOutline,
-                  onPressed: () => Navigator.pop(ctx),
-                ),
-              ],
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: TextButton(
+                      style: TextButton.styleFrom(
+                        backgroundColor: AppColors.iceBackground,
+                        foregroundColor: AppColors.iceTextNavy,
+                        minimumSize: const Size(double.infinity, 46),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                      onPressed: () => Navigator.pop(ctx),
+                      child: const Text(
+                        'Hủy',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppColors.heroBlueStart,
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        minimumSize: const Size(double.infinity, 46),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                      onPressed: () async {
+                        await _viewModel.updateGeminiConfig(
+                          apiKey: keyCtrl.text,
+                          model: selectedModel,
+                        );
+                        if (ctx.mounted) Navigator.pop(ctx);
+                      },
+                      child: const Text(
+                        'Lưu cấu hình',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ],
         ),
@@ -546,32 +577,28 @@ class _MedicalAssistantSheetState extends State<MedicalAssistantSheet> {
                           color: AppColors.surfaceLight,
                           borderRadius: BorderRadius.circular(12),
                           child: InkWell(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(999),
                             onTap: state.isLoading
                                 ? null
                                 : () => _handleSend(item.prompt),
                             child: Container(
-                              constraints: const BoxConstraints(minHeight: 48),
+                              constraints: const BoxConstraints(minHeight: 44),
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 14,
+                                horizontal: 16,
                                 vertical: 8,
                               ),
                               decoration: BoxDecoration(
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                  color: AppColors.primary,
-                                  width: 1.5,
-                                ),
+                                color: AppColors.tonalBlueBg,
+                                borderRadius: BorderRadius.circular(999),
                               ),
                               alignment: Alignment.center,
                               child: Text(
                                 item.label,
                                 textAlign: TextAlign.center,
                                 style: const TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.primary,
-                                  height: 1.4,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.heroBlueStart,
                                 ),
                               ),
                             ),
@@ -628,21 +655,21 @@ class _MedicalAssistantSheetState extends State<MedicalAssistantSheet> {
                                 vertical: 14,
                               ),
                               enabledBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(14),
                                 borderSide: const BorderSide(
-                                  color: AppColors.checkboxBorder,
-                                  width: 1.5,
+                                  color: AppColors.divider,
+                                  width: 1,
                                 ),
                               ),
                               focusedBorder: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(14),
                                 borderSide: const BorderSide(
-                                  color: AppColors.primary,
+                                  color: AppColors.heroBlueStart,
                                   width: 1.5,
                                 ),
                               ),
                               border: OutlineInputBorder(
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(14),
                               ),
                             ),
                           ),
@@ -651,7 +678,7 @@ class _MedicalAssistantSheetState extends State<MedicalAssistantSheet> {
                         Material(
                           color: state.isLoading
                               ? AppColors.checkboxBorder
-                              : AppColors.primary,
+                              : AppColors.heroBlueStart,
                           borderRadius: BorderRadius.circular(12),
                           child: InkWell(
                             borderRadius: BorderRadius.circular(12),
@@ -814,11 +841,11 @@ class _MessageBubble extends StatelessWidget {
                     message.suggestedRouteLabel != null) ...[
                   const SizedBox(height: 12),
                   Material(
-                    color: AppColors.surfaceLight,
-                    borderRadius: BorderRadius.circular(12),
+                    color: AppColors.tonalBlueBg,
+                    borderRadius: BorderRadius.circular(14),
                     child: InkWell(
                       onTap: onQuickRouteTap,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(14),
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(minHeight: 48),
                         child: Container(
@@ -826,13 +853,6 @@ class _MessageBubble extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(
                             horizontal: 14,
                             vertical: 12,
-                          ),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: AppColors.primary,
-                              width: 1.5,
-                            ),
                           ),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
@@ -842,18 +862,17 @@ class _MessageBubble extends StatelessWidget {
                                   message.suggestedRouteLabel!,
                                   textAlign: TextAlign.center,
                                   style: const TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.w600,
-                                    color: AppColors.primary,
-                                    height: 1.4,
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.heroBlueStart,
                                   ),
                                 ),
                               ),
                               const SizedBox(width: 8),
                               const Icon(
                                 Icons.arrow_forward_rounded,
-                                size: 20,
-                                color: AppColors.primary,
+                                size: 18,
+                                color: AppColors.heroBlueStart,
                               ),
                             ],
                           ),

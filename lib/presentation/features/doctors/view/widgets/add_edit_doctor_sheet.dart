@@ -244,24 +244,26 @@ class _AddEditDoctorSheetState extends State<AddEditDoctorSheet> {
                           vertical: 10,
                         ),
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(12),
+                          color: active
+                              ? AppColors.heroBlueStart
+                              : AppColors.iceBackground,
+                          borderRadius: BorderRadius.circular(999),
                           border: Border.all(
                             color: active
-                                ? AppColors.primary
-                                : AppColors.checkboxBorder,
-                            width: 1.5,
+                                ? AppColors.heroBlueStart
+                                : AppColors.divider,
+                            width: 1,
                           ),
                         ),
                         child: Text(
                           sp,
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontSize: 15,
+                            fontSize: 14,
                             fontWeight: FontWeight.w600,
                             color: active
-                                ? AppColors.primary
+                                ? Colors.white
                                 : AppColors.iceTextNavy,
-                            height: 1.4,
                           ),
                         ),
                       ),
@@ -428,25 +430,25 @@ class _SeniorField extends StatelessWidget {
               color: AppColors.iceTextSlate,
             ),
             filled: true,
-            fillColor: AppColors.surfaceLight,
-            prefixIcon: Icon(icon, size: 24, color: AppColors.primary),
+            fillColor: AppColors.iceBackground,
+            prefixIcon: Icon(icon, size: 22, color: AppColors.heroBlueStart),
             contentPadding: const EdgeInsets.all(16),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(14),
               borderSide: const BorderSide(
-                color: AppColors.checkboxBorder,
-                width: 1.5,
+                color: AppColors.divider,
+                width: 1,
               ),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(14),
               borderSide: const BorderSide(
-                color: AppColors.primary,
+                color: AppColors.heroBlueStart,
                 width: 1.5,
               ),
             ),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(14),
             ),
           ),
         ),
