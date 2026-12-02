@@ -101,7 +101,7 @@ class _PaywallScreenState extends State<PaywallScreen> {
         shadowColor: const Color(0x1A1E293B),
         insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(24),
         ),
         title: const Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -139,54 +139,60 @@ class _PaywallScreenState extends State<PaywallScreen> {
           ),
         ),
         actions: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              OutlinedButton(
-                onPressed: () => Navigator.pop(ctx, false),
-                style: OutlinedButton.styleFrom(
-                  backgroundColor: AppColors.surfaceLight,
-                  foregroundColor: AppColors.iceTextNavy,
-                  minimumSize: const Size(double.infinity, 52),
-                  side: const BorderSide(
-                    color: AppColors.checkboxBorder,
-                    width: 1.5,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-                child: const Text(
-                  'Không, giữ lại',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              ElevatedButton(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.error,
-                  foregroundColor: Colors.white,
-                  elevation: 0,
-                  minimumSize: const Size(double.infinity, 52),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: TextButton(
+                    onPressed: () => Navigator.pop(ctx, false),
+                    style: TextButton.styleFrom(
+                      backgroundColor: AppColors.iceBackground,
+                      foregroundColor: AppColors.iceTextNavy,
+                      minimumSize: const Size(0, 48),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    child: const Text(
+                      'Không, giữ lại',
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
                   ),
                 ),
-                onPressed: () => Navigator.pop(ctx, true),
-                child: const Text(
-                  'Reset về Free',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w600,
+                const SizedBox(width: 10),
+                Expanded(
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: AppColors.error,
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      minimumSize: const Size(0, 48),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    onPressed: () => Navigator.pop(ctx, true),
+                    child: const Text(
+                      'Reset về Free',
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
@@ -322,35 +328,31 @@ class _PaywallScreenState extends State<PaywallScreen> {
                           const SizedBox(height: 16),
                           SizedBox(
                             width: double.infinity,
-                            height: 52,
-                            child: OutlinedButton.icon(
+                            height: 50,
+                            child: TextButton.icon(
                               onPressed: state.isProcessing
                                   ? null
                                   : _onRestorePurchases,
                               icon: const Icon(
                                 Icons.restore_rounded,
-                                size: 22,
-                                color: AppColors.primary,
+                                size: 20,
+                                color: AppColors.heroBlueStart,
                               ),
                               label: const Text(
                                 'Khôi phục giao dịch mua trước đây',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
-                                  color: AppColors.primary,
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
-                                  height: 1.4,
+                                  color: AppColors.heroBlueStart,
+                                  fontSize: 15.5,
+                                  fontWeight: FontWeight.w700,
+                                  height: 1.35,
                                 ),
                               ),
-                              style: OutlinedButton.styleFrom(
-                                backgroundColor: AppColors.surfaceLight,
-                                foregroundColor: AppColors.primary,
-                                side: const BorderSide(
-                                  color: AppColors.primary,
-                                  width: 1.5,
-                                ),
+                              style: TextButton.styleFrom(
+                                backgroundColor: AppColors.tonalBlueBg,
+                                foregroundColor: AppColors.heroBlueStart,
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
+                                  borderRadius: BorderRadius.circular(14),
                                 ),
                               ),
                             ),

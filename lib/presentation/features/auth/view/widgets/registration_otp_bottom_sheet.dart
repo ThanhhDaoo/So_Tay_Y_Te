@@ -273,23 +273,23 @@ class _RegistrationOtpBottomSheetState
                   ),
                 ),
                 const SizedBox(width: 12),
-                OutlinedButton.icon(
+                TextButton.icon(
                   onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.close_rounded, size: 20),
+                  icon: const Icon(Icons.close_rounded, size: 18),
                   label: const Text(
                     'Đóng',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
                   ),
-                  style: OutlinedButton.styleFrom(
-                    backgroundColor: AppColors.surfaceLight,
-                    foregroundColor: AppColors.iceTextNavy,
-                    minimumSize: const Size(92, 48),
-                    side: const BorderSide(
-                      color: AppColors.checkboxBorder,
-                      width: 1.5,
+                  style: TextButton.styleFrom(
+                    backgroundColor: AppColors.tonalBlueBg,
+                    foregroundColor: AppColors.heroBlueStart,
+                    minimumSize: const Size(80, 40),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 8,
                     ),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(999),
                     ),
                   ),
                 ),
@@ -353,26 +353,26 @@ class _RegistrationOtpBottomSheetState
                           decoration: InputDecoration(
                             counterText: '',
                             filled: true,
-                            fillColor: AppColors.surfaceLight,
+                            fillColor: AppColors.iceBackground,
                             contentPadding: EdgeInsets.zero,
                             border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(14),
                               borderSide: const BorderSide(
-                                color: AppColors.checkboxBorder,
-                                width: 1.5,
+                                color: AppColors.divider,
+                                width: 1,
                               ),
                             ),
                             enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(14),
                               borderSide: const BorderSide(
-                                color: AppColors.checkboxBorder,
-                                width: 1.5,
+                                color: AppColors.divider,
+                                width: 1,
                               ),
                             ),
                             focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(14),
                               borderSide: const BorderSide(
-                                color: AppColors.primary,
+                                color: AppColors.heroBlueStart,
                                 width: 2,
                               ),
                             ),
@@ -438,24 +438,20 @@ class _RegistrationOtpBottomSheetState
                       SizedBox(
                         width: double.infinity,
                         height: 48,
-                        child: OutlinedButton.icon(
-                          style: OutlinedButton.styleFrom(
-                            backgroundColor: AppColors.surfaceLight,
-                            foregroundColor: AppColors.primary,
-                            side: const BorderSide(
-                              color: AppColors.primary,
-                              width: 1.5,
-                            ),
+                        child: TextButton.icon(
+                          style: TextButton.styleFrom(
+                            backgroundColor: AppColors.tonalBlueBg,
+                            foregroundColor: AppColors.heroBlueStart,
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(14),
                             ),
                           ),
                           icon: const Icon(Icons.login, size: 20),
                           label: const Text(
                             'Chuyển sang Đăng Nhập ngay',
                             style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w600,
+                              fontSize: 15,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                           onPressed: () {
@@ -488,25 +484,21 @@ class _RegistrationOtpBottomSheetState
               SizedBox(
                 width: double.infinity,
                 height: 48,
-                child: OutlinedButton.icon(
+                child: TextButton.icon(
                   onPressed: _isLoading ? null : _handleResend,
                   icon: const Icon(Icons.refresh_rounded, size: 20),
                   label: Text(
                     isEmail ? 'Gửi lại email xác nhận' : 'Gửi lại mã OTP',
                     style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
-                  style: OutlinedButton.styleFrom(
-                    backgroundColor: AppColors.surfaceLight,
-                    foregroundColor: AppColors.primary,
-                    side: const BorderSide(
-                      color: AppColors.primary,
-                      width: 1.5,
-                    ),
+                  style: TextButton.styleFrom(
+                    backgroundColor: AppColors.tonalBlueBg,
+                    foregroundColor: AppColors.heroBlueStart,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(14),
                     ),
                   ),
                 ),
@@ -586,28 +578,24 @@ class _RegistrationOtpBottomSheetState
               SizedBox(
                 width: double.infinity,
                 height: 48,
-                child: OutlinedButton(
+                child: TextButton(
                   onPressed: () {
                     setState(() {
                       _showManualOtpInput = true;
                     });
                   },
-                  style: OutlinedButton.styleFrom(
-                    backgroundColor: AppColors.surfaceLight,
+                  style: TextButton.styleFrom(
+                    backgroundColor: AppColors.iceBackground,
                     foregroundColor: AppColors.iceTextNavy,
-                    side: const BorderSide(
-                      color: AppColors.checkboxBorder,
-                      width: 1.5,
-                    ),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(14),
                     ),
                   ),
                   child: const Text(
                     'Hoặc nhập mã OTP 6 số (nếu có)',
                     style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
+                      fontSize: 15,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
@@ -618,11 +606,11 @@ class _RegistrationOtpBottomSheetState
                 height: 52,
                 child: ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
+                    backgroundColor: AppColors.heroBlueStart,
                     foregroundColor: Colors.white,
                     elevation: 0,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(14),
                     ),
                   ),
                   onPressed: _isLoading ? null : _handleVerifyOtp,
@@ -640,8 +628,8 @@ class _RegistrationOtpBottomSheetState
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             color: Colors.white,
-                            fontSize: 17,
-                            fontWeight: FontWeight.w600,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
                           ),
                         ),
                 ),
@@ -651,28 +639,24 @@ class _RegistrationOtpBottomSheetState
                 SizedBox(
                   width: double.infinity,
                   height: 48,
-                  child: OutlinedButton(
+                  child: TextButton(
                     onPressed: () {
                       setState(() {
                         _showManualOtpInput = false;
                       });
                     },
-                    style: OutlinedButton.styleFrom(
-                      backgroundColor: AppColors.surfaceLight,
-                      foregroundColor: AppColors.primary,
-                      side: const BorderSide(
-                        color: AppColors.primary,
-                        width: 1.5,
-                      ),
+                    style: TextButton.styleFrom(
+                      backgroundColor: AppColors.tonalBlueBg,
+                      foregroundColor: AppColors.heroBlueStart,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(14),
                       ),
                     ),
                     child: const Text(
                       'Quay lại xác nhận bằng Liên kết Email',
                       style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
                   ),

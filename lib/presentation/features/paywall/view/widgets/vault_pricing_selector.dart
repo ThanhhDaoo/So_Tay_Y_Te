@@ -78,19 +78,22 @@ class _PlanOptionCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: isSelected ? AppColors.iceAccentCream : AppColors.surfaceLight,
-        borderRadius: BorderRadius.circular(16),
+        color: isSelected ? AppColors.tonalBlueBg : AppColors.surfaceLight,
+        borderRadius: BorderRadius.circular(18),
         border: isSelected
-            ? Border.all(color: AppColors.primary, width: 1.5)
+            ? Border.all(
+                color: AppColors.heroBlueStart.withValues(alpha: 0.35),
+                width: 1,
+              )
             : null,
         boxShadow: isSelected ? null : AppColors.softCardShadow,
       ),
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(18),
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(18),
           child: Padding(
             padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
             child: Column(
@@ -104,17 +107,19 @@ class _PlanOptionCard extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       color: isSelected
-                          ? AppColors.surfaceLight
-                          : AppColors.iceAccentCream,
-                      borderRadius: BorderRadius.circular(8),
+                          ? AppColors.heroBlueStart
+                          : AppColors.tonalBlueBg,
+                      borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(
                       badge!,
-                      style: const TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.primary,
-                        height: 1.35,
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: isSelected
+                            ? Colors.white
+                            : AppColors.heroBlueStart,
+                        height: 1.3,
                       ),
                     ),
                   ),
@@ -127,9 +132,9 @@ class _PlanOptionCard extends StatelessWidget {
                     isSelected
                         ? Icons.radio_button_checked_rounded
                         : Icons.radio_button_off_rounded,
-                    size: 26,
+                    size: 24,
                     color: isSelected
-                        ? AppColors.primary
+                        ? AppColors.heroBlueStart
                         : AppColors.iceTextSlate,
                   ),
                   const SizedBox(width: 12),

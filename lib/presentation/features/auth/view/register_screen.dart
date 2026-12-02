@@ -401,18 +401,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                     SizedBox(
                                       width: double.infinity,
                                       height: 48,
-                                      child: OutlinedButton.icon(
-                                        style: OutlinedButton.styleFrom(
+                                      child: TextButton.icon(
+                                        style: TextButton.styleFrom(
                                           backgroundColor:
-                                              AppColors.surfaceLight,
-                                          foregroundColor: AppColors.primary,
-                                          side: const BorderSide(
-                                            color: AppColors.primary,
-                                            width: 1.5,
-                                          ),
+                                              AppColors.tonalBlueBg,
+                                          foregroundColor:
+                                              AppColors.heroBlueStart,
                                           shape: RoundedRectangleBorder(
                                             borderRadius:
-                                                BorderRadius.circular(12),
+                                                BorderRadius.circular(14),
                                           ),
                                         ),
                                         icon: const Icon(
@@ -422,8 +419,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                         label: const Text(
                                           'Chuyển sang Đăng Nhập ngay',
                                           style: TextStyle(
-                                            fontSize: 16,
-                                            fontWeight: FontWeight.w600,
+                                            fontSize: 15,
+                                            fontWeight: FontWeight.w700,
                                           ),
                                         ),
                                         onPressed: () {
@@ -648,11 +645,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
           constraints: const BoxConstraints(minHeight: 52),
           padding: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
-            color: AppColors.surfaceLight,
-            borderRadius: BorderRadius.circular(12),
+            color: AppColors.iceBackground,
+            borderRadius: BorderRadius.circular(14),
             border: Border.all(
-              color: AppColors.checkboxBorder,
-              width: 1.5,
+              color: AppColors.divider,
+              width: 1,
             ),
           ),
           alignment: Alignment.centerLeft,

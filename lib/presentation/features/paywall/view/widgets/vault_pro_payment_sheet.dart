@@ -207,24 +207,20 @@ class _VaultProPaymentSheetState extends State<VaultProPaymentSheet> {
                   ),
                 ),
                 const SizedBox(width: 12),
-                OutlinedButton.icon(
+                TextButton.icon(
                   onPressed:
                       _isProcessing ? null : () => Navigator.pop(context),
-                  icon: const Icon(Icons.close_rounded, size: 20),
+                  icon: const Icon(Icons.close_rounded, size: 18),
                   label: const Text(
                     'Đóng',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
                   ),
-                  style: OutlinedButton.styleFrom(
-                    backgroundColor: AppColors.surfaceLight,
-                    foregroundColor: AppColors.iceTextNavy,
-                    minimumSize: const Size(92, 48),
-                    side: const BorderSide(
-                      color: AppColors.checkboxBorder,
-                      width: 1.5,
-                    ),
+                  style: TextButton.styleFrom(
+                    backgroundColor: AppColors.tonalBlueBg,
+                    foregroundColor: AppColors.heroBlueStart,
+                    minimumSize: const Size(84, 42),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(999),
                     ),
                   ),
                 ),
@@ -589,21 +585,24 @@ class _VaultProPaymentSheetState extends State<VaultProPaymentSheet> {
       padding: const EdgeInsets.only(bottom: 12),
       child: Container(
         decoration: BoxDecoration(
-          color: isSelected ? AppColors.iceAccentCream : AppColors.surfaceLight,
-          borderRadius: BorderRadius.circular(14),
+          color: isSelected ? AppColors.tonalBlueBg : AppColors.surfaceLight,
+          borderRadius: BorderRadius.circular(16),
           border: isSelected
-              ? Border.all(color: AppColors.primary, width: 1.5)
+              ? Border.all(
+                  color: AppColors.heroBlueStart.withValues(alpha: 0.35),
+                  width: 1,
+                )
               : null,
           boxShadow: isSelected ? null : AppColors.softCardShadow,
         ),
         child: Material(
           color: Colors.transparent,
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(16),
           child: InkWell(
             onTap: _isProcessing
                 ? null
                 : () => setState(() => _selectedMethod = index),
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(16),
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Row(
@@ -611,8 +610,9 @@ class _VaultProPaymentSheetState extends State<VaultProPaymentSheet> {
               children: [
                 Icon(
                   icon,
-                  color:
-                      isSelected ? AppColors.primary : AppColors.iceTextSlate,
+                  color: isSelected
+                      ? AppColors.heroBlueStart
+                      : AppColors.iceTextSlate,
                   size: 24,
                 ),
                 const SizedBox(width: 12),

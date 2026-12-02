@@ -296,11 +296,11 @@ class _SecuritySettingsScreenState extends State<SecuritySettingsScreen> {
                       SizedBox(
                         width: double.infinity,
                         height: 52,
-                        child: OutlinedButton.icon(
+                        child: TextButton.icon(
                           onPressed: () => _showLogoutConfirmDialog(context),
                           icon: const Icon(
                             Icons.logout_rounded,
-                            size: 22,
+                            size: 20,
                             color: AppColors.error,
                           ),
                           label: const Text(
@@ -308,20 +308,15 @@ class _SecuritySettingsScreenState extends State<SecuritySettingsScreen> {
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               fontSize: 16,
-                              fontWeight: FontWeight.w600,
+                              fontWeight: FontWeight.w700,
                               color: AppColors.error,
-                              height: 1.4,
                             ),
                           ),
-                          style: OutlinedButton.styleFrom(
-                            backgroundColor: AppColors.surfaceLight,
+                          style: TextButton.styleFrom(
+                            backgroundColor: AppColors.tonalCoralBg,
                             foregroundColor: AppColors.error,
-                            side: const BorderSide(
-                              color: AppColors.error,
-                              width: 1.5,
-                            ),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
+                              borderRadius: BorderRadius.circular(14),
                             ),
                           ),
                         ),

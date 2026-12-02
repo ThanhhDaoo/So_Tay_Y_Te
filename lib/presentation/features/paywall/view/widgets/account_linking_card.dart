@@ -196,21 +196,16 @@ class _SocialLinkButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       width: double.infinity,
-      height: 52,
-      child: OutlinedButton(
+      height: 50,
+      child: TextButton(
         onPressed: onTap,
-        style: OutlinedButton.styleFrom(
+        style: TextButton.styleFrom(
           backgroundColor:
-              isLinked ? AppColors.reportTealSoft : AppColors.surfaceLight,
+              isLinked ? AppColors.tonalTealBg : AppColors.iceBackground,
           foregroundColor:
               isLinked ? AppColors.reportTeal : AppColors.iceTextNavy,
-          side: BorderSide(
-            color:
-                isLinked ? AppColors.reportTeal : AppColors.checkboxBorder,
-            width: 1.5,
-          ),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(14),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
         ),

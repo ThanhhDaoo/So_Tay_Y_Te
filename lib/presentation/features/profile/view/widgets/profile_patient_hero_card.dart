@@ -352,26 +352,26 @@ class ProfilePatientHeroCard extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(width: 12),
-                  OutlinedButton.icon(
+                  TextButton.icon(
                     onPressed: () => Navigator.pop(ctx),
-                    icon: const Icon(Icons.close_rounded, size: 20),
+                    icon: const Icon(Icons.close_rounded, size: 18),
                     label: const Text(
                       'Đóng',
                       style: TextStyle(
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
-                    style: OutlinedButton.styleFrom(
-                      backgroundColor: AppColors.surfaceLight,
-                      foregroundColor: AppColors.iceTextNavy,
-                      minimumSize: const Size(92, 48),
-                      side: const BorderSide(
-                        color: AppColors.checkboxBorder,
-                        width: 1.5,
+                    style: TextButton.styleFrom(
+                      backgroundColor: AppColors.tonalBlueBg,
+                      foregroundColor: AppColors.heroBlueStart,
+                      minimumSize: const Size(80, 40),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 14,
+                        vertical: 8,
                       ),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(999),
                       ),
                     ),
                   ),

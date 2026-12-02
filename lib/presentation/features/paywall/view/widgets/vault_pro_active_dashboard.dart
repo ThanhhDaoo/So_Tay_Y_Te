@@ -120,8 +120,8 @@ class VaultProActiveDashboard extends StatelessWidget {
               const SizedBox(height: 16),
               SizedBox(
                 width: double.infinity,
-                height: 52,
-                child: OutlinedButton.icon(
+                height: 50,
+                child: TextButton.icon(
                   onPressed: () => _showTransactionDetailSheet(
                     context,
                     planTitle: plan.title,
@@ -131,15 +131,11 @@ class VaultProActiveDashboard extends StatelessWidget {
                     activatedText: activatedText,
                     expiryText: expiryText,
                   ),
-                  style: OutlinedButton.styleFrom(
-                    backgroundColor: AppColors.surfaceLight,
-                    foregroundColor: AppColors.primary,
-                    side: const BorderSide(
-                      color: AppColors.primary,
-                      width: 1.5,
-                    ),
+                  style: TextButton.styleFrom(
+                    backgroundColor: AppColors.tonalBlueBg,
+                    foregroundColor: AppColors.heroBlueStart,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(14),
                     ),
                   ),
                   icon: const Icon(Icons.receipt_long_rounded, size: 20),
@@ -147,8 +143,8 @@ class VaultProActiveDashboard extends StatelessWidget {
                     'Xem biên lai giao dịch',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
+                      fontSize: 15.5,
+                      fontWeight: FontWeight.w700,
                     ),
                   ),
                 ),
@@ -303,49 +299,41 @@ class VaultProActiveDashboard extends StatelessWidget {
               const SizedBox(height: 16),
               SizedBox(
                 width: double.infinity,
-                height: 52,
-                child: OutlinedButton.icon(
+                height: 50,
+                child: TextButton.icon(
                   onPressed: state.isProcessing ? null : onChangePlanTap,
-                  icon: const Icon(Icons.swap_horiz_rounded, size: 22),
+                  icon: const Icon(Icons.swap_horiz_rounded, size: 20),
                   label: const Text(
                     'Đổi sang gói cước khác',
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                    style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700),
                   ),
-                  style: OutlinedButton.styleFrom(
-                    backgroundColor: AppColors.surfaceLight,
-                    foregroundColor: AppColors.primary,
-                    side: const BorderSide(
-                      color: AppColors.primary,
-                      width: 1.5,
-                    ),
+                  style: TextButton.styleFrom(
+                    backgroundColor: AppColors.tonalBlueBg,
+                    foregroundColor: AppColors.heroBlueStart,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(14),
                     ),
                   ),
                 ),
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
               SizedBox(
                 width: double.infinity,
-                height: 52,
-                child: OutlinedButton.icon(
+                height: 50,
+                child: TextButton.icon(
                   onPressed: state.isProcessing ? null : onResetForTesting,
-                  icon: const Icon(Icons.restart_alt_rounded, size: 22),
+                  icon: const Icon(Icons.restart_alt_rounded, size: 20),
                   label: const Text(
                     'Reset về Free',
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                    style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700),
                   ),
-                  style: OutlinedButton.styleFrom(
-                    backgroundColor: AppColors.surfaceLight,
+                  style: TextButton.styleFrom(
+                    backgroundColor: AppColors.tonalCoralBg,
                     foregroundColor: AppColors.error,
-                    side: const BorderSide(
-                      color: AppColors.error,
-                      width: 1.5,
-                    ),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(14),
                     ),
                   ),
                 ),
