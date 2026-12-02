@@ -769,6 +769,10 @@ class ElderCareRepositoryImpl implements ElderCareRepository {
       localDataSource.getHealthVideos(category: category);
 
   @override
+  Future<void> saveHealthVideo(HealthVideo video) =>
+      localDataSource.upsertHealthVideo(video);
+
+  @override
   Future<void> toggleSaveVideo(String videoId, bool isSaved) =>
       localDataSource.toggleSaveVideo(videoId, isSaved);
 

@@ -108,6 +108,7 @@ abstract class ElderCareRepository {
 
   // 5. Video sức khỏe
   Future<List<HealthVideo>> getHealthVideos({String? category});
+  Future<void> saveHealthVideo(HealthVideo video);
   Future<void> toggleSaveVideo(String videoId, bool isSaved);
   Future<void> markVideoWatched(String videoId);
 

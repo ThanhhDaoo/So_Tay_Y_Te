@@ -654,7 +654,7 @@ class AppDatabaseHelper implements DatabaseHelper {
             'title': 'Bài tập Thở Chậm 4-7-8 giúp ổn định Huyết áp & Nhịp tim tại nhà',
             'category': 'Tim mạch & Huyết áp',
             'duration_label': '10 phút',
-            'thumbnail_url': 'assets/images/img_profile_hero_portrait.png',
+            'thumbnail_url': 'https://i.ytimg.com/vi/kpSkoXRrZnE/hqdefault.jpg',
             'video_url': 'https://www.youtube.com/watch?v=kpSkoXRrZnE',
             'instructor_name': 'BS.CKI Phục hồi chức năng Hoàng Nam',
             'description':
@@ -673,7 +673,7 @@ class AppDatabaseHelper implements DatabaseHelper {
             'title': '5 Động tác vận động Khớp Gối nhẹ nhàng giảm đau mỏi buổi sáng',
             'category': 'Xương khớp',
             'duration_label': '14 phút',
-            'thumbnail_url': 'assets/images/img_doc_xray.png',
+            'thumbnail_url': 'https://i.ytimg.com/vi/_RvyXqO6MNU/hqdefault.jpg',
             'video_url': 'https://www.youtube.com/watch?v=_RvyXqO6MNU',
             'instructor_name': 'Chuyên gia Vật lý trị liệu Minh Trang',
             'description':
@@ -692,7 +692,7 @@ class AppDatabaseHelper implements DatabaseHelper {
             'title': 'Thể dục Dưỡng sinh Cổ Vai Gáy phòng ngừa tê bì tay & mất ngủ',
             'category': 'Dưỡng sinh & Hơi thở',
             'duration_label': '12 phút',
-            'thumbnail_url': 'assets/images/img_doc_blood_test.png',
+            'thumbnail_url': 'https://i.ytimg.com/vi/X3-gKPNyrTA/hqdefault.jpg',
             'video_url': 'https://www.youtube.com/watch?v=X3-gKPNyrTA',
             'instructor_name': 'ThS.BS Y học cổ truyền Quốc Bảo',
             'description':
@@ -710,7 +710,7 @@ class AppDatabaseHelper implements DatabaseHelper {
             'title': 'Thư giãn gân cơ buổi tối giúp người lớn tuổi ngủ sâu tới sáng',
             'category': 'Giấc ngủ',
             'duration_label': '15 phút',
-            'thumbnail_url': 'assets/images/img_doc_endoscopy.png',
+            'thumbnail_url': 'https://i.ytimg.com/vi/1ZYbU82GVz4/hqdefault.jpg',
             'video_url': 'https://www.youtube.com/watch?v=1ZYbU82GVz4',
             'instructor_name': 'BS. Nội Thần kinh Thanh Thảo',
             'description':
@@ -734,6 +734,24 @@ class AppDatabaseHelper implements DatabaseHelper {
           where: 'id = ? AND video_url LIKE ?',
           whereArgs: ['vid_knee_joint_02', '%M6_3bB2RkZc%'],
         );
+        const seedThumbFix = {
+          'vid_bp_breathing_01':
+              'https://i.ytimg.com/vi/kpSkoXRrZnE/hqdefault.jpg',
+          'vid_knee_joint_02':
+              'https://i.ytimg.com/vi/_RvyXqO6MNU/hqdefault.jpg',
+          'vid_neck_shoulder_03':
+              'https://i.ytimg.com/vi/X3-gKPNyrTA/hqdefault.jpg',
+          'vid_sleep_relax_04':
+              'https://i.ytimg.com/vi/1ZYbU82GVz4/hqdefault.jpg',
+        };
+        for (final entry in seedThumbFix.entries) {
+          await db.update(
+            'health_videos',
+            {'thumbnail_url': entry.value},
+            where: "id = ? AND thumbnail_url LIKE 'assets/images/%'",
+            whereArgs: [entry.key],
+          );
+        }
       }
 
       // 4. Seed Chế độ Dinh dưỡng Nên ăn / Nên kiêng
@@ -853,7 +871,7 @@ class AppDatabaseHelper implements DatabaseHelper {
             'member_id': 'all',
             'product_name': 'Dầu cá Omega-3 Tinh Khiết 1000mg (EPA & DHA)',
             'category': 'Tim mạch & Thị lực',
-            'image_path': 'assets/images/img_doc_blood_test.png',
+            'image_path': null,
             'benefits':
                 'Hỗ trợ giảm Triglyceride máu, bảo vệ tim mạch, giảm khô mỏi mắt ở người lớn tuổi.',
             'dosage_guide': 'Ngày uống 1 viên nang mềm ngay sau bữa ăn trưa.',
@@ -868,7 +886,7 @@ class AppDatabaseHelper implements DatabaseHelper {
             'member_id': 'all',
             'product_name': 'Canxi Hữu Cơ + Vitamin D3 & K2 MK7',
             'category': 'Xương khớp & Răng',
-            'image_path': 'assets/images/img_doc_xray.png',
+            'image_path': null,
             'benefits':
                 'Giúp gắn Canxi đúng vào xương, phòng ngừa loãng xương và chuột rút ban đêm.',
             'dosage_guide': 'Uống 1 viên vào buổi sáng sau ăn (kèm 1 cốc nước lớn). Không uống buổi tối.',
@@ -883,7 +901,7 @@ class AppDatabaseHelper implements DatabaseHelper {
             'member_id': 'all',
             'product_name': 'Glucosamine Sulfate 1500mg & Chondroitin',
             'category': 'Bổ sụn khớp',
-            'image_path': 'assets/images/img_doc_hp_test.png',
+            'image_path': null,
             'benefits':
                 'Hỗ trợ tái tạo sụn khớp, tăng độ nhờn dịch khớp gối, giảm lục khục khi đi lại.',
             'dosage_guide': 'Ngày uống 1–2 viên chia sau bữa ăn no.',
@@ -896,6 +914,12 @@ class AppDatabaseHelper implements DatabaseHelper {
         for (final s in sampleSupplements) {
           await db.insert('dietary_supplements', s);
         }
+      } else {
+        await db.update(
+          'dietary_supplements',
+          {'image_path': null},
+          where: "id IN ('sup_seed_omega3_01', 'sup_seed_calcium_02', 'sup_seed_glucosamine_03') AND image_path LIKE 'assets/images/img_doc_%'",
+        );
       }
     } catch (_) {}
   }

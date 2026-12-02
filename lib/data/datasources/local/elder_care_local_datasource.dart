@@ -64,6 +64,7 @@ abstract class ElderCareLocalDataSource {
 
   // 5. Video sức khỏe
   Future<List<HealthVideo>> getHealthVideos({String? category});
+  Future<void> upsertHealthVideo(HealthVideo video);
   Future<void> toggleSaveVideo(String videoId, bool isSaved);
   Future<void> markVideoWatched(String videoId);
 
@@ -407,6 +408,16 @@ class ElderCareLocalDataSourceImpl implements ElderCareLocalDataSource {
             orderBy: 'is_saved DESC, created_at ASC',
           );
     return rows.map(HealthVideo.fromMap).toList();
+  }
+
+  @override
+  Future<void> upsertHealthVideo(HealthVideo video) async {
+    final db = await _db;
+    await db.insert(
+      'health_videos',
+      video.toMap(),
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
   }
 
   @override

@@ -212,6 +212,12 @@ class _SeededMemoryElderLocalDataSource implements ElderCareLocalDataSource {
   Future<List<HealthVideo>> getHealthVideos({String? category}) async => videos;
 
   @override
+  Future<void> upsertHealthVideo(HealthVideo video) async {
+    videos.removeWhere((v) => v.id == video.id);
+    videos.add(video);
+  }
+
+  @override
   Future<void> toggleSaveVideo(String videoId, bool isSaved) async {}
 
   @override

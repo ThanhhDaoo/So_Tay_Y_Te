@@ -153,6 +153,12 @@ class _InMemoryElderCareLocalDataSource implements ElderCareLocalDataSource {
       List.unmodifiable(_videos);
 
   @override
+  Future<void> upsertHealthVideo(HealthVideo video) async {
+    _videos.removeWhere((v) => v.id == video.id);
+    _videos.add(video);
+  }
+
+  @override
   Future<void> toggleSaveVideo(String videoId, bool isSaved) async {}
 
   @override

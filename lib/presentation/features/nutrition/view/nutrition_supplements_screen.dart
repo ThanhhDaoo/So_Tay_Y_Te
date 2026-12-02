@@ -31,12 +31,14 @@ class NutritionSupplementsScreen extends StatefulWidget {
 class _NutritionSupplementsScreenState
     extends State<NutritionSupplementsScreen> {
   late final NutritionViewModel _viewModel;
+  late final TextEditingController _searchController;
   bool _ownsVm = false;
   late int _activeTab;
 
   @override
   void initState() {
     super.initState();
+    _searchController = TextEditingController();
     _activeTab = widget.initialTabIndex.clamp(0, 1);
     if (widget.viewModel != null) {
       _viewModel = widget.viewModel!;
@@ -49,9 +51,22 @@ class _NutritionSupplementsScreenState
 
   @override
   void dispose() {
+    _searchController.dispose();
     _viewModel.removeListener(_onVmChanged);
     if (_ownsVm) _viewModel.dispose();
     super.dispose();
+  }
+
+  void _triggerSearch([String? preset]) {
+    if (preset != null) {
+      _searchController.text = preset;
+      _searchController.selection = TextSelection.collapsed(
+        offset: preset.length,
+      );
+      _viewModel.searchOnline(preset);
+      return;
+    }
+    _viewModel.searchOnline(_searchController.text);
   }
 
   void _onVmChanged() {
@@ -442,9 +457,316 @@ class _NutritionSupplementsScreenState
     );
   }
 
+  Widget _buildSearchBarCard() {
+    return SeniorCard(
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: TextField(
+                  controller: _searchController,
+                  textInputAction: TextInputAction.search,
+                  onChanged: _viewModel.updateSearchQuery,
+                  onSubmitted: (_) => _triggerSearch(),
+                  style: const TextStyle(
+                    fontSize: 15.5,
+                    color: AppColors.iceTextNavy,
+                    height: 1.35,
+                  ),
+                  decoration: InputDecoration(
+                    hintText:
+                        'Tìm món ăn, bệnh lý hoặc thực phẩm bổ sung...',
+                    hintStyle: const TextStyle(
+                      fontSize: 14.5,
+                      color: AppColors.iceTextSlate,
+                    ),
+                    prefixIcon: const Icon(
+                      Icons.search_rounded,
+                      size: 22,
+                      color: AppColors.heroBlueStart,
+                    ),
+                    suffixIcon: _viewModel.searchQuery.isNotEmpty
+                        ? IconButton(
+                            tooltip: 'Xóa từ khóa',
+                            onPressed: () {
+                              _searchController.clear();
+                              _viewModel.clearSearch();
+                            },
+                            icon: const Icon(
+                              Icons.close_rounded,
+                              size: 20,
+                              color: AppColors.iceTextSlate,
+                            ),
+                          )
+                        : null,
+                    filled: true,
+                    fillColor: AppColors.iceBackground,
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 12,
+                    ),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: const BorderSide(
+                        color: AppColors.divider,
+                        width: 1,
+                      ),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                      borderSide: const BorderSide(
+                        color: AppColors.heroBlueStart,
+                        width: 1.5,
+                      ),
+                    ),
+                    border: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                ),
+              ),
+              if (_viewModel.searchQuery.trim().isNotEmpty) ...[
+                const SizedBox(width: 8),
+                TextButton(
+                  onPressed: _viewModel.isSearchingOnline
+                      ? null
+                      : () => _triggerSearch(),
+                  style: TextButton.styleFrom(
+                    backgroundColor: AppColors.heroBlueStart,
+                    foregroundColor: Colors.white,
+                    minimumSize: const Size(0, 48),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                  child: _viewModel.isSearchingOnline
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : const Text(
+                          'Tra cứu',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: 10),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (int t = 0;
+                    t < NutritionViewModel.quickSearchTopics.length;
+                    t++) ...[
+                  ActionChip(
+                    avatar: const Icon(
+                      Icons.travel_explore_rounded,
+                      size: 15,
+                      color: AppColors.heroBlueStart,
+                    ),
+                    label: Text(
+                      NutritionViewModel.quickSearchTopics[t],
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.heroBlueStart,
+                      ),
+                    ),
+                    backgroundColor: AppColors.tonalBlueBg,
+                    side: BorderSide.none,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    onPressed: () {
+                      final topic = NutritionViewModel.quickSearchTopics[t];
+                      if (topic == 'CoQ10' || topic == 'Đông trùng hạ thảo') {
+                        setState(() => _activeTab = 1);
+                      }
+                      _triggerSearch(topic);
+                    },
+                  ),
+                  if (t < NutritionViewModel.quickSearchTopics.length - 1)
+                    const SizedBox(width: 6),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildOnlineAndCatalogNutritionSection() {
+    final catalog = _viewModel.catalogGuidelines;
+    final online = _viewModel.onlineGuidelines;
+    final hasQuery = _viewModel.searchQuery.trim().isNotEmpty;
+
+    if (!hasQuery &&
+        !_viewModel.isSearchingOnline &&
+        !_viewModel.hasExecutedOnlineSearch) {
+      return const SizedBox.shrink();
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (_viewModel.isSearchingOnline)
+          SeniorCard(
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                const SizedBox(
+                  width: 22,
+                  height: 22,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2.5,
+                    color: AppColors.heroBlueStart,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    'Đang tra cứu thông tin dinh dưỡng cho "${_viewModel.searchQuery.trim()}"...',
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.iceTextNavy,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        if (_viewModel.searchSourceNote != null) ...[
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: AppColors.tonalBlueBg,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Text(
+              _viewModel.searchSourceNote!,
+              style: const TextStyle(
+                fontSize: 14.5,
+                fontWeight: FontWeight.w600,
+                color: AppColors.heroBlueStart,
+              ),
+            ),
+          ),
+          const SizedBox(height: 12),
+        ],
+        if (online.isNotEmpty) ...[
+          SeniorSectionBlock(
+            title: 'Kết quả Tra cứu Trực tuyến',
+            subtitle: 'Bấm lưu để giữ vào chế độ ăn của hồ sơ hiện tại',
+            icon: Icons.travel_explore_rounded,
+            iconColor: AppColors.heroBlueStart,
+            iconBgColor: AppColors.tonalBlueBg,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (int i = 0; i < online.length; i++) ...[
+                  _SuggestedNutritionCard(
+                    item: online[i],
+                    onSave: () => _viewModel.saveSuggestedGuideline(online[i]),
+                  ),
+                  if (i < online.length - 1) const SizedBox(height: 12),
+                ],
+              ],
+            ),
+          ),
+        ],
+        if (catalog.isNotEmpty) ...[
+          SeniorSectionBlock(
+            title: 'Thư viện Y Khoa gợi ý (${catalog.length})',
+            subtitle: 'Kiến thức dinh dưỡng phù hợp với từ khóa bạn đang tìm',
+            icon: Icons.menu_book_rounded,
+            iconColor: AppColors.heroBlueStart,
+            iconBgColor: AppColors.tonalBlueBg,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (int i = 0; i < catalog.length; i++) ...[
+                  _SuggestedNutritionCard(
+                    item: catalog[i],
+                    onSave: () =>
+                        _viewModel.saveSuggestedGuideline(catalog[i]),
+                  ),
+                  if (i < catalog.length - 1) const SizedBox(height: 12),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildOnlineAndCatalogSupplementsSection() {
+    final catalog = _viewModel.catalogSupplements;
+    final online = _viewModel.onlineSupplements;
+    final hasQuery = _viewModel.searchQuery.trim().isNotEmpty;
+
+    if (!hasQuery &&
+        !_viewModel.isSearchingOnline &&
+        !_viewModel.hasExecutedOnlineSearch) {
+      return const SizedBox.shrink();
+    }
+
+    final combined = [...online, ...catalog];
+    if (combined.isEmpty && !_viewModel.isSearchingOnline) {
+      return const SizedBox.shrink();
+    }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (combined.isNotEmpty)
+          SeniorSectionBlock(
+            title: 'Tra cứu Thực phẩm bổ sung (${combined.length})',
+            subtitle: 'Bấm lưu để thêm vào Sổ theo dõi thực phẩm chức năng',
+            icon: Icons.travel_explore_rounded,
+            iconColor: AppColors.heroBlueStart,
+            iconBgColor: AppColors.tonalBlueBg,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (int i = 0; i < combined.length; i++) ...[
+                  _SuggestedSupplementCard(
+                    item: combined[i],
+                    onSave: () =>
+                        _viewModel.saveSuggestedSupplement(combined[i]),
+                  ),
+                  if (i < combined.length - 1) const SizedBox(height: 12),
+                ],
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
   Widget _buildNutritionTab(double bottomPad) {
     final eatItems = _viewModel.shouldEatList;
     final avoidItems = _viewModel.shouldAvoidList;
+    final isSearching = _viewModel.searchQuery.trim().isNotEmpty;
 
     return ListView(
       padding: EdgeInsets.fromLTRB(
@@ -454,6 +776,8 @@ class _NutritionSupplementsScreenState
         bottomPad + 32,
       ),
       children: [
+        _buildSearchBarCard(),
+        const SizedBox(height: 14),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           child: Row(
@@ -483,50 +807,100 @@ class _NutritionSupplementsScreenState
           minHeight: 52,
           onPressed: _openAddNutritionDialog,
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 20),
+        _buildOnlineAndCatalogNutritionSection(),
 
-        // KHỐI 1: THỰC PHẨM NÊN ĂN
-        SeniorSectionBlock(
-          title: 'Thực phẩm NÊN ĂN',
-          subtitle: 'Ưu tiên bổ sung đều đặn trong thực đơn hằng tuần',
-          icon: Icons.check_circle_rounded,
-          iconColor: AppColors.reportTeal,
-          iconBgColor: AppColors.reportTealSoft,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (int i = 0; i < eatItems.length; i++) ...[
-                _NutritionRuleCard(
-                  item: eatItems[i],
-                  isPositive: true,
-                ),
-                if (i < eatItems.length - 1) const SizedBox(height: 16),
-              ],
-            ],
+        if (eatItems.isNotEmpty || !isSearching)
+          // KHỐI 1: THỰC PHẨM NÊN ĂN
+          SeniorSectionBlock(
+            title: 'Thực phẩm NÊN ĂN',
+            subtitle: 'Ưu tiên bổ sung đều đặn trong thực đơn hằng tuần',
+            icon: Icons.check_circle_rounded,
+            iconColor: AppColors.reportTeal,
+            iconBgColor: AppColors.reportTealSoft,
+            child: eatItems.isEmpty
+                ? const Text(
+                    'Không có mục Nên ăn khớp bộ lọc hiện tại.',
+                    style: TextStyle(
+                      fontSize: 15,
+                      color: AppColors.iceTextSlate,
+                    ),
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (int i = 0; i < eatItems.length; i++) ...[
+                        _NutritionRuleCard(
+                          item: eatItems[i],
+                          isPositive: true,
+                        ),
+                        if (i < eatItems.length - 1) const SizedBox(height: 16),
+                      ],
+                    ],
+                  ),
           ),
-        ),
 
-        // KHỐI 2: THỰC PHẨM NÊN KIÊNG
-        SeniorSectionBlock(
-          title: 'Thực phẩm NÊN KIÊNG / HẠN CHẾ',
-          subtitle: 'Giúp tránh tăng huyết áp, đau khớp & rối loạn mỡ máu',
-          icon: Icons.do_not_disturb_on_rounded,
-          iconColor: AppColors.iceDangerText,
-          iconBgColor: AppColors.iceDangerBg,
-          bottomSpacing: 0,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (int i = 0; i < avoidItems.length; i++) ...[
-                _NutritionRuleCard(
-                  item: avoidItems[i],
-                  isPositive: false,
-                ),
-                if (i < avoidItems.length - 1) const SizedBox(height: 16),
-              ],
-            ],
+        if (avoidItems.isNotEmpty || !isSearching)
+          // KHỐI 2: THỰC PHẨM NÊN KIÊNG
+          SeniorSectionBlock(
+            title: 'Thực phẩm NÊN KIÊNG / HẠN CHẾ',
+            subtitle: 'Giúp tránh tăng huyết áp, đau khớp & rối loạn mỡ máu',
+            icon: Icons.do_not_disturb_on_rounded,
+            iconColor: AppColors.iceDangerText,
+            iconBgColor: AppColors.iceDangerBg,
+            bottomSpacing: 0,
+            child: avoidItems.isEmpty
+                ? const Text(
+                    'Không có mục Nên kiêng khớp bộ lọc hiện tại.',
+                    style: TextStyle(
+                      fontSize: 15,
+                      color: AppColors.iceTextSlate,
+                    ),
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      for (int i = 0; i < avoidItems.length; i++) ...[
+                        _NutritionRuleCard(
+                          item: avoidItems[i],
+                          isPositive: false,
+                        ),
+                        if (i < avoidItems.length - 1)
+                          const SizedBox(height: 16),
+                      ],
+                    ],
+                  ),
           ),
-        ),
+
+        if (isSearching &&
+            eatItems.isEmpty &&
+            avoidItems.isEmpty &&
+            _viewModel.catalogGuidelines.isEmpty &&
+            _viewModel.onlineGuidelines.isEmpty &&
+            !_viewModel.isSearchingOnline)
+          SeniorCard(
+            padding: const EdgeInsets.all(18),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Chưa có kết quả cục bộ cho "${_viewModel.searchQuery.trim()}".',
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.iceTextNavy,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                ClinicalActionButton(
+                  label: 'Tra cứu trực tuyến ngay',
+                  icon: Icons.travel_explore_rounded,
+                  isPrimary: true,
+                  onPressed: () => _triggerSearch(),
+                ),
+              ],
+            ),
+          ),
       ],
     );
   }
@@ -542,6 +916,8 @@ class _NutritionSupplementsScreenState
         bottomPad + 32,
       ),
       children: [
+        _buildSearchBarCard(),
+        const SizedBox(height: 14),
         SeniorActionButton(
           label: 'Thêm thực phẩm chức năng mới',
           icon: Icons.add_box_rounded,
@@ -549,7 +925,8 @@ class _NutritionSupplementsScreenState
           minHeight: 52,
           onPressed: () => _openAddSupplementSheet(),
         ),
-        const SizedBox(height: 24),
+        const SizedBox(height: 20),
+        _buildOnlineAndCatalogSupplementsSection(),
         for (int i = 0; i < list.length; i++) ...[
           _SupplementBigCard(
             item: list[i],
@@ -954,9 +1331,11 @@ class _SupplementBigCard extends StatelessWidget {
     ImageProvider? img;
     final path = item.imagePath;
     if (path != null && path.isNotEmpty) {
-      if (path.startsWith('assets/')) {
+      if (path.startsWith('assets/') && !path.contains('img_doc_')) {
         img = AssetImage(path);
-      } else if (!path.startsWith('http') && File(path).existsSync()) {
+      } else if (!path.startsWith('http') &&
+          !path.startsWith('assets/') &&
+          File(path).existsSync()) {
         img = FileImage(File(path));
       }
     }
@@ -1155,6 +1534,219 @@ class _SupplementBigCard extends StatelessWidget {
                 ),
               ),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SuggestedNutritionCard extends StatelessWidget {
+  final NutritionGuideline item;
+  final VoidCallback onSave;
+
+  const _SuggestedNutritionCard({
+    required this.item,
+    required this.onSave,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final isEat = item.isShouldEat;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceLight,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: (isEat ? AppColors.reportTeal : AppColors.iceDangerText)
+              .withValues(alpha: 0.25),
+          width: 1,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color:
+                      isEat ? AppColors.reportTealSoft : AppColors.tonalCoralBg,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Text(
+                  isEat ? 'Gợi ý Nên ăn' : 'Gợi ý Nên kiêng',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color:
+                        isEat ? AppColors.reportTeal : AppColors.iceDangerText,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(
+                  item.healthTag,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: AppColors.iceTextSlate,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            item.foodName,
+            style: const TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w700,
+              color: AppColors.iceTextNavy,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            item.recommendedAmount,
+            style: const TextStyle(
+              fontSize: 14.5,
+              fontWeight: FontWeight.w600,
+              color: AppColors.heroBlueStart,
+            ),
+          ),
+          if (item.benefitOrRisk.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(
+              item.benefitOrRisk,
+              style: const TextStyle(
+                fontSize: 14.5,
+                color: AppColors.iceTextSlate,
+                height: 1.4,
+              ),
+            ),
+          ],
+          const SizedBox(height: 10),
+          SizedBox(
+            width: double.infinity,
+            child: TextButton.icon(
+              onPressed: onSave,
+              icon: const Icon(Icons.bookmark_add_outlined, size: 18),
+              label: const Text(
+                'Lưu vào Sổ của tôi',
+                style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700),
+              ),
+              style: TextButton.styleFrom(
+                backgroundColor: AppColors.tonalBlueBg,
+                foregroundColor: AppColors.heroBlueStart,
+                minimumSize: const Size(double.infinity, 44),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SuggestedSupplementCard extends StatelessWidget {
+  final DietarySupplement item;
+  final VoidCallback onSave;
+
+  const _SuggestedSupplementCard({
+    required this.item,
+    required this.onSave,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceLight,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: AppColors.heroBlueStart.withValues(alpha: 0.2),
+          width: 1,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            item.category,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: AppColors.heroBlueStart,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            item.productName,
+            style: const TextStyle(
+              fontSize: 17,
+              fontWeight: FontWeight.w700,
+              color: AppColors.iceTextNavy,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            item.benefits,
+            style: const TextStyle(
+              fontSize: 14.5,
+              color: AppColors.iceTextSlate,
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Liều tham khảo: ${item.dosageGuide}',
+            style: const TextStyle(
+              fontSize: 14.5,
+              fontWeight: FontWeight.w600,
+              color: AppColors.iceTextNavy,
+            ),
+          ),
+          if (item.cautionNote != null && item.cautionNote!.trim().isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Text(
+              'Lưu ý: ${item.cautionNote!}',
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w500,
+                color: AppColors.iceCriticalBadge,
+              ),
+            ),
+          ],
+          const SizedBox(height: 10),
+          SizedBox(
+            width: double.infinity,
+            child: TextButton.icon(
+              onPressed: onSave,
+              icon: const Icon(Icons.add_circle_outline_rounded, size: 18),
+              label: const Text(
+                'Lưu vào Sổ thuốc bổ',
+                style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700),
+              ),
+              style: TextButton.styleFrom(
+                backgroundColor: AppColors.tonalBlueBg,
+                foregroundColor: AppColors.heroBlueStart,
+                minimumSize: const Size(double.infinity, 44),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+              ),
+            ),
           ),
         ],
       ),
