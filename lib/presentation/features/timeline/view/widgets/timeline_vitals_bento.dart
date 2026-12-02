@@ -44,39 +44,10 @@ class TimelineVitalsBento extends StatelessWidget {
       iconAsset: 'assets/icons/ic_vitals_pulse.svg',
       bottomSpacing: 0,
       trailing: onViewReports != null
-          ? OutlinedButton.icon(
-              onPressed: onViewReports,
-              style: OutlinedButton.styleFrom(
-                backgroundColor: AppColors.surfaceLight,
-                foregroundColor: AppColors.primary,
-                minimumSize: const Size(0, 48),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 8,
-                ),
-                side: const BorderSide(
-                  color: AppColors.primary,
-                  width: 1.5,
-                ),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-              ),
-              icon: const Icon(
-                Icons.assessment_outlined,
-                size: 20,
-                color: AppColors.primary,
-              ),
-              label: const Text(
-                'Xem báo cáo',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.primary,
-                  height: 1.4,
-                ),
-              ),
+          ? SeniorLabeledIconButton(
+              icon: Icons.assessment_rounded,
+              label: 'Báo cáo',
+              onTap: onViewReports!,
             )
           : null,
       child: Column(

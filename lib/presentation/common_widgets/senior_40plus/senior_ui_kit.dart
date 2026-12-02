@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../core/theme/app_colors.dart';
 import '../layout/app_layout_tokens.dart';
@@ -160,19 +161,19 @@ class SeniorConfirmDialog {
         shadowColor: const Color(0x1A1E293B),
         insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(24),
         ),
-        titlePadding: const EdgeInsets.fromLTRB(24, 24, 24, 8),
-        contentPadding: const EdgeInsets.fromLTRB(24, 8, 24, 20),
-        actionsPadding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+        titlePadding: const EdgeInsets.fromLTRB(22, 22, 22, 8),
+        contentPadding: const EdgeInsets.fromLTRB(22, 8, 22, 18),
+        actionsPadding: const EdgeInsets.fromLTRB(22, 0, 22, 22),
         title: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             PastelIconBadge(
               icon: icon,
               iconColor: confirmColor,
-              size: 44,
-              iconSize: 24,
+              size: 42,
+              iconSize: 22,
               isCircle: true,
             ),
             const SizedBox(width: 12),
@@ -181,10 +182,10 @@ class SeniorConfirmDialog {
                 title,
                 textAlign: TextAlign.left,
                 style: const TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w600,
+                  fontSize: 19,
+                  fontWeight: FontWeight.w700,
                   color: AppColors.iceTextNavy,
-                  height: 1.4,
+                  height: 1.3,
                 ),
               ),
             ),
@@ -194,78 +195,80 @@ class SeniorConfirmDialog {
           message,
           textAlign: TextAlign.left,
           style: const TextStyle(
-            fontSize: 16,
+            fontSize: 15,
             fontWeight: FontWeight.w400,
-            color: AppColors.iceTextNavy,
-            height: 1.45,
+            color: AppColors.iceTextSlate,
+            height: 1.5,
           ),
         ),
         actions: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              OutlinedButton.icon(
-                onPressed: () => Navigator.of(ctx).pop(false),
-                icon: const Icon(Icons.close_rounded, size: 22),
-                label: Text(
-                  cancelLabel,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w600,
-                    height: 1.4,
+          IntrinsicHeight(
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Expanded(
+                  child: TextButton(
+                    onPressed: () => Navigator.of(ctx).pop(false),
+                    style: TextButton.styleFrom(
+                      backgroundColor: AppColors.iceBackground,
+                      foregroundColor: AppColors.iceTextNavy,
+                      minimumSize: const Size(0, 48),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 12,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    child: Text(
+                      cancelLabel,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.iceTextNavy,
+                        height: 1.3,
+                      ),
+                    ),
                   ),
                 ),
-                style: OutlinedButton.styleFrom(
-                  backgroundColor: AppColors.surfaceLight,
-                  foregroundColor: AppColors.iceTextNavy,
-                  minimumSize: const Size(double.infinity, 52),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 12,
-                  ),
-                  side: const BorderSide(
-                    color: AppColors.checkboxBorder,
-                    width: 1.5,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-              ElevatedButton.icon(
-                onPressed: () => Navigator.of(ctx).pop(true),
-                icon: Icon(
-                  confirmIcon,
-                  size: 22,
-                  color: Colors.white,
-                ),
-                label: Text(
-                  confirmLabel,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
-                    height: 1.4,
+                const SizedBox(width: 10),
+                Expanded(
+                  child: ElevatedButton(
+                    onPressed: () => Navigator.of(ctx).pop(true),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: confirmColor,
+                      foregroundColor: Colors.white,
+                      elevation: 0,
+                      shadowColor: Colors.transparent,
+                      minimumSize: const Size(0, 48),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 12,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    child: Text(
+                      confirmLabel,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                        height: 1.3,
+                      ),
+                    ),
                   ),
                 ),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: confirmColor,
-                  foregroundColor: Colors.white,
-                  elevation: 0,
-                  minimumSize: const Size(double.infinity, 52),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 12,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),
@@ -274,7 +277,8 @@ class SeniorConfirmDialog {
   }
 }
 
-/// Thanh tiêu đề nền trắng tinh sạch, tách lớp bằng bóng siêu mịn (bỏ viền cứng).
+/// Thanh tiêu đề đồng bộ Sapphire Blue thương mại cho toàn bộ trang con:
+/// - Gọn 1 hàng (68px + status bar), nút quay lại tròn mờ tinh tế, chữ trắng sắc nét.
 class MedVaultGlassAppBar extends StatelessWidget
     implements PreferredSizeWidget {
   final String title;
@@ -292,99 +296,113 @@ class MedVaultGlassAppBar extends StatelessWidget
     this.backLabel = 'Quay lại',
   });
 
-  bool get _useTwoRows => onBack != null && trailing != null;
-
   @override
-  Size get preferredSize => Size.fromHeight(_useTwoRows ? 144 : 88);
+  Size get preferredSize => const Size.fromHeight(68);
 
   @override
   Widget build(BuildContext context) {
     final topPadding = MediaQuery.paddingOf(context).top;
 
-    return Container(
-      padding: EdgeInsets.fromLTRB(
-        AppLayoutTokens.screenPadding,
-        topPadding + 8,
-        AppLayoutTokens.screenPadding,
-        12,
-      ),
-      decoration: const BoxDecoration(
-        color: AppColors.surfaceLight,
-        boxShadow: [
-          BoxShadow(
-            color: Color(0x0A1E293B),
-            blurRadius: 12,
-            offset: Offset(0, 2),
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Container(
+        padding: EdgeInsets.fromLTRB(
+          AppLayoutTokens.screenPadding,
+          topPadding + 10,
+          AppLayoutTokens.screenPadding,
+          14,
+        ),
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [
+              AppColors.heroBlueDeep,
+              AppColors.heroBlueStart,
+              AppColors.heroBlueEnd,
+            ],
           ),
-        ],
-      ),
-      child: _useTwoRows
-          ? Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    SeniorBackButton(onTap: onBack!, label: backLabel),
-                    const Spacer(),
-                    Flexible(child: trailing!),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  title,
-                  textAlign: TextAlign.left,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 22,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.iceTextNavy,
-                    height: 1.35,
-                  ),
-                ),
-              ],
-            )
-          : Row(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                if (onBack != null) ...[
-                  SeniorBackButton(onTap: onBack!, label: backLabel),
-                  const SizedBox(width: 12),
-                ] else ...[
-                  Image.asset(
-                    'assets/images/img_sotayyte_logo.png',
-                    width: 34,
-                    height: 34,
-                    fit: BoxFit.contain,
-                  ),
-                  const SizedBox(width: 12),
-                ],
-                Expanded(
-                  child: Text(
-                    title,
-                    textAlign: TextAlign.left,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      fontSize: 21,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.iceTextNavy,
-                      height: 1.35,
+          borderRadius: BorderRadius.vertical(
+            bottom: Radius.circular(22),
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Color(0x140F294A),
+              blurRadius: 16,
+              offset: Offset(0, 6),
+            ),
+          ],
+        ),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            if (onBack != null) ...[
+              Semantics(
+                button: true,
+                label: backLabel,
+                child: Material(
+                  color: Colors.white.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(12),
+                  child: InkWell(
+                    onTap: onBack,
+                    borderRadius: BorderRadius.circular(12),
+                    child: const SizedBox(
+                      width: 40,
+                      height: 40,
+                      child: Icon(
+                        Icons.arrow_back_ios_new_rounded,
+                        size: 18,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                 ),
-                if (trailing != null) ...[
-                  const SizedBox(width: 8),
-                  trailing!,
-                ],
-              ],
+              ),
+              const SizedBox(width: 12),
+            ] else ...[
+              Container(
+                width: 36,
+                height: 36,
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Image.asset(
+                  'assets/images/img_sotayyte_logo.png',
+                  fit: BoxFit.contain,
+                ),
+              ),
+              const SizedBox(width: 10),
+            ],
+            Expanded(
+              child: Text(
+                title,
+                textAlign: TextAlign.left,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  fontSize: 19.5,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: -0.2,
+                  color: Colors.white,
+                  height: 1.25,
+                ),
+              ),
             ),
+            if (trailing != null) ...[
+              const SizedBox(width: 8),
+              trailing!,
+            ],
+          ],
+        ),
+      ),
     );
   }
 }
 
-/// Khối chức năng (Section) căn lề trái với icon nền Pastel 44px mềm mại, tiêu đề 20px SemiBold.
+/// Khối chức năng (Section) gọn gàng kiểu Long Châu:
+/// Tiêu đề & nút hành động nằm cùng 1 hàng ngang, không rớt dòng lủng củng.
 class SeniorSectionBlock extends StatelessWidget {
   final String title;
   final String? subtitle;
@@ -419,59 +437,68 @@ class SeniorSectionBlock extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               if (hasLeading) ...[
-                PastelIconBadge(
-                  icon: icon,
-                  svgAsset: iconAsset,
-                  iconColor: iconColor,
-                  backgroundColor: iconBgColor ?? AppColors.iceAccentCream,
-                  size: 44,
-                  iconSize: 22,
+                Container(
+                  width: 30,
+                  height: 30,
+                  decoration: BoxDecoration(
+                    color: iconBgColor ?? iconColor.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(9),
+                  ),
+                  alignment: Alignment.center,
+                  child: iconAsset != null
+                      ? SvgPicture.asset(
+                          iconAsset!,
+                          width: 16,
+                          height: 16,
+                          colorFilter: ColorFilter.mode(
+                            iconColor,
+                            BlendMode.srcIn,
+                          ),
+                        )
+                      : Icon(icon, size: 17, color: iconColor),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 10),
               ],
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      textAlign: TextAlign.left,
-                      style: const TextStyle(
-                        fontSize: SeniorTokens.sectionTitleFontSize,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.iceTextNavy,
-                        height: 1.4,
-                      ),
-                    ),
-                    if (subtitle != null && subtitle!.isNotEmpty) ...[
-                      const SizedBox(height: 4),
-                      Text(
-                        subtitle!,
-                        textAlign: TextAlign.left,
-                        style: const TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w400,
-                          color: AppColors.iceTextSlate,
-                          height: 1.45,
-                        ),
-                      ),
-                    ],
-                  ],
+                child: Text(
+                  title,
+                  textAlign: TextAlign.left,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 17.5,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: -0.2,
+                    color: AppColors.iceTextNavy,
+                    height: 1.3,
+                  ),
                 ),
               ),
+              if (trailing != null) ...[
+                const SizedBox(width: 8),
+                trailing!,
+              ],
             ],
           ),
-          if (trailing != null) ...[
-            const SizedBox(height: 12),
-            Align(
-              alignment: Alignment.centerLeft,
-              child: trailing!,
+          if (subtitle != null && subtitle!.isNotEmpty) ...[
+            const SizedBox(height: 4),
+            Text(
+              subtitle!,
+              textAlign: TextAlign.left,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 13,
+                fontWeight: FontWeight.w400,
+                color: AppColors.iceTextSlate,
+                height: 1.35,
+              ),
             ),
           ],
-          const SizedBox(height: 16),
+          const SizedBox(height: 12),
           child,
         ],
       ),
@@ -644,7 +671,7 @@ class SeniorActionButton extends StatelessWidget {
   }
 }
 
-/// Nút phụ kiểu Outlined bo góc 12px, viền 1.5px, cao >= 48px, kèm icon và nhãn tiếng Việt 16px rõ nét.
+/// Nút phụ kiểu Soft Tonal pill gọn gàng (không viền 1.5px thô).
 class SeniorLabeledIconButton extends StatelessWidget {
   final IconData icon;
   final String label;
@@ -657,42 +684,37 @@ class SeniorLabeledIconButton extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.onTap,
-    this.color = AppColors.primary,
+    this.color = AppColors.heroBlueStart,
     this.backgroundColor,
   });
 
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: backgroundColor ?? AppColors.surfaceLight,
-      borderRadius: BorderRadius.circular(SeniorTokens.buttonRadius),
+      color: backgroundColor ?? AppColors.tonalBlueBg,
+      borderRadius: BorderRadius.circular(999),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(SeniorTokens.buttonRadius),
+        borderRadius: BorderRadius.circular(999),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(SeniorTokens.buttonRadius),
-              border: Border.all(
-                color: color.withValues(alpha: 0.5),
-                width: 1.5,
-              ),
-            ),
+          constraints: const BoxConstraints(minHeight: 38),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(icon, size: 20, color: color),
-                const SizedBox(width: 8),
+                Icon(icon, size: 17, color: color),
+                const SizedBox(width: 6),
                 Flexible(
                   child: Text(
                     label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 15.5,
+                      fontSize: 13.5,
                       fontWeight: FontWeight.w600,
                       color: color,
-                      height: 1.35,
+                      height: 1.25,
                     ),
                   ),
                 ),

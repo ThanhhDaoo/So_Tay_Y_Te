@@ -193,69 +193,83 @@ class SpecialHistoryNoticeCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: AppColors.surfaceLight,
         borderRadius: BorderRadius.circular(16),
         boxShadow: AppColors.softCardShadow,
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              const PastelIconBadge(
-                svgAsset: 'assets/icons/ic_prof_allergy_alert.svg',
-                iconColor: AppColors.iceCriticalBadge,
-                backgroundColor: AppColors.iceAllergyBg,
-                size: 44,
-                iconSize: 22,
-              ),
-              const SizedBox(width: 12),
-              const Expanded(
-                child: Text(
-                  'LƯU Ý ĐẶC BIỆT KHI KHÁM BỆNH',
-                  textAlign: TextAlign.left,
-                  style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.iceCriticalBadge,
-                    height: 1.4,
-                  ),
+      clipBehavior: Clip.antiAlias,
+      child: IntrinsicHeight(
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(width: 4, color: AppColors.amberAccent),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Container(
+                          width: 30,
+                          height: 30,
+                          decoration: BoxDecoration(
+                            color: AppColors.tonalAmberBg,
+                            borderRadius: BorderRadius.circular(9),
+                          ),
+                          alignment: Alignment.center,
+                          child: const Icon(
+                            Icons.warning_amber_rounded,
+                            size: 17,
+                            color: AppColors.iceCriticalBadge,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        const Expanded(
+                          child: Text(
+                            'LƯU Ý ĐẶC BIỆT KHI KHÁM BỆNH',
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: 0.2,
+                              color: AppColors.iceCriticalBadge,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      _effectiveDisplayNote(),
+                      textAlign: TextAlign.left,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w400,
+                        color: AppColors.iceTextNavy,
+                        height: 1.45,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    SeniorActionButton(
+                      label: customNote.trim().isEmpty
+                          ? 'Ghi chú lưu ý đặc biệt'
+                          : 'Chỉnh sửa lưu ý đặc biệt',
+                      icon: Icons.edit_rounded,
+                      variant: SeniorButtonVariant.softTonal,
+                      minHeight: 44,
+                      onPressed: () => _openEditDialog(context),
+                    ),
+                  ],
                 ),
               ),
-            ],
-          ),
-          const SizedBox(height: 16),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: AppColors.iceAllergyBg,
-              borderRadius: BorderRadius.circular(12),
             ),
-            child: Text(
-              _effectiveDisplayNote(),
-              textAlign: TextAlign.left,
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w400,
-                color: AppColors.iceTextNavy,
-                height: 1.45,
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          SeniorActionButton(
-            label: customNote.trim().isEmpty
-                ? 'Ghi chú lưu ý đặc biệt'
-                : 'Chỉnh sửa lưu ý đặc biệt',
-            icon: Icons.edit_outlined,
-            variant: SeniorButtonVariant.secondaryOutline,
-            onPressed: () => _openEditDialog(context),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

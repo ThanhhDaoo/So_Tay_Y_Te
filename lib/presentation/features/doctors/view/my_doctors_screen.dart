@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../domain/entities/doctor_contact.dart';
 import '../../../common_widgets/layout/app_layout.dart';
+import '../../../common_widgets/modern_clinical/clinical_ui_primitives.dart';
 import '../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 import '../viewmodel/doctors_viewmodel.dart';
 import 'widgets/add_edit_doctor_sheet.dart';
@@ -100,11 +101,11 @@ class _MyDoctorsScreenState extends State<MyDoctorsScreen> {
               bottomPad + 32,
             ),
             children: [
-              SeniorActionButton(
+              ClinicalActionButton(
                 label: 'Thêm bác sĩ đã khám',
-                icon: Icons.person_add_alt_1_outlined,
-                variant: SeniorButtonVariant.primary,
-                minHeight: 52,
+                icon: Icons.person_add_alt_1_rounded,
+                isPrimary: true,
+                minHeight: 50,
                 onPressed: () => _openAddOrEdit(),
               ),
               const SizedBox(height: 16),
@@ -239,7 +240,7 @@ class _DoctorEditorialCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return SeniorCard(
-      padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -247,92 +248,99 @@ class _DoctorEditorialCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _buildDoctorAvatar(),
-              const SizedBox(width: 16),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     if (doctor.isPrimaryDoctor)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 6),
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 4,
-                          ),
-                          decoration: BoxDecoration(
-                            color: AppColors.reportTealSoft,
-                            borderRadius: BorderRadius.circular(8),
-                          ),
-                          child: const Text(
-                            'Bác sĩ theo dõi chính',
-                            textAlign: TextAlign.left,
-                            style: TextStyle(
-                              fontSize: 14,
-                              fontWeight: FontWeight.w600,
-                              color: AppColors.reportTeal,
-                              height: 1.4,
-                            ),
-                          ),
+                      const Padding(
+                        padding: EdgeInsets.only(bottom: 5),
+                        child: ClinicalStatusPill(
+                          label: 'Bác sĩ theo dõi chính',
+                          foregroundColor: AppColors.tealAccent,
+                          backgroundColor: AppColors.tonalTealBg,
+                          icon: Icons.verified_rounded,
                         ),
                       ),
                     Text(
                       doctor.fullName,
                       textAlign: TextAlign.left,
                       style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w600,
+                        fontSize: 17.5,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.2,
                         color: AppColors.iceTextNavy,
-                        height: 1.4,
+                        height: 1.3,
                       ),
                     ),
-                    const SizedBox(height: 6),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.iceAccentCream,
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        doctor.specialty,
-                        textAlign: TextAlign.left,
-                        style: const TextStyle(
-                          fontSize: 15,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.primary,
-                          height: 1.4,
-                        ),
-                      ),
+                    const SizedBox(height: 5),
+                    ClinicalStatusPill(
+                      label: doctor.specialty,
+                      foregroundColor: AppColors.heroBlueStart,
+                      backgroundColor: AppColors.tonalBlueBg,
                     ),
                   ],
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 16),
-          KeyValueRow(
-            label: 'Cơ sở y tế',
-            value: doctor.hospitalName,
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              const Icon(
+                Icons.local_hospital_rounded,
+                size: 16,
+                color: AppColors.iceTextSlate,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  doctor.hospitalName,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.iceTextNavy,
+                  ),
+                ),
+              ),
+            ],
           ),
-          KeyValueRow(
-            label: 'Điện thoại',
-            value: doctor.phoneNumber,
-            valueWeight: FontWeight.w700,
+          const SizedBox(height: 6),
+          Row(
+            children: [
+              const Icon(
+                Icons.phone_rounded,
+                size: 16,
+                color: AppColors.heroBlueStart,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  doctor.phoneNumber,
+                  style: const TextStyle(
+                    fontSize: 14.5,
+                    fontWeight: FontWeight.w700,
+                    fontFeatures: [FontFeature.tabularFigures()],
+                    color: AppColors.iceTextNavy,
+                  ),
+                ),
+              ),
+            ],
           ),
           if ((doctor.lastVisitNote != null &&
                   doctor.lastVisitNote!.trim().isNotEmpty) ||
               (doctor.lastVisitDate != null &&
                   doctor.lastVisitDate!.trim().isNotEmpty)) ...[
-            const SizedBox(height: 8),
+            const SizedBox(height: 12),
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
                 color: AppColors.iceBackground,
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: BorderRadius.circular(12),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -340,27 +348,24 @@ class _DoctorEditorialCard extends StatelessWidget {
                   Text(
                     doctor.lastVisitDate != null &&
                             doctor.lastVisitDate!.trim().isNotEmpty
-                        ? 'Ghi chú khám gần nhất (${doctor.lastVisitDate})'
+                        ? 'Khám gần nhất (${doctor.lastVisitDate})'
                         : 'Ghi chú khám gần nhất',
-                    textAlign: TextAlign.left,
                     style: const TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.primary,
-                      height: 1.4,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.heroBlueStart,
                     ),
                   ),
                   if (doctor.lastVisitNote != null &&
                       doctor.lastVisitNote!.trim().isNotEmpty) ...[
-                    const SizedBox(height: 6),
+                    const SizedBox(height: 4),
                     Text(
                       doctor.lastVisitNote!,
-                      textAlign: TextAlign.left,
                       style: const TextStyle(
-                        fontSize: 16,
+                        fontSize: 13.5,
                         fontWeight: FontWeight.w400,
                         color: AppColors.iceTextNavy,
-                        height: 1.45,
+                        height: 1.4,
                       ),
                     ),
                   ],
@@ -368,101 +373,59 @@ class _DoctorEditorialCard extends StatelessWidget {
               ),
             ),
           ],
-          const SizedBox(height: 16),
-          SeniorActionButton(
-            label: 'Gọi ngay • ${doctor.phoneNumber}',
-            icon: Icons.phone_in_talk_outlined,
-            variant: SeniorButtonVariant.secondaryOutline,
-            minHeight: 52,
-            onPressed: onCallNow,
-          ),
-          const SizedBox(height: 12),
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(
-                  child: _CardOutlineBtn(
-                    icon: Icons.edit_outlined,
-                    label: 'Chỉnh sửa',
-                    color: AppColors.primary,
-                    borderColor: AppColors.checkboxBorder,
-                    onTap: onEdit,
-                  ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              Expanded(
+                child: ClinicalActionButton(
+                  label: 'Gọi ngay • ${doctor.phoneNumber}',
+                  icon: Icons.phone_in_talk_rounded,
+                  isPrimary: true,
+                  backgroundColor: AppColors.tealAccent,
+                  foregroundColor: Colors.white,
+                  minHeight: 48,
+                  onPressed: onCallNow,
                 ),
-                const SizedBox(width: 16),
-                Expanded(
-                  child: _CardOutlineBtn(
-                    icon: Icons.delete_outline_rounded,
-                    label: 'Xóa',
-                    color: AppColors.iceDangerText,
-                    borderColor: AppColors.iceDangerText,
-                    onTap: onDelete,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _CardOutlineBtn extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final Color color;
-  final Color borderColor;
-  final VoidCallback onTap;
-
-  const _CardOutlineBtn({
-    required this.icon,
-    required this.label,
-    required this.color,
-    required this.borderColor,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: AppColors.surfaceLight,
-      borderRadius: BorderRadius.circular(12),
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 52),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: borderColor, width: 1.5),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(icon, size: 22, color: color),
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Text(
-                    label,
-                    textAlign: TextAlign.center,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: color,
-                      height: 1.4,
+              ),
+              const SizedBox(width: 8),
+              Material(
+                color: AppColors.tonalBlueBg,
+                borderRadius: BorderRadius.circular(14),
+                child: InkWell(
+                  onTap: onEdit,
+                  borderRadius: BorderRadius.circular(14),
+                  child: const SizedBox(
+                    width: 48,
+                    height: 48,
+                    child: Icon(
+                      Icons.edit_rounded,
+                      size: 20,
+                      color: AppColors.heroBlueStart,
                     ),
                   ),
                 ),
-              ],
-            ),
+              ),
+              const SizedBox(width: 8),
+              Material(
+                color: AppColors.tonalCoralBg,
+                borderRadius: BorderRadius.circular(14),
+                child: InkWell(
+                  onTap: onDelete,
+                  borderRadius: BorderRadius.circular(14),
+                  child: const SizedBox(
+                    width: 48,
+                    height: 48,
+                    child: Icon(
+                      Icons.delete_outline_rounded,
+                      size: 20,
+                      color: AppColors.coralAccent,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
-        ),
+        ],
       ),
     );
   }

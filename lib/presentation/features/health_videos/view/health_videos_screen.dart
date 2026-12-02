@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../domain/entities/health_video.dart';
 import '../../../common_widgets/layout/app_layout_tokens.dart';
+import '../../../common_widgets/modern_clinical/clinical_ui_primitives.dart';
 import '../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 import '../viewmodel/health_videos_viewmodel.dart';
 import 'video_player_detail_screen.dart';
@@ -155,45 +156,43 @@ class _CategoryFilterButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: selected ? AppColors.iceAccentCream : AppColors.surfaceLight,
-        borderRadius: BorderRadius.circular(12),
+        color: selected ? AppColors.heroBlueStart : AppColors.surfaceLight,
+        borderRadius: BorderRadius.circular(999),
+        border: selected
+            ? null
+            : Border.all(color: AppColors.divider, width: 1),
         boxShadow: selected ? null : AppColors.softCardShadow,
       ),
       child: Material(
         color: Colors.transparent,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(999),
         child: InkWell(
           onTap: onTap,
-          borderRadius: BorderRadius.circular(12),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 48),
-            child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-              alignment: Alignment.center,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    selected
-                        ? Icons.check_circle_rounded
-                        : Icons.video_collection_outlined,
-                    size: 18,
-                    color: selected ? AppColors.primary : AppColors.iceTextSlate,
+          borderRadius: BorderRadius.circular(999),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  selected
+                      ? Icons.check_circle_rounded
+                      : Icons.play_circle_outline_rounded,
+                  size: 16,
+                  color: selected ? Colors.white : AppColors.iceTextSlate,
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w600,
+                    color: selected ? Colors.white : AppColors.iceTextNavy,
+                    height: 1.25,
                   ),
-                  const SizedBox(width: 8),
-                  Text(
-                    label,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color:
-                          selected ? AppColors.primary : AppColors.iceTextNavy,
-                      height: 1.4,
-                    ),
-                  ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),
@@ -219,15 +218,15 @@ class _HealthVideoEditorialCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return SeniorCard(
       onTap: onPlay,
-      padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
+      padding: const EdgeInsets.all(14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            height: 184,
+            height: 168,
             width: double.infinity,
             decoration: BoxDecoration(
-              color: AppColors.iceAccentCream,
+              color: AppColors.tonalBlueBg,
               borderRadius: BorderRadius.circular(14),
             ),
             clipBehavior: Clip.antiAlias,
@@ -236,66 +235,73 @@ class _HealthVideoEditorialCard extends StatelessWidget {
               children: [
                 if (video.thumbnailUrl.startsWith('assets/'))
                   Image.asset(video.thumbnailUrl, fit: BoxFit.cover),
+                Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.black.withValues(alpha: 0.08),
+                        Colors.black.withValues(alpha: 0.45),
+                      ],
+                    ),
+                  ),
+                ),
                 Positioned(
-                  top: 12,
-                  left: 12,
-                  right: 12,
+                  top: 10,
+                  left: 10,
+                  right: 10,
                   child: Align(
                     alignment: Alignment.topLeft,
                     child: Container(
                       padding: const EdgeInsets.symmetric(
                         horizontal: 10,
-                        vertical: 6,
+                        vertical: 5,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.surfaceLight,
-                        borderRadius: BorderRadius.circular(8),
-                        boxShadow: AppColors.softCardShadow,
+                        color: AppColors.surfaceLight.withValues(alpha: 0.94),
+                        borderRadius: BorderRadius.circular(999),
                       ),
                       child: Text(
                         video.category,
-                        textAlign: TextAlign.left,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
-                          color: AppColors.iceTextNavy,
-                          fontSize: 14,
-                          fontWeight: FontWeight.w600,
-                          height: 1.4,
+                          color: AppColors.heroBlueStart,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ),
                   ),
                 ),
                 Positioned(
-                  bottom: 12,
-                  left: 12,
+                  bottom: 10,
+                  left: 10,
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 8,
+                      horizontal: 11,
+                      vertical: 6,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.surfaceLight,
-                      borderRadius: BorderRadius.circular(12),
-                      boxShadow: AppColors.softCardShadow,
+                      color: AppColors.heroBlueStart,
+                      borderRadius: BorderRadius.circular(999),
                     ),
                     child: const Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
                           Icons.play_arrow_rounded,
-                          color: AppColors.primary,
-                          size: 24,
+                          color: Colors.white,
+                          size: 18,
                         ),
-                        SizedBox(width: 6),
+                        SizedBox(width: 4),
                         Text(
                           'Xem hướng dẫn',
                           style: TextStyle(
-                            color: AppColors.primary,
-                            fontSize: 15,
+                            color: Colors.white,
+                            fontSize: 12.5,
                             fontWeight: FontWeight.w600,
-                            height: 1.4,
                           ),
                         ),
                       ],
@@ -303,25 +309,23 @@ class _HealthVideoEditorialCard extends StatelessWidget {
                   ),
                 ),
                 Positioned(
-                  bottom: 12,
-                  right: 12,
+                  bottom: 10,
+                  right: 10,
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 6,
+                      horizontal: 9,
+                      vertical: 5,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.surfaceLight,
-                      borderRadius: BorderRadius.circular(8),
-                      boxShadow: AppColors.softCardShadow,
+                      color: Colors.black.withValues(alpha: 0.65),
+                      borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(
                       video.durationLabel,
                       style: const TextStyle(
-                        color: AppColors.iceTextNavy,
-                        fontSize: 14,
+                        color: Colors.white,
+                        fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        height: 1.4,
                       ),
                     ),
                   ),
@@ -329,58 +333,82 @@ class _HealthVideoEditorialCard extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
           Text(
             video.title,
             textAlign: TextAlign.left,
             style: const TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w600,
+              fontSize: 17.5,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.2,
               color: AppColors.iceTextNavy,
-              height: 1.4,
+              height: 1.35,
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 4),
           Text(
             video.instructorName,
             textAlign: TextAlign.left,
             style: const TextStyle(
-              fontSize: 16,
-              fontWeight: FontWeight.w500,
-              color: AppColors.primary,
-              height: 1.4,
+              fontSize: 13.5,
+              fontWeight: FontWeight.w600,
+              color: AppColors.heroBlueStart,
             ),
           ),
-          const SizedBox(height: 6),
+          const SizedBox(height: 4),
           Text(
             video.description,
             textAlign: TextAlign.left,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
             style: const TextStyle(
-              fontSize: 16,
+              fontSize: 13.5,
               fontWeight: FontWeight.w400,
               color: AppColors.iceTextSlate,
-              height: 1.45,
+              height: 1.4,
             ),
           ),
-          const SizedBox(height: 16),
-          SeniorActionButton(
-            label: 'Mở bài tập này',
-            icon: Icons.play_circle_outline_rounded,
-            variant: isFeaturedPrimary
-                ? SeniorButtonVariant.primary
-                : SeniorButtonVariant.secondaryOutline,
-            minHeight: 52,
-            onPressed: onPlay,
-          ),
-          const SizedBox(height: 12),
-          SeniorActionButton(
-            label: video.isSaved ? 'Đã lưu bài tập' : 'Lưu bài tập xem sau',
-            icon: video.isSaved
-                ? Icons.bookmark_rounded
-                : Icons.bookmark_border_rounded,
-            variant: SeniorButtonVariant.secondaryOutline,
-            minHeight: 52,
-            onPressed: onToggleSave,
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              Expanded(
+                child: ClinicalActionButton(
+                  label: 'Mở bài tập này',
+                  icon: Icons.play_circle_filled_rounded,
+                  isPrimary: isFeaturedPrimary,
+                  onPressed: onPlay,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Material(
+                color: video.isSaved
+                    ? AppColors.tonalAmberBg
+                    : AppColors.tonalBlueBg,
+                borderRadius: BorderRadius.circular(14),
+                child: InkWell(
+                  onTap: onToggleSave,
+                  borderRadius: BorderRadius.circular(14),
+                  child: Tooltip(
+                    message: video.isSaved
+                        ? 'Đã lưu bài tập'
+                        : 'Lưu bài tập xem sau',
+                    child: SizedBox(
+                      width: 50,
+                      height: 50,
+                      child: Icon(
+                        video.isSaved
+                            ? Icons.bookmark_rounded
+                            : Icons.bookmark_border_rounded,
+                        size: 22,
+                        color: video.isSaved
+                            ? AppColors.amberAccent
+                            : AppColors.heroBlueStart,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),
