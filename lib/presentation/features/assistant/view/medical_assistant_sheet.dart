@@ -362,20 +362,21 @@ class _MedicalAssistantSheetState extends State<MedicalAssistantSheet> {
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Header
+                  // Header chuyển sắc Sapphire AI
                   Container(
-                    padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
                     decoration: const BoxDecoration(
-                      color: AppColors.surfaceLight,
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          AppColors.heroBlueDeep,
+                          AppColors.heroBlueStart,
+                          AppColors.heroBlueEnd,
+                        ],
+                      ),
                       borderRadius:
-                          BorderRadius.vertical(top: Radius.circular(16)),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Color(0x0A1E293B),
-                          blurRadius: 12,
-                          offset: Offset(0, 2),
-                        ),
-                      ],
+                          BorderRadius.vertical(top: Radius.circular(20)),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -383,12 +384,19 @@ class _MedicalAssistantSheetState extends State<MedicalAssistantSheet> {
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
-                            const PastelIconBadge(
-                              icon: Icons.health_and_safety_rounded,
-                              iconColor: AppColors.primary,
-                              backgroundColor: AppColors.iceAccentCream,
-                              size: 46,
-                              iconSize: 24,
+                            Container(
+                              width: 44,
+                              height: 44,
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.18),
+                                borderRadius: BorderRadius.circular(14),
+                              ),
+                              alignment: Alignment.center,
+                              child: const Icon(
+                                Icons.auto_awesome_rounded,
+                                size: 22,
+                                color: Colors.white,
+                              ),
                             ),
                             const SizedBox(width: 12),
                             Expanded(
@@ -401,10 +409,10 @@ class _MedicalAssistantSheetState extends State<MedicalAssistantSheet> {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
-                                      fontSize: 20,
-                                      fontWeight: FontWeight.w600,
-                                      color: AppColors.iceTextNavy,
-                                      height: 1.35,
+                                      fontSize: 18.5,
+                                      fontWeight: FontWeight.w700,
+                                      color: Colors.white,
+                                      height: 1.25,
                                     ),
                                   ),
                                   const SizedBox(height: 2),
@@ -415,11 +423,12 @@ class _MedicalAssistantSheetState extends State<MedicalAssistantSheet> {
                                     textAlign: TextAlign.left,
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
-                                      fontSize: 14,
+                                    style: TextStyle(
+                                      fontSize: 13,
                                       fontWeight: FontWeight.w500,
-                                      color: AppColors.iceTextSlate,
-                                      height: 1.35,
+                                      color:
+                                          Colors.white.withValues(alpha: 0.85),
+                                      height: 1.3,
                                     ),
                                   ),
                                 ],
@@ -427,16 +436,14 @@ class _MedicalAssistantSheetState extends State<MedicalAssistantSheet> {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 8),
+                        const SizedBox(height: 12),
                         Row(
                           children: [
                             Expanded(
                               child: _HeaderActionBtn(
                                 icon: Icons.vpn_key_outlined,
                                 label: 'Khóa AI',
-                                color: state.hasGeminiKey
-                                    ? AppColors.reportTeal
-                                    : AppColors.iceTextNavy,
+                                color: Colors.white,
                                 onTap: () => _showGeminiConfigDialog(state),
                               ),
                             ),
@@ -445,7 +452,7 @@ class _MedicalAssistantSheetState extends State<MedicalAssistantSheet> {
                               child: _HeaderActionBtn(
                                 icon: Icons.delete_outline_rounded,
                                 label: 'Xóa chat',
-                                color: AppColors.iceDangerText,
+                                color: Colors.white,
                                 onTap:
                                     state.isLoading ? null : _confirmClearChat,
                               ),
@@ -455,7 +462,7 @@ class _MedicalAssistantSheetState extends State<MedicalAssistantSheet> {
                               child: _HeaderActionBtn(
                                 icon: Icons.close_rounded,
                                 label: 'Đóng',
-                                color: AppColors.iceTextNavy,
+                                color: Colors.white,
                                 onTap: () => Navigator.of(context).pop(),
                               ),
                             ),
@@ -472,15 +479,7 @@ class _MedicalAssistantSheetState extends State<MedicalAssistantSheet> {
                       horizontal: AppLayoutTokens.screenPadding,
                       vertical: 8,
                     ),
-                    decoration: const BoxDecoration(
-                      color: AppColors.iceAllergyBg,
-                      border: Border(
-                        bottom: BorderSide(
-                          color: AppColors.iceAllergyBorder,
-                          width: 1.5,
-                        ),
-                      ),
-                    ),
+                    color: AppColors.tonalAmberBg.withValues(alpha: 0.7),
                     child: const Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -488,7 +487,7 @@ class _MedicalAssistantSheetState extends State<MedicalAssistantSheet> {
                           padding: EdgeInsets.only(top: 2),
                           child: Icon(
                             Icons.info_outline_rounded,
-                            size: 18,
+                            size: 16,
                             color: AppColors.iceCriticalBadge,
                           ),
                         ),
@@ -500,8 +499,8 @@ class _MedicalAssistantSheetState extends State<MedicalAssistantSheet> {
                             maxLines: 3,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: 14,
-                              height: 1.4,
+                              fontSize: 12.5,
+                              height: 1.35,
                               color: AppColors.iceTextNavy,
                               fontWeight: FontWeight.w500,
                             ),
@@ -722,27 +721,20 @@ class _HeaderActionBtn extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.surfaceLight,
+      color: Colors.white.withValues(alpha: 0.16),
       borderRadius: BorderRadius.circular(12),
       child: InkWell(
         onTap: onTap,
         borderRadius: BorderRadius.circular(12),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 8),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: AppColors.checkboxBorder,
-                width: 1.5,
-              ),
-            ),
+          constraints: const BoxConstraints(minHeight: 42),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(icon, size: 18, color: color),
-                const SizedBox(width: 4),
+                Icon(icon, size: 17, color: color),
+                const SizedBox(width: 5),
                 Flexible(
                   child: Text(
                     label,
@@ -750,10 +742,10 @@ class _HeaderActionBtn extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: 14,
+                      fontSize: 13.5,
                       fontWeight: FontWeight.w600,
                       color: color,
-                      height: 1.35,
+                      height: 1.25,
                     ),
                   ),
                 ),

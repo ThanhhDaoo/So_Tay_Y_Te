@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../common_widgets/layout/app_layout.dart';
@@ -89,8 +90,10 @@ class _EmergencyCardScreenState extends State<EmergencyCardScreen> {
       builder: (context, _) {
         final state = _viewModel.state;
 
-        return Scaffold(
-          backgroundColor: AppColors.iceBackground,
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: SystemUiOverlayStyle.light,
+          child: Scaffold(
+            backgroundColor: AppColors.iceBackground,
           bottomNavigationBar: showBottomBar
               ? IceBottomNavBar(
                   selectedIndex: state.selectedNavIndex,
@@ -208,6 +211,7 @@ class _EmergencyCardScreenState extends State<EmergencyCardScreen> {
                 ),
               ),
             ],
+          ),
           ),
         );
       },

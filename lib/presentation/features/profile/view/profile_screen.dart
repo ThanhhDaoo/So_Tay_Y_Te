@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../../../../core/di/injection_container.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/widgets/safe_avatar_image.dart';
 import '../../../../domain/repositories/auth_repository.dart';
 import '../../../common_widgets/layout/app_layout.dart';
+import '../../../common_widgets/modern_clinical/clinical_ui_primitives.dart';
 import '../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 import '../../../routes/app_routes.dart';
 import '../../emergency_card/view/widgets/ice_bottom_nav_bar.dart';
@@ -90,8 +92,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget build(BuildContext context) {
     final bottomPadding = MediaQuery.paddingOf(context).bottom;
 
-    return Scaffold(
-      backgroundColor: AppColors.iceBackground,
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle.light,
+      child: Scaffold(
+        backgroundColor: AppColors.iceBackground,
       extendBody: true,
       bottomNavigationBar: widget.showBottomNav
           ? IceBottomNavBar(
@@ -145,17 +149,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     const SizedBox(height: 24),
 
                     // 3. Lưới 2 cột cho 4 chức năng ngang tầm
-                    const Text(
-                      'Tiện ích sổ tay y tế',
-                      textAlign: TextAlign.left,
-                      style: TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.iceTextNavy,
-                        height: 1.4,
-                      ),
+                    const ClinicalSectionHeaderRow(
+                      title: 'Tiện ích sổ tay y tế',
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 14),
 
                     IntrinsicHeight(
                       child: Row(
@@ -166,22 +163,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               title: 'Lịch Sử Khám',
                               subtitle: 'Đợt khám & đơn thuốc cũ',
                               icon: Icons.menu_book_rounded,
-                              iconColor: AppColors.primary,
-                              pastelBg: AppColors.iceAccentCream,
+                              iconColor: AppColors.heroBlueStart,
+                              pastelBg: AppColors.tonalBlueBg,
                               onTap: () => Navigator.pushNamed(
                                 context,
                                 AppRoutes.timeline,
                               ),
                             ),
                           ),
-                          const SizedBox(width: 16),
+                          const SizedBox(width: 12),
                           Expanded(
                             child: _GridFeatureTile(
                               title: 'Giấy Tờ Y Tế',
                               subtitle: 'Xét nghiệm & ảnh toa thuốc',
                               icon: Icons.folder_shared_rounded,
-                              iconColor: AppColors.reportTeal,
-                              pastelBg: AppColors.reportTealSoft,
+                              iconColor: AppColors.tealAccent,
+                              pastelBg: AppColors.tonalTealBg,
                               onTap: () => Navigator.pushNamed(
                                 context,
                                 AppRoutes.documents,
@@ -191,7 +188,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ],
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    const SizedBox(height: 12),
 
                     IntrinsicHeight(
                       child: Row(
@@ -201,23 +198,23 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             child: _GridFeatureTile(
                               title: 'Báo Cáo Bác Sĩ',
                               subtitle: 'Biểu đồ & file sức khỏe',
-                              icon: Icons.monitor_heart_outlined,
-                              iconColor: AppColors.warning,
-                              pastelBg: AppColors.iceAllergyBg,
+                              icon: Icons.monitor_heart_rounded,
+                              iconColor: AppColors.amberAccent,
+                              pastelBg: AppColors.tonalAmberBg,
                               onTap: () => Navigator.pushNamed(
                                 context,
                                 AppRoutes.vitalReports,
                               ),
                             ),
                           ),
-                          const SizedBox(width: 16),
+                          const SizedBox(width: 12),
                           Expanded(
                             child: _GridFeatureTile(
                               title: 'Cài Đặt & Khóa',
                               subtitle: 'Mã PIN, sao lưu & gói Pro',
-                              icon: Icons.settings_outlined,
-                              iconColor: AppColors.primary,
-                              pastelBg: AppColors.iceAccentCream,
+                              icon: Icons.settings_rounded,
+                              iconColor: AppColors.indigoAccent,
+                              pastelBg: AppColors.tonalIndigoBg,
                               onTap: () => Navigator.pushNamed(
                                 context,
                                 AppRoutes.securitySettings,
@@ -227,41 +224,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         ],
                       ),
                     ),
-                    const SizedBox(height: 24),
+                    const SizedBox(height: 22),
 
-                    // 4. Nút Đăng xuất (Outlined button giữ viền 1.5px rõ nét)
-                    SizedBox(
-                      width: double.infinity,
-                      height: 52,
-                      child: OutlinedButton.icon(
-                        onPressed: _confirmAndLogout,
-                        icon: const Icon(
-                          Icons.logout_rounded,
-                          size: 22,
-                          color: AppColors.error,
-                        ),
-                        label: const Text(
-                          'Đăng xuất tài khoản',
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontSize: 17,
-                            fontWeight: FontWeight.w600,
-                            color: AppColors.error,
-                            height: 1.4,
-                          ),
-                        ),
-                        style: OutlinedButton.styleFrom(
-                          backgroundColor: AppColors.surfaceLight,
-                          foregroundColor: AppColors.error,
-                          side: const BorderSide(
-                            color: AppColors.error,
-                            width: 1.5,
-                          ),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                        ),
-                      ),
+                    // 4. Nút Đăng xuất kiểu Soft Tonal Coral (không viền cứng)
+                    ClinicalActionButton(
+                      label: 'Đăng xuất tài khoản',
+                      icon: Icons.logout_rounded,
+                      isPrimary: false,
+                      backgroundColor: AppColors.tonalCoralBg,
+                      foregroundColor: AppColors.coralAccent,
+                      onPressed: _confirmAndLogout,
                     ),
                   ],
                 ),
@@ -269,6 +241,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             ],
           );
         },
+      ),
       ),
     );
   }
@@ -463,7 +436,7 @@ class _GridFeatureTile extends StatelessWidget {
   Widget build(BuildContext context) {
     return CleanCard(
       onTap: onTap,
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -472,10 +445,10 @@ class _GridFeatureTile extends StatelessWidget {
             icon: icon,
             iconColor: iconColor,
             backgroundColor: pastelBg,
-            size: 48,
-            iconSize: 24,
+            size: 44,
+            iconSize: 22,
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -483,21 +456,23 @@ class _GridFeatureTile extends StatelessWidget {
                 title,
                 textAlign: TextAlign.left,
                 style: const TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.w600,
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
                   color: AppColors.iceTextNavy,
-                  height: 1.35,
+                  height: 1.3,
                 ),
               ),
-              const SizedBox(height: 6),
+              const SizedBox(height: 4),
               Text(
                 subtitle,
                 textAlign: TextAlign.left,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
-                  fontSize: 15.5,
+                  fontSize: 13,
                   fontWeight: FontWeight.w400,
                   color: AppColors.iceTextSlate,
-                  height: 1.4,
+                  height: 1.35,
                 ),
               ),
             ],
