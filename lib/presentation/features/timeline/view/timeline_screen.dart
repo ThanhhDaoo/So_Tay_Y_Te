@@ -133,21 +133,21 @@ class _TimelineScreenState extends State<TimelineScreen> {
                           bottomSpacing: 0,
                           trailing: Container(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 8,
+                              horizontal: 12,
+                              vertical: 6,
                             ),
                             decoration: BoxDecoration(
-                              color: AppColors.iceAccentCream,
-                              borderRadius: BorderRadius.circular(12),
+                              color: AppColors.tonalBlueBg,
+                              borderRadius: BorderRadius.circular(999),
                             ),
                             child: Text(
                               'Năm $activeYear',
                               textAlign: TextAlign.left,
                               style: const TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                                color: AppColors.primary,
-                                height: 1.4,
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w700,
+                                color: AppColors.heroBlueStart,
+                                height: 1.3,
                               ),
                             ),
                           ),
@@ -236,33 +236,32 @@ class _TimelineScreenState extends State<TimelineScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  backgroundColor: AppColors.surfaceLight,
-                  foregroundColor: AppColors.primary,
-                  minimumSize: const Size(double.infinity, 52),
+              TextButton.icon(
+                style: TextButton.styleFrom(
+                  backgroundColor: AppColors.tonalBlueBg,
+                  foregroundColor: AppColors.heroBlueStart,
+                  minimumSize: const Size(double.infinity, 50),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16,
                     vertical: 12,
                   ),
-                  side: const BorderSide(color: AppColors.primary, width: 1.5),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                 ),
                 icon: const Icon(
                   Icons.filter_alt_off_outlined,
-                  size: 22,
-                  color: AppColors.primary,
+                  size: 20,
+                  color: AppColors.heroBlueStart,
                 ),
                 label: const Text(
                   'Xóa bộ lọc tìm kiếm',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 17,
+                    fontSize: 16,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.primary,
-                    height: 1.4,
+                    color: AppColors.heroBlueStart,
+                    height: 1.35,
                   ),
                 ),
                 onPressed: () {
@@ -312,7 +311,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
             const SizedBox(height: 16),
             ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
+                backgroundColor: AppColors.heroBlueStart,
                 foregroundColor: Colors.white,
                 elevation: 0,
                 minimumSize: const Size(double.infinity, 52),
@@ -321,7 +320,7 @@ class _TimelineScreenState extends State<TimelineScreen> {
                   vertical: 12,
                 ),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(14),
                 ),
               ),
               icon: const Icon(
@@ -388,19 +387,19 @@ class _TimelineScreenState extends State<TimelineScreen> {
 
   Widget _buildYearSeparator(int year) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
       decoration: BoxDecoration(
-        color: AppColors.iceAccentCream,
-        borderRadius: BorderRadius.circular(12),
+        color: AppColors.tonalBlueBg,
+        borderRadius: BorderRadius.circular(999),
       ),
       child: Text(
         'Năm $year',
         textAlign: TextAlign.left,
         style: const TextStyle(
-          fontSize: 18,
-          fontWeight: FontWeight.w600,
-          color: AppColors.primary,
-          height: 1.4,
+          fontSize: 15,
+          fontWeight: FontWeight.w700,
+          color: AppColors.heroBlueStart,
+          height: 1.3,
         ),
       ),
     );

@@ -31,22 +31,22 @@ class TimelineSearchFilterBar extends StatelessWidget {
           children: [
             Expanded(
               child: Container(
-                constraints: const BoxConstraints(minHeight: 52),
-                padding: const EdgeInsets.symmetric(horizontal: 16),
+                constraints: const BoxConstraints(minHeight: 50),
+                padding: const EdgeInsets.symmetric(horizontal: 14),
                 decoration: BoxDecoration(
                   color: AppColors.surfaceLight,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(14),
                   border: Border.all(
-                    color: AppColors.checkboxBorder,
-                    width: 1.5,
+                    color: AppColors.divider,
+                    width: 1,
                   ),
                 ),
                 child: Row(
                   children: [
                     const Icon(
                       Icons.search_rounded,
-                      size: 24,
-                      color: AppColors.primary,
+                      size: 22,
+                      color: AppColors.heroBlueStart,
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -54,18 +54,18 @@ class TimelineSearchFilterBar extends StatelessWidget {
                         controller: controller,
                         onChanged: onSearchChanged,
                         style: const TextStyle(
-                          fontSize: 16,
+                          fontSize: 15.5,
                           fontWeight: FontWeight.w400,
                           color: AppColors.iceTextNavy,
-                          height: 1.45,
+                          height: 1.4,
                         ),
                         decoration: const InputDecoration(
                           hintText: 'Tìm bệnh án, bác sĩ, bệnh viện...',
                           hintStyle: TextStyle(
-                            fontSize: 16,
+                            fontSize: 15.5,
                             fontWeight: FontWeight.w400,
                             color: AppColors.iceTextSlate,
-                            height: 1.45,
+                            height: 1.4,
                           ),
                           border: InputBorder.none,
                           isDense: true,
@@ -78,30 +78,26 @@ class TimelineSearchFilterBar extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            OutlinedButton.icon(
+            TextButton.icon(
               onPressed: onFilterTap,
-              style: OutlinedButton.styleFrom(
-                backgroundColor: AppColors.surfaceLight,
-                foregroundColor: AppColors.iceTextNavy,
-                minimumSize: const Size(0, 52),
+              style: TextButton.styleFrom(
+                backgroundColor: AppColors.tonalBlueBg,
+                foregroundColor: AppColors.heroBlueStart,
+                minimumSize: const Size(0, 50),
                 padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
+                  horizontal: 14,
                   vertical: 12,
                 ),
-                side: const BorderSide(
-                  color: AppColors.checkboxBorder,
-                  width: 1.5,
-                ),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(14),
                 ),
               ),
               icon: SvgPicture.asset(
                 'assets/icons/ic_filter_tune.svg',
-                width: 18,
-                height: 18,
+                width: 17,
+                height: 17,
                 colorFilter: const ColorFilter.mode(
-                  AppColors.iceTextNavy,
+                  AppColors.heroBlueStart,
                   BlendMode.srcIn,
                 ),
               ),
@@ -109,18 +105,18 @@ class TimelineSearchFilterBar extends StatelessWidget {
                 'Lọc',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.iceTextNavy,
-                  height: 1.4,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.heroBlueStart,
+                  height: 1.35,
                 ),
               ),
             ),
           ],
         ),
-        const SizedBox(height: 16),
+        const SizedBox(height: 12),
         SizedBox(
-          height: 48,
+          height: 44,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             itemCount: filters.length,
@@ -129,23 +125,20 @@ class TimelineSearchFilterBar extends StatelessWidget {
               final item = filters[index];
               final isSelected = item.id == selectedFilterId;
               final bgColor = isSelected
-                  ? AppColors.iceAccentCream
+                  ? AppColors.heroBlueStart
                   : AppColors.surfaceLight;
-              final borderColor = isSelected
-                  ? AppColors.primary
-                  : AppColors.checkboxBorder;
               final textColor = isSelected
-                  ? AppColors.primary
+                  ? Colors.white
                   : (item.isDangerText
-                      ? AppColors.iceDangerText
+                      ? AppColors.error
                       : AppColors.iceTextNavy);
 
               return Material(
                 color: bgColor,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(999),
                 child: InkWell(
                   onTap: () => onSelectFilter(item.id),
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(999),
                   child: Container(
                     alignment: Alignment.center,
                     padding: const EdgeInsets.symmetric(
@@ -153,8 +146,10 @@ class TimelineSearchFilterBar extends StatelessWidget {
                       vertical: 8,
                     ),
                     decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: borderColor, width: 1.5),
+                      borderRadius: BorderRadius.circular(999),
+                      border: isSelected
+                          ? null
+                          : Border.all(color: AppColors.divider, width: 1),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -164,22 +159,20 @@ class TimelineSearchFilterBar extends StatelessWidget {
                             width: 8,
                             height: 8,
                             decoration: BoxDecoration(
-                              color: item.dotColor,
+                              color: isSelected ? Colors.white : item.dotColor,
                               shape: BoxShape.circle,
                             ),
                           ),
-                          const SizedBox(width: 8),
+                          const SizedBox(width: 7),
                         ],
                         Text(
                           item.label,
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontSize: 16,
-                            fontWeight: isSelected
-                                ? FontWeight.w600
-                                : FontWeight.w500,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
                             color: textColor,
-                            height: 1.4,
+                            height: 1.3,
                           ),
                         ),
                       ],

@@ -179,37 +179,33 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
                       ),
                     ),
                     const SizedBox(width: 8),
-                    OutlinedButton.icon(
+                    TextButton.icon(
                       onPressed: () => Navigator.pop(ctx),
-                      style: OutlinedButton.styleFrom(
-                        backgroundColor: AppColors.surfaceLight,
-                        foregroundColor: AppColors.iceTextNavy,
-                        minimumSize: const Size(0, 48),
+                      style: TextButton.styleFrom(
+                        backgroundColor: AppColors.tonalBlueBg,
+                        foregroundColor: AppColors.heroBlueStart,
+                        minimumSize: const Size(0, 42),
                         padding: const EdgeInsets.symmetric(
                           horizontal: 12,
                           vertical: 8,
                         ),
-                        side: const BorderSide(
-                          color: AppColors.checkboxBorder,
-                          width: 1.5,
-                        ),
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(999),
                         ),
                       ),
                       icon: const Icon(
                         Icons.close_rounded,
-                        size: 20,
-                        color: AppColors.iceTextNavy,
+                        size: 18,
+                        color: AppColors.heroBlueStart,
                       ),
                       label: const Text(
                         'Đóng',
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          fontSize: 16,
+                          fontSize: 15,
                           fontWeight: FontWeight.w600,
-                          color: AppColors.iceTextNavy,
-                          height: 1.4,
+                          color: AppColors.heroBlueStart,
+                          height: 1.3,
                         ),
                       ),
                     ),
@@ -218,16 +214,16 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
                 const SizedBox(height: 16),
                 ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
+                    backgroundColor: AppColors.heroBlueStart,
                     foregroundColor: Colors.white,
                     elevation: 0,
-                    minimumSize: const Size(double.infinity, 52),
+                    minimumSize: const Size(double.infinity, 50),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16,
                       vertical: 12,
                     ),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(14),
                     ),
                   ),
                   onPressed: () async {
@@ -236,36 +232,32 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
                   },
                   icon: const Icon(
                     Icons.camera_alt_outlined,
-                    size: 24,
+                    size: 22,
                     color: Colors.white,
                   ),
                   label: const Text(
                     'Chụp ảnh từ Camera',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: 17,
-                      fontWeight: FontWeight.w600,
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
                       color: Colors.white,
-                      height: 1.4,
+                      height: 1.35,
                     ),
                   ),
                 ),
-                const SizedBox(height: 16),
-                OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    backgroundColor: AppColors.surfaceLight,
-                    foregroundColor: AppColors.primary,
-                    minimumSize: const Size(double.infinity, 52),
+                const SizedBox(height: 12),
+                TextButton.icon(
+                  style: TextButton.styleFrom(
+                    backgroundColor: AppColors.tonalBlueBg,
+                    foregroundColor: AppColors.heroBlueStart,
+                    minimumSize: const Size(double.infinity, 50),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 16,
                       vertical: 12,
                     ),
-                    side: const BorderSide(
-                      color: AppColors.primary,
-                      width: 1.5,
-                    ),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(14),
                     ),
                   ),
                   onPressed: () async {
@@ -431,16 +423,16 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
             children: [
               ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
+                  backgroundColor: AppColors.heroBlueStart,
                   foregroundColor: Colors.white,
                   elevation: 0,
-                  minimumSize: const Size(double.infinity, 52),
+                  minimumSize: const Size(double.infinity, 50),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16,
                     vertical: 12,
                   ),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                 ),
                 onPressed: () {
@@ -470,36 +462,32 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
                 },
                 icon: const Icon(
                   Icons.check_rounded,
-                  size: 22,
+                  size: 20,
                   color: Colors.white,
                 ),
                 label: Text(
                   existing != null ? 'Lưu cập nhật thuốc' : 'Thêm vào toa thuốc',
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w600,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
                     color: Colors.white,
-                    height: 1.4,
+                    height: 1.35,
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  backgroundColor: AppColors.surfaceLight,
+              const SizedBox(height: 10),
+              TextButton.icon(
+                style: TextButton.styleFrom(
+                  backgroundColor: AppColors.iceBackground,
                   foregroundColor: AppColors.iceTextNavy,
-                  minimumSize: const Size(double.infinity, 52),
+                  minimumSize: const Size(double.infinity, 48),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16,
                     vertical: 12,
                   ),
-                  side: const BorderSide(
-                    color: AppColors.checkboxBorder,
-                    width: 1.5,
-                  ),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                 ),
                 onPressed: () => Navigator.pop(ctx),
@@ -843,28 +831,26 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
                               selected: isSelected,
                               showCheckmark: false,
                               labelStyle: TextStyle(
-                                fontSize: 16,
-                                fontWeight: isSelected
-                                    ? FontWeight.w600
-                                    : FontWeight.w500,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w600,
                                 color: isSelected
-                                    ? AppColors.primary
+                                    ? Colors.white
                                     : AppColors.iceTextNavy,
-                                height: 1.4,
+                                height: 1.35,
                               ),
-                              selectedColor: AppColors.iceAccentCream,
-                              backgroundColor: AppColors.surfaceLight,
+                              selectedColor: AppColors.heroBlueStart,
+                              backgroundColor: AppColors.iceBackground,
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
+                                horizontal: 14,
                                 vertical: 8,
                               ),
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(999),
                                 side: BorderSide(
                                   color: isSelected
-                                      ? AppColors.primary
-                                      : AppColors.checkboxBorder,
-                                  width: 1.5,
+                                      ? Colors.transparent
+                                      : AppColors.divider,
+                                  width: 1,
                                 ),
                               ),
                               onSelected: (selected) {
@@ -918,17 +904,17 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
                         },
                         borderRadius: BorderRadius.circular(12),
                         child: Container(
-                          constraints: const BoxConstraints(minHeight: 52),
+                          constraints: const BoxConstraints(minHeight: 50),
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 16,
+                            horizontal: 14,
                             vertical: 12,
                           ),
                           decoration: BoxDecoration(
-                            color: AppColors.surfaceLight,
-                            borderRadius: BorderRadius.circular(12),
+                            color: AppColors.iceBackground,
+                            borderRadius: BorderRadius.circular(14),
                             border: Border.all(
-                              color: AppColors.checkboxBorder,
-                              width: 1.5,
+                              color: AppColors.divider,
+                              width: 1,
                             ),
                           ),
                           child: Row(
@@ -1090,74 +1076,66 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
-                                  OutlinedButton.icon(
-                                    style: OutlinedButton.styleFrom(
-                                      backgroundColor: AppColors.surfaceLight,
-                                      foregroundColor: AppColors.primary,
+                                  TextButton.icon(
+                                    style: TextButton.styleFrom(
+                                      backgroundColor: AppColors.tonalBlueBg,
+                                      foregroundColor: AppColors.heroBlueStart,
                                       minimumSize:
-                                          const Size(double.infinity, 52),
+                                          const Size(double.infinity, 50),
                                       padding: const EdgeInsets.symmetric(
                                         horizontal: 16,
                                         vertical: 12,
                                       ),
-                                      side: const BorderSide(
-                                        color: AppColors.primary,
-                                        width: 1.5,
-                                      ),
                                       shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(12),
+                                        borderRadius: BorderRadius.circular(14),
                                       ),
                                     ),
                                     onPressed: _scanPrescriptionOcr,
                                     icon: const Icon(
                                       Icons.document_scanner_outlined,
-                                      size: 22,
-                                      color: AppColors.primary,
+                                      size: 20,
+                                      color: AppColors.heroBlueStart,
                                     ),
                                     label: const Text(
                                       'Quét đơn thuốc bằng AI',
                                       textAlign: TextAlign.center,
                                       style: TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w600,
-                                        color: AppColors.primary,
-                                        height: 1.4,
+                                        fontSize: 15.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColors.heroBlueStart,
+                                        height: 1.35,
                                       ),
                                     ),
                                   ),
-                                  const SizedBox(height: 16),
-                                  OutlinedButton.icon(
-                                    style: OutlinedButton.styleFrom(
-                                      backgroundColor: AppColors.surfaceLight,
-                                      foregroundColor: AppColors.primary,
+                                  const SizedBox(height: 10),
+                                  TextButton.icon(
+                                    style: TextButton.styleFrom(
+                                      backgroundColor: AppColors.iceBackground,
+                                      foregroundColor: AppColors.iceTextNavy,
                                       minimumSize:
-                                          const Size(double.infinity, 52),
+                                          const Size(double.infinity, 50),
                                       padding: const EdgeInsets.symmetric(
                                         horizontal: 16,
                                         vertical: 12,
                                       ),
-                                      side: const BorderSide(
-                                        color: AppColors.primary,
-                                        width: 1.5,
-                                      ),
                                       shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(12),
+                                        borderRadius: BorderRadius.circular(14),
                                       ),
                                     ),
                                     onPressed: () => _showAddMedicineDialog(),
                                     icon: const Icon(
                                       Icons.add_circle_outline_rounded,
-                                      size: 22,
-                                      color: AppColors.primary,
+                                      size: 20,
+                                      color: AppColors.heroBlueStart,
                                     ),
                                     label: const Text(
                                       'Thêm thuốc thủ công',
                                       textAlign: TextAlign.center,
                                       style: TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w600,
-                                        color: AppColors.primary,
-                                        height: 1.4,
+                                        fontSize: 15.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColors.iceTextNavy,
+                                        height: 1.35,
                                       ),
                                     ),
                                   ),
@@ -1205,45 +1183,38 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
                                                     CrossAxisAlignment.stretch,
                                                 children: [
                                                   Expanded(
-                                                    child: OutlinedButton.icon(
+                                                    child: TextButton.icon(
                                                       onPressed: () =>
                                                           _showAddMedicineDialog(
                                                         editIndex: idx,
                                                       ),
-                                                      style: OutlinedButton
-                                                          .styleFrom(
+                                                      style:
+                                                          TextButton.styleFrom(
                                                         backgroundColor:
                                                             AppColors
-                                                                .surfaceLight,
-                                                        foregroundColor:
-                                                            AppColors.primary,
+                                                                .tonalBlueBg,
+                                                        foregroundColor: AppColors
+                                                            .heroBlueStart,
                                                         minimumSize:
-                                                            const Size(0, 48),
+                                                            const Size(0, 46),
                                                         padding:
                                                             const EdgeInsets
                                                                 .symmetric(
                                                           horizontal: 12,
                                                           vertical: 8,
                                                         ),
-                                                        side: const BorderSide(
-                                                          color:
-                                                              AppColors.primary,
-                                                          width: 1.5,
-                                                        ),
                                                         shape:
                                                             RoundedRectangleBorder(
                                                           borderRadius:
                                                               BorderRadius
-                                                                  .circular(
-                                                            12,
-                                                          ),
+                                                                  .circular(14),
                                                         ),
                                                       ),
                                                       icon: const Icon(
                                                         Icons.edit_outlined,
-                                                        size: 20,
-                                                        color:
-                                                            AppColors.primary,
+                                                        size: 18,
+                                                        color: AppColors
+                                                            .heroBlueStart,
                                                       ),
                                                       label: const Text(
                                                         'Sửa thuốc',
@@ -1253,19 +1224,19 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
                                                         overflow: TextOverflow
                                                             .ellipsis,
                                                         style: TextStyle(
-                                                          fontSize: 16,
+                                                          fontSize: 15,
                                                           fontWeight:
-                                                              FontWeight.w600,
-                                                          color:
-                                                              AppColors.primary,
-                                                          height: 1.4,
+                                                              FontWeight.w700,
+                                                          color: AppColors
+                                                              .heroBlueStart,
+                                                          height: 1.3,
                                                         ),
                                                       ),
                                                     ),
                                                   ),
-                                                  const SizedBox(width: 12),
+                                                  const SizedBox(width: 10),
                                                   Expanded(
-                                                    child: OutlinedButton.icon(
+                                                    child: TextButton.icon(
                                                       onPressed: () async {
                                                         final confirmed =
                                                             await SeniorConfirmDialog
@@ -1290,39 +1261,32 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
                                                           });
                                                         }
                                                       },
-                                                      style: OutlinedButton
-                                                          .styleFrom(
+                                                      style:
+                                                          TextButton.styleFrom(
                                                         backgroundColor:
                                                             AppColors
-                                                                .surfaceLight,
+                                                                .tonalCoralBg,
                                                         foregroundColor:
                                                             AppColors.error,
                                                         minimumSize:
-                                                            const Size(0, 48),
+                                                            const Size(0, 46),
                                                         padding:
                                                             const EdgeInsets
                                                                 .symmetric(
                                                           horizontal: 12,
                                                           vertical: 8,
                                                         ),
-                                                        side: const BorderSide(
-                                                          color:
-                                                              AppColors.error,
-                                                          width: 1.5,
-                                                        ),
                                                         shape:
                                                             RoundedRectangleBorder(
                                                           borderRadius:
                                                               BorderRadius
-                                                                  .circular(
-                                                            12,
-                                                          ),
+                                                                  .circular(14),
                                                         ),
                                                       ),
                                                       icon: const Icon(
                                                         Icons
                                                             .delete_outline_rounded,
-                                                        size: 20,
+                                                        size: 18,
                                                         color: AppColors.error,
                                                       ),
                                                       label: const Text(
@@ -1333,12 +1297,12 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
                                                         overflow: TextOverflow
                                                             .ellipsis,
                                                         style: TextStyle(
-                                                          fontSize: 16,
+                                                          fontSize: 15,
                                                           fontWeight:
-                                                              FontWeight.w600,
+                                                              FontWeight.w700,
                                                           color:
                                                               AppColors.error,
-                                                          height: 1.4,
+                                                          height: 1.3,
                                                         ),
                                                       ),
                                                     ),
@@ -1377,38 +1341,34 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.stretch,
                                 children: [
-                                  OutlinedButton.icon(
-                                    style: OutlinedButton.styleFrom(
-                                      backgroundColor: AppColors.surfaceLight,
-                                      foregroundColor: AppColors.primary,
+                                  TextButton.icon(
+                                    style: TextButton.styleFrom(
+                                      backgroundColor: AppColors.tonalBlueBg,
+                                      foregroundColor: AppColors.heroBlueStart,
                                       minimumSize:
-                                          const Size(double.infinity, 52),
+                                          const Size(double.infinity, 50),
                                       padding: const EdgeInsets.symmetric(
                                         horizontal: 16,
                                         vertical: 12,
                                       ),
-                                      side: const BorderSide(
-                                        color: AppColors.primary,
-                                        width: 1.5,
-                                      ),
                                       shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(12),
+                                        borderRadius: BorderRadius.circular(14),
                                       ),
                                     ),
                                     onPressed: _pickAttachment,
                                     icon: const Icon(
                                       Icons.add_a_photo_outlined,
-                                      size: 22,
-                                      color: AppColors.primary,
+                                      size: 20,
+                                      color: AppColors.heroBlueStart,
                                     ),
                                     label: const Text(
                                       'Đính kèm ảnh từ máy / Camera',
                                       textAlign: TextAlign.center,
                                       style: TextStyle(
-                                        fontSize: 16,
-                                        fontWeight: FontWeight.w600,
-                                        color: AppColors.primary,
-                                        height: 1.4,
+                                        fontSize: 15.5,
+                                        fontWeight: FontWeight.w700,
+                                        color: AppColors.heroBlueStart,
+                                        height: 1.35,
                                       ),
                                     ),
                                   ),
@@ -1463,7 +1423,7 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
                   ),
                 ),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
+                  backgroundColor: AppColors.heroBlueStart,
                   foregroundColor: Colors.white,
                   minimumSize: const Size(double.infinity, 52),
                   padding: const EdgeInsets.symmetric(
@@ -1472,7 +1432,7 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
                   ),
                   elevation: 0,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                 ),
               ),
@@ -1528,7 +1488,7 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
             ),
           ),
           const SizedBox(width: 8),
-          OutlinedButton.icon(
+          TextButton.icon(
             onPressed: () async {
               final confirmed = await SeniorConfirmDialog.show(
                 context,
@@ -1544,14 +1504,13 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
                 });
               }
             },
-            style: OutlinedButton.styleFrom(
-              backgroundColor: AppColors.surfaceLight,
+            style: TextButton.styleFrom(
+              backgroundColor: AppColors.tonalCoralBg,
               foregroundColor: AppColors.error,
-              minimumSize: const Size(0, 48),
+              minimumSize: const Size(0, 40),
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              side: const BorderSide(color: AppColors.error, width: 1.5),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(999),
               ),
             ),
             icon: const Icon(
@@ -1728,38 +1687,38 @@ class _AddRecordScreenState extends State<AddRecordScreen> {
               height: 1.4,
             ),
             filled: true,
-            fillColor: AppColors.surfaceLight,
-            contentPadding: const EdgeInsets.all(16),
+            fillColor: AppColors.iceBackground,
+            contentPadding: const EdgeInsets.all(14),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(14),
               borderSide: const BorderSide(
-                color: AppColors.checkboxBorder,
-                width: 1.5,
+                color: AppColors.divider,
+                width: 1,
               ),
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(14),
               borderSide: const BorderSide(
-                color: AppColors.checkboxBorder,
-                width: 1.5,
+                color: AppColors.divider,
+                width: 1,
               ),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(14),
               borderSide: const BorderSide(
-                color: AppColors.primary,
+                color: AppColors.heroBlueStart,
                 width: 1.5,
               ),
             ),
             errorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(14),
               borderSide: const BorderSide(
                 color: AppColors.error,
-                width: 1.5,
+                width: 1,
               ),
             ),
             focusedErrorBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(14),
               borderSide: const BorderSide(
                 color: AppColors.error,
                 width: 1.5,

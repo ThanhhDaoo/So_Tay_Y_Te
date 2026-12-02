@@ -80,37 +80,33 @@ class TimelineItemCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-          OutlinedButton.icon(
+          TextButton.icon(
             onPressed: onTap,
             icon: const Icon(
               Icons.arrow_forward_rounded,
-              size: 22,
-              color: AppColors.primary,
+              size: 19,
+              color: AppColors.heroBlueStart,
             ),
             label: const Text(
               'Xem chi tiết',
               textAlign: TextAlign.center,
               style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w600,
-                color: AppColors.primary,
-                height: 1.4,
+                fontSize: 15.5,
+                fontWeight: FontWeight.w700,
+                color: AppColors.heroBlueStart,
+                height: 1.35,
               ),
             ),
-            style: OutlinedButton.styleFrom(
-              backgroundColor: AppColors.surfaceLight,
-              foregroundColor: AppColors.primary,
+            style: TextButton.styleFrom(
+              backgroundColor: AppColors.tonalBlueBg,
+              foregroundColor: AppColors.heroBlueStart,
               minimumSize: const Size(double.infinity, 48),
               padding: const EdgeInsets.symmetric(
                 horizontal: 16,
                 vertical: 12,
               ),
-              side: const BorderSide(
-                color: AppColors.primary,
-                width: 1.5,
-              ),
               shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(14),
               ),
             ),
           ),

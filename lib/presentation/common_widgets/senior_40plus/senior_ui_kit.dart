@@ -15,7 +15,7 @@ class SeniorTokens {
   static const double sectionGap = 24.0;
   static const double cardPadding = 20.0;
   static const double cardRadius = 16.0;
-  static const double buttonRadius = 12.0;
+  static const double buttonRadius = 14.0;
   static const double minButtonHeight = 52.0;
   static const double iconSize = 24.0;
   static const double iconSizeLarge = 28.0;
@@ -598,7 +598,7 @@ class SeniorActionButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final (bg, fg, iconTint, border) = switch (variant) {
       SeniorButtonVariant.primary => (
-          AppColors.primary,
+          AppColors.heroBlueStart,
           Colors.white,
           Colors.white,
           BorderSide.none,
@@ -622,10 +622,10 @@ class SeniorActionButton extends StatelessWidget {
           BorderSide.none,
         ),
       SeniorButtonVariant.secondaryOutline => (
-          AppColors.surfaceLight,
-          AppColors.primary,
-          AppColors.primary,
-          const BorderSide(color: AppColors.primary, width: 1.5),
+          AppColors.tonalBlueBg,
+          AppColors.heroBlueStart,
+          AppColors.heroBlueStart,
+          BorderSide.none,
         ),
     };
 
@@ -849,7 +849,7 @@ class SeniorNumberStepperField extends StatelessWidget {
           ),
           decoration: InputDecoration(
             filled: true,
-            fillColor: AppColors.surfaceLight,
+            fillColor: AppColors.iceBackground,
             suffixText: unit,
             suffixStyle: const TextStyle(
               fontSize: 16,
@@ -857,9 +857,23 @@ class SeniorNumberStepperField extends StatelessWidget {
               color: AppColors.iceTextSlate,
             ),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(14),
               borderSide: const BorderSide(
-                color: AppColors.checkboxBorder,
+                color: AppColors.divider,
+                width: 1,
+              ),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: const BorderSide(
+                color: AppColors.divider,
+                width: 1,
+              ),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(14),
+              borderSide: const BorderSide(
+                color: AppColors.heroBlueStart,
                 width: 1.5,
               ),
             ),
@@ -871,11 +885,12 @@ class SeniorNumberStepperField extends StatelessWidget {
             children: [
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
+                  backgroundColor: AppColors.heroBlueStart,
                   foregroundColor: Colors.white,
+                  elevation: 0,
                   minimumSize: const Size(double.infinity, 52),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                 ),
                 onPressed: () {
@@ -884,26 +899,23 @@ class SeniorNumberStepperField extends StatelessWidget {
                 },
                 child: const Text(
                   'Xác nhận số này',
-                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                 ),
               ),
               const SizedBox(height: 12),
-              OutlinedButton(
-                style: OutlinedButton.styleFrom(
+              TextButton(
+                style: TextButton.styleFrom(
+                  backgroundColor: AppColors.iceBackground,
                   foregroundColor: AppColors.iceTextNavy,
                   minimumSize: const Size(double.infinity, 52),
-                  side: const BorderSide(
-                    color: AppColors.checkboxBorder,
-                    width: 1.5,
-                  ),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                 ),
                 onPressed: () => Navigator.pop(ctx),
                 child: const Text(
                   'Đóng lại',
-                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                 ),
               ),
             ],

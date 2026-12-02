@@ -75,7 +75,7 @@ class SpecialHistoryNoticeCard extends StatelessWidget {
           ),
           decoration: InputDecoration(
             filled: true,
-            fillColor: AppColors.surfaceLight,
+            fillColor: AppColors.iceBackground,
             hintText:
                 'VD: Dị ứng kháng sinh Penicillin, từng đặt stent mạch vành năm 2023, đang dùng thuốc chống đông máu...',
             hintStyle: const TextStyle(
@@ -86,23 +86,23 @@ class SpecialHistoryNoticeCard extends StatelessWidget {
             ),
             contentPadding: const EdgeInsets.all(16),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(14),
               borderSide: const BorderSide(
-                color: AppColors.checkboxBorder,
-                width: 1.5,
+                color: AppColors.divider,
+                width: 1,
               ),
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(14),
               borderSide: const BorderSide(
-                color: AppColors.checkboxBorder,
-                width: 1.5,
+                color: AppColors.divider,
+                width: 1,
               ),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(14),
               borderSide: const BorderSide(
-                color: AppColors.primary,
+                color: AppColors.heroBlueStart,
                 width: 1.5,
               ),
             ),
@@ -114,7 +114,7 @@ class SpecialHistoryNoticeCard extends StatelessWidget {
             children: [
               ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
+                  backgroundColor: AppColors.heroBlueStart,
                   foregroundColor: Colors.white,
                   elevation: 0,
                   minimumSize: const Size(double.infinity, 52),
@@ -123,7 +123,7 @@ class SpecialHistoryNoticeCard extends StatelessWidget {
                     vertical: 12,
                   ),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                 ),
                 onPressed: () {
@@ -133,52 +133,46 @@ class SpecialHistoryNoticeCard extends StatelessWidget {
                 },
                 icon: const Icon(
                   Icons.check_rounded,
-                  size: 22,
+                  size: 20,
                   color: Colors.white,
                 ),
                 label: const Text(
                   'Lưu lưu ý',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w600,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
                     color: Colors.white,
-                    height: 1.4,
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  backgroundColor: AppColors.surfaceLight,
+              const SizedBox(height: 12),
+              TextButton.icon(
+                style: TextButton.styleFrom(
+                  backgroundColor: AppColors.iceBackground,
                   foregroundColor: AppColors.iceTextNavy,
                   minimumSize: const Size(double.infinity, 52),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16,
                     vertical: 12,
                   ),
-                  side: const BorderSide(
-                    color: AppColors.checkboxBorder,
-                    width: 1.5,
-                  ),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                 ),
                 onPressed: () => Navigator.pop(ctx),
                 icon: const Icon(
                   Icons.close_rounded,
-                  size: 22,
+                  size: 20,
                   color: AppColors.iceTextNavy,
                 ),
                 label: const Text(
                   'Đóng lại',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w600,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
                     color: AppColors.iceTextNavy,
-                    height: 1.4,
                   ),
                 ),
               ),

@@ -26,31 +26,29 @@ class RxActivePlanCard extends StatelessWidget {
       title: 'Đơn thuốc đang điều trị',
       iconAsset: 'assets/icons/ic_rx_active_plan.svg',
       bottomSpacing: 0,
-      trailing: OutlinedButton.icon(
+      trailing: TextButton.icon(
         onPressed: () => _openPlanDetailSheet(context),
-        style: OutlinedButton.styleFrom(
-          backgroundColor: AppColors.surfaceLight,
-          foregroundColor: AppColors.primary,
-          minimumSize: const Size(0, 48),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          side: const BorderSide(color: AppColors.primary, width: 1.5),
+        style: TextButton.styleFrom(
+          backgroundColor: AppColors.tonalBlueBg,
+          foregroundColor: AppColors.heroBlueStart,
+          minimumSize: const Size(0, 38),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(999),
           ),
         ),
         icon: const Icon(
           Icons.info_outline_rounded,
-          size: 20,
-          color: AppColors.primary,
+          size: 18,
+          color: AppColors.heroBlueStart,
         ),
         label: const Text(
           'Xem chi tiết',
           textAlign: TextAlign.center,
           style: TextStyle(
-            fontSize: 16,
-            fontWeight: FontWeight.w600,
-            color: AppColors.primary,
-            height: 1.4,
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
+            color: AppColors.heroBlueStart,
           ),
         ),
       ),
@@ -211,37 +209,32 @@ class RxActivePlanCard extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
-                OutlinedButton.icon(
+                TextButton.icon(
                   onPressed: () => Navigator.pop(ctx),
-                  style: OutlinedButton.styleFrom(
-                    backgroundColor: AppColors.surfaceLight,
-                    foregroundColor: AppColors.iceTextNavy,
-                    minimumSize: const Size(0, 48),
+                  style: TextButton.styleFrom(
+                    backgroundColor: AppColors.tonalBlueBg,
+                    foregroundColor: AppColors.heroBlueStart,
+                    minimumSize: const Size(80, 40),
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
+                      horizontal: 14,
                       vertical: 8,
                     ),
-                    side: const BorderSide(
-                      color: AppColors.checkboxBorder,
-                      width: 1.5,
-                    ),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(999),
                     ),
                   ),
                   icon: const Icon(
                     Icons.close_rounded,
-                    size: 20,
-                    color: AppColors.iceTextNavy,
+                    size: 18,
+                    color: AppColors.heroBlueStart,
                   ),
                   label: const Text(
                     'Đóng',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.iceTextNavy,
-                      height: 1.4,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.heroBlueStart,
                     ),
                   ),
                 ),

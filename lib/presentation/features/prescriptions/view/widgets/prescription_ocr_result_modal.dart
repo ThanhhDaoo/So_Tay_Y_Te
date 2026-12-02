@@ -193,7 +193,7 @@ class _PrescriptionOcrResultModalState
             children: [
               ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
+                  backgroundColor: AppColors.heroBlueStart,
                   foregroundColor: Colors.white,
                   elevation: 0,
                   minimumSize: const Size(double.infinity, 52),
@@ -202,7 +202,7 @@ class _PrescriptionOcrResultModalState
                     vertical: 12,
                   ),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                 ),
                 onPressed: () {
@@ -249,38 +249,33 @@ class _PrescriptionOcrResultModalState
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
-              OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  backgroundColor: AppColors.surfaceLight,
+              const SizedBox(height: 12),
+              TextButton.icon(
+                style: TextButton.styleFrom(
+                  backgroundColor: AppColors.iceBackground,
                   foregroundColor: AppColors.iceTextNavy,
                   minimumSize: const Size(double.infinity, 52),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16,
                     vertical: 12,
                   ),
-                  side: const BorderSide(
-                    color: AppColors.checkboxBorder,
-                    width: 1.5,
-                  ),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                 ),
                 onPressed: () => Navigator.pop(ctx),
                 icon: const Icon(
                   Icons.close_rounded,
-                  size: 22,
+                  size: 20,
                   color: AppColors.iceTextNavy,
                 ),
                 label: const Text(
                   'Đóng lại',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w600,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
                     color: AppColors.iceTextNavy,
-                    height: 1.4,
                   ),
                 ),
               ),
@@ -319,26 +314,26 @@ class _PrescriptionOcrResultModalState
           ),
           decoration: InputDecoration(
             filled: true,
-            fillColor: AppColors.surfaceLight,
+            fillColor: AppColors.iceBackground,
             contentPadding: const EdgeInsets.all(16),
             border: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(14),
               borderSide: const BorderSide(
-                color: AppColors.checkboxBorder,
-                width: 1.5,
+                color: AppColors.divider,
+                width: 1,
               ),
             ),
             enabledBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(14),
               borderSide: const BorderSide(
-                color: AppColors.checkboxBorder,
-                width: 1.5,
+                color: AppColors.divider,
+                width: 1,
               ),
             ),
             focusedBorder: OutlineInputBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(14),
               borderSide: const BorderSide(
-                color: AppColors.primary,
+                color: AppColors.heroBlueStart,
                 width: 1.5,
               ),
             ),
@@ -399,37 +394,32 @@ class _PrescriptionOcrResultModalState
                   ),
                 ),
                 const SizedBox(width: 8),
-                OutlinedButton.icon(
+                TextButton.icon(
                   onPressed: () => Navigator.pop(context),
-                  style: OutlinedButton.styleFrom(
-                    backgroundColor: AppColors.surfaceLight,
-                    foregroundColor: AppColors.iceTextNavy,
-                    minimumSize: const Size(0, 48),
+                  style: TextButton.styleFrom(
+                    backgroundColor: AppColors.tonalBlueBg,
+                    foregroundColor: AppColors.heroBlueStart,
+                    minimumSize: const Size(80, 40),
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
+                      horizontal: 14,
                       vertical: 8,
                     ),
-                    side: const BorderSide(
-                      color: AppColors.checkboxBorder,
-                      width: 1.5,
-                    ),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(999),
                     ),
                   ),
                   icon: const Icon(
                     Icons.close_rounded,
-                    size: 20,
-                    color: AppColors.iceTextNavy,
+                    size: 18,
+                    color: AppColors.heroBlueStart,
                   ),
                   label: const Text(
                     'Đóng',
                     textAlign: TextAlign.center,
                     style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.iceTextNavy,
-                      height: 1.4,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.heroBlueStart,
                     ),
                   ),
                 ),
@@ -483,13 +473,13 @@ class _PrescriptionOcrResultModalState
                 ),
               ),
             ] else if (_result == null) ...[
-              // Xếp dọc 2 nút Chụp Camera (Primary) & Chọn Ảnh (Outlined) rộng 100%, cao 52px
+              // Xếp dọc 2 nút Chụp Camera (Primary) & Chọn Ảnh (Soft Tonal) rộng 100%, cao 52px
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
+                      backgroundColor: AppColors.heroBlueStart,
                       foregroundColor: Colors.white,
                       elevation: 0,
                       minimumSize: const Size(double.infinity, 52),
@@ -498,58 +488,52 @@ class _PrescriptionOcrResultModalState
                         vertical: 12,
                       ),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(14),
                       ),
                     ),
                     onPressed: () => _pickAndProcess(ImageSource.camera),
                     icon: const Icon(
                       Icons.camera_alt_rounded,
-                      size: 24,
+                      size: 22,
                       color: Colors.white,
                     ),
                     label: const Text(
                       'Chụp Camera',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w600,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
                         color: Colors.white,
-                        height: 1.4,
                       ),
                     ),
                   ),
-                  const SizedBox(height: 16),
-                  OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      backgroundColor: AppColors.surfaceLight,
-                      foregroundColor: AppColors.primary,
-                      side: const BorderSide(
-                        color: AppColors.primary,
-                        width: 1.5,
-                      ),
+                  const SizedBox(height: 12),
+                  TextButton.icon(
+                    style: TextButton.styleFrom(
+                      backgroundColor: AppColors.tonalBlueBg,
+                      foregroundColor: AppColors.heroBlueStart,
                       minimumSize: const Size(double.infinity, 52),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 16,
                         vertical: 12,
                       ),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(14),
                       ),
                     ),
                     onPressed: () => _pickAndProcess(ImageSource.gallery),
                     icon: const Icon(
                       Icons.photo_library_rounded,
-                      size: 24,
-                      color: AppColors.primary,
+                      size: 22,
+                      color: AppColors.heroBlueStart,
                     ),
                     label: const Text(
                       'Chọn Ảnh',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.primary,
-                        height: 1.4,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.heroBlueStart,
                       ),
                     ),
                   ),
@@ -668,37 +652,32 @@ class _PrescriptionOcrResultModalState
                               ),
                             ),
                             const SizedBox(height: 8),
-                            OutlinedButton.icon(
+                            TextButton.icon(
                               onPressed: () => _showAddOrEditMedDialog(),
-                              style: OutlinedButton.styleFrom(
-                                backgroundColor: AppColors.surfaceLight,
-                                foregroundColor: AppColors.primary,
+                              style: TextButton.styleFrom(
+                                backgroundColor: AppColors.tonalBlueBg,
+                                foregroundColor: AppColors.heroBlueStart,
                                 minimumSize: const Size(double.infinity, 48),
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 16,
                                   vertical: 8,
                                 ),
-                                side: const BorderSide(
-                                  color: AppColors.primary,
-                                  width: 1.5,
-                                ),
                                 shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
+                                  borderRadius: BorderRadius.circular(14),
                                 ),
                               ),
                               icon: const Icon(
                                 Icons.add_circle_outline_rounded,
                                 size: 20,
-                                color: AppColors.primary,
+                                color: AppColors.heroBlueStart,
                               ),
                               label: const Text(
                                 'Thêm thuốc vào đơn',
                                 textAlign: TextAlign.center,
                                 style: TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.primary,
-                                  height: 1.4,
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.w700,
+                                  color: AppColors.heroBlueStart,
                                 ),
                               ),
                             ),
@@ -767,26 +746,22 @@ class _PrescriptionOcrResultModalState
                                               CrossAxisAlignment.stretch,
                                           children: [
                                             Expanded(
-                                              child: OutlinedButton.icon(
+                                              child: TextButton.icon(
                                                 onPressed: () =>
                                                     _showAddOrEditMedDialog(
                                                   editIndex: idx,
                                                 ),
-                                                style: OutlinedButton.styleFrom(
+                                                style: TextButton.styleFrom(
                                                   backgroundColor:
-                                                      AppColors.surfaceLight,
+                                                      AppColors.tonalBlueBg,
                                                   foregroundColor:
-                                                      AppColors.primary,
+                                                      AppColors.heroBlueStart,
                                                   minimumSize:
-                                                      const Size(0, 48),
+                                                      const Size(0, 44),
                                                   padding: const EdgeInsets
                                                       .symmetric(
                                                     horizontal: 12,
                                                     vertical: 8,
-                                                  ),
-                                                  side: const BorderSide(
-                                                    color: AppColors.primary,
-                                                    width: 1.5,
                                                   ),
                                                   shape: RoundedRectangleBorder(
                                                     borderRadius:
@@ -797,8 +772,9 @@ class _PrescriptionOcrResultModalState
                                                 ),
                                                 icon: const Icon(
                                                   Icons.edit_outlined,
-                                                  size: 20,
-                                                  color: AppColors.primary,
+                                                  size: 18,
+                                                  color:
+                                                      AppColors.heroBlueStart,
                                                 ),
                                                 label: const Text(
                                                   'Sửa',
@@ -807,34 +783,30 @@ class _PrescriptionOcrResultModalState
                                                   overflow:
                                                       TextOverflow.ellipsis,
                                                   style: TextStyle(
-                                                    fontSize: 16,
-                                                    fontWeight: FontWeight.w600,
-                                                    color: AppColors.primary,
-                                                    height: 1.4,
+                                                    fontSize: 14,
+                                                    fontWeight: FontWeight.w700,
+                                                    color:
+                                                        AppColors.heroBlueStart,
                                                   ),
                                                 ),
                                               ),
                                             ),
-                                            const SizedBox(width: 12),
+                                            const SizedBox(width: 10),
                                             Expanded(
-                                              child: OutlinedButton.icon(
+                                              child: TextButton.icon(
                                                 onPressed: () =>
                                                     _confirmRemoveMedicine(idx),
-                                                style: OutlinedButton.styleFrom(
+                                                style: TextButton.styleFrom(
                                                   backgroundColor:
-                                                      AppColors.surfaceLight,
+                                                      AppColors.tonalCoralBg,
                                                   foregroundColor:
                                                       AppColors.error,
                                                   minimumSize:
-                                                      const Size(0, 48),
+                                                      const Size(0, 44),
                                                   padding: const EdgeInsets
                                                       .symmetric(
                                                     horizontal: 12,
                                                     vertical: 8,
-                                                  ),
-                                                  side: const BorderSide(
-                                                    color: AppColors.error,
-                                                    width: 1.5,
                                                   ),
                                                   shape: RoundedRectangleBorder(
                                                     borderRadius:
@@ -845,7 +817,7 @@ class _PrescriptionOcrResultModalState
                                                 ),
                                                 icon: const Icon(
                                                   Icons.delete_outline_rounded,
-                                                  size: 20,
+                                                  size: 18,
                                                   color: AppColors.error,
                                                 ),
                                                 label: const Text(
@@ -855,10 +827,9 @@ class _PrescriptionOcrResultModalState
                                                   overflow:
                                                       TextOverflow.ellipsis,
                                                   style: TextStyle(
-                                                    fontSize: 16,
-                                                    fontWeight: FontWeight.w600,
+                                                    fontSize: 14,
+                                                    fontWeight: FontWeight.w700,
                                                     color: AppColors.error,
-                                                    height: 1.4,
                                                   ),
                                                 ),
                                               ),
@@ -874,24 +845,20 @@ class _PrescriptionOcrResultModalState
                               ],
                             if (_result!.rawText.trim().isNotEmpty) ...[
                               const SizedBox(height: 16),
-                              OutlinedButton.icon(
+                              TextButton.icon(
                                 onPressed: () => setState(
                                   () => _showRawText = !_showRawText,
                                 ),
-                                style: OutlinedButton.styleFrom(
-                                  backgroundColor: AppColors.surfaceLight,
+                                style: TextButton.styleFrom(
+                                  backgroundColor: AppColors.iceBackground,
                                   foregroundColor: AppColors.iceTextNavy,
                                   minimumSize: const Size(double.infinity, 48),
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 16,
                                     vertical: 8,
                                   ),
-                                  side: const BorderSide(
-                                    color: AppColors.checkboxBorder,
-                                    width: 1.5,
-                                  ),
                                   shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
+                                    borderRadius: BorderRadius.circular(14),
                                   ),
                                 ),
                                 icon: Icon(
@@ -899,7 +866,7 @@ class _PrescriptionOcrResultModalState
                                       ? Icons.expand_less_rounded
                                       : Icons.expand_more_rounded,
                                   size: 22,
-                                  color: AppColors.primary,
+                                  color: AppColors.heroBlueStart,
                                 ),
                                 label: Text(
                                   _showRawText
@@ -910,7 +877,6 @@ class _PrescriptionOcrResultModalState
                                     fontSize: 15,
                                     fontWeight: FontWeight.w600,
                                     color: AppColors.iceTextNavy,
-                                    height: 1.4,
                                   ),
                                 ),
                               ),
@@ -945,13 +911,13 @@ class _PrescriptionOcrResultModalState
                 ),
               ),
               const SizedBox(height: 16),
-              // Xếp dọc 2 nút Lưu Vào Lịch Uống Thuốc (Primary) & Quét lại (Outlined) 100% chiều ngang
+              // Xếp dọc 2 nút Lưu Vào Lịch Uống Thuốc (Primary) & Quét lại (Soft Tonal) 100% chiều ngang
               Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   ElevatedButton.icon(
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: AppColors.primary,
+                      backgroundColor: AppColors.heroBlueStart,
                       foregroundColor: Colors.white,
                       elevation: 0,
                       minimumSize: const Size(double.infinity, 52),
@@ -960,7 +926,7 @@ class _PrescriptionOcrResultModalState
                         vertical: 12,
                       ),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(14),
                       ),
                     ),
                     onPressed: (_result!.medicines.isEmpty &&
@@ -979,45 +945,39 @@ class _PrescriptionOcrResultModalState
                       'Lưu Vào Lịch Uống Thuốc',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w600,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
                         color: Colors.white,
-                        height: 1.4,
                       ),
                     ),
                   ),
-                  const SizedBox(height: 16),
-                  OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      backgroundColor: AppColors.surfaceLight,
-                      foregroundColor: AppColors.primary,
-                      side: const BorderSide(
-                        color: AppColors.primary,
-                        width: 1.5,
-                      ),
+                  const SizedBox(height: 12),
+                  TextButton.icon(
+                    style: TextButton.styleFrom(
+                      backgroundColor: AppColors.tonalBlueBg,
+                      foregroundColor: AppColors.heroBlueStart,
                       minimumSize: const Size(double.infinity, 52),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 16,
                         vertical: 12,
                       ),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(14),
                       ),
                     ),
                     onPressed: () => setState(() => _result = null),
                     icon: const Icon(
                       Icons.refresh_rounded,
-                      size: 22,
-                      color: AppColors.primary,
+                      size: 20,
+                      color: AppColors.heroBlueStart,
                     ),
                     label: const Text(
                       'Quét lại ảnh khác',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.primary,
-                        height: 1.4,
+                        fontSize: 16,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.heroBlueStart,
                       ),
                     ),
                   ),

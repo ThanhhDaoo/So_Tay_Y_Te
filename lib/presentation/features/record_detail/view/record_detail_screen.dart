@@ -857,7 +857,7 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
                   ),
                 ),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
+                  backgroundColor: AppColors.heroBlueStart,
                   foregroundColor: Colors.white,
                   minimumSize: const Size(double.infinity, 52),
                   padding: const EdgeInsets.symmetric(
@@ -866,71 +866,69 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
                   ),
                   elevation: 0,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
-              OutlinedButton.icon(
+              const SizedBox(height: 12),
+              TextButton.icon(
                 onPressed: _onEdit,
                 icon: const Icon(
                   Icons.edit_outlined,
-                  size: 22,
-                  color: AppColors.primary,
+                  size: 20,
+                  color: AppColors.heroBlueStart,
                 ),
                 label: const Text(
                   'Chỉnh sửa đợt khám',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.primary,
-                    height: 1.4,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.heroBlueStart,
+                    height: 1.35,
                   ),
                 ),
-                style: OutlinedButton.styleFrom(
-                  backgroundColor: AppColors.surfaceLight,
-                  foregroundColor: AppColors.primary,
-                  minimumSize: const Size(double.infinity, 52),
+                style: TextButton.styleFrom(
+                  backgroundColor: AppColors.tonalBlueBg,
+                  foregroundColor: AppColors.heroBlueStart,
+                  minimumSize: const Size(double.infinity, 50),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16,
                     vertical: 12,
                   ),
-                  side: const BorderSide(color: AppColors.primary, width: 1.5),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                 ),
               ),
-              const SizedBox(height: 16),
-              OutlinedButton.icon(
+              const SizedBox(height: 12),
+              TextButton.icon(
                 onPressed: _onDelete,
                 icon: const Icon(
                   Icons.delete_outline_rounded,
-                  size: 22,
+                  size: 20,
                   color: AppColors.error,
                 ),
                 label: const Text(
                   'Xóa bệnh án này',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w600,
+                    fontSize: 16,
+                    fontWeight: FontWeight.w700,
                     color: AppColors.error,
-                    height: 1.4,
+                    height: 1.35,
                   ),
                 ),
-                style: OutlinedButton.styleFrom(
-                  backgroundColor: AppColors.surfaceLight,
+                style: TextButton.styleFrom(
+                  backgroundColor: AppColors.tonalCoralBg,
                   foregroundColor: AppColors.error,
-                  minimumSize: const Size(double.infinity, 52),
+                  minimumSize: const Size(double.infinity, 50),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16,
                     vertical: 12,
                   ),
-                  side: const BorderSide(color: AppColors.error, width: 1.5),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                 ),
               ),
@@ -1105,24 +1103,23 @@ class _RecordDetailScreenState extends State<RecordDetailScreen> {
             ),
             const SizedBox(width: 8),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
               decoration: BoxDecoration(
-                color: AppColors.surfaceLight,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppColors.primary, width: 1.5),
+                color: AppColors.tonalBlueBg,
+                borderRadius: BorderRadius.circular(999),
               ),
               child: const Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(Icons.zoom_in_rounded, size: 20, color: AppColors.primary),
+                  Icon(Icons.zoom_in_rounded, size: 18, color: AppColors.heroBlueStart),
                   SizedBox(width: 4),
                   Text(
                     'Xem',
                     style: TextStyle(
-                      fontSize: 15,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.primary,
-                      height: 1.4,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.heroBlueStart,
+                      height: 1.3,
                     ),
                   ),
                 ],

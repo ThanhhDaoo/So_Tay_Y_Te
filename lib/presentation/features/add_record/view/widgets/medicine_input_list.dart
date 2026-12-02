@@ -34,31 +34,30 @@ class MedicineInputList extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        OutlinedButton.icon(
+        TextButton.icon(
           onPressed: onAddMedicine,
-          style: OutlinedButton.styleFrom(
-            backgroundColor: AppColors.surfaceLight,
-            foregroundColor: AppColors.primary,
-            minimumSize: const Size(double.infinity, 52),
+          style: TextButton.styleFrom(
+            backgroundColor: AppColors.tonalBlueBg,
+            foregroundColor: AppColors.heroBlueStart,
+            minimumSize: const Size(double.infinity, 50),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            side: const BorderSide(color: AppColors.primary, width: 1.5),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(14),
             ),
           ),
           icon: const Icon(
             Icons.add_circle_outline_rounded,
-            size: 22,
-            color: AppColors.primary,
+            size: 20,
+            color: AppColors.heroBlueStart,
           ),
           label: const Text(
             'Thêm thuốc vào toa',
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.w600,
-              color: AppColors.primary,
-              height: 1.4,
+              fontSize: 16,
+              fontWeight: FontWeight.w700,
+              color: AppColors.heroBlueStart,
+              height: 1.35,
             ),
           ),
         ),
@@ -135,28 +134,24 @@ class MedicineInputList extends StatelessWidget {
                           children: [
                             if (onEditMedicine != null) ...[
                               Expanded(
-                                child: OutlinedButton.icon(
+                                child: TextButton.icon(
                                   onPressed: () => onEditMedicine!(idx),
-                                  style: OutlinedButton.styleFrom(
-                                    backgroundColor: AppColors.surfaceLight,
-                                    foregroundColor: AppColors.primary,
-                                    minimumSize: const Size(0, 48),
+                                  style: TextButton.styleFrom(
+                                    backgroundColor: AppColors.tonalBlueBg,
+                                    foregroundColor: AppColors.heroBlueStart,
+                                    minimumSize: const Size(0, 46),
                                     padding: const EdgeInsets.symmetric(
                                       horizontal: 12,
                                       vertical: 8,
                                     ),
-                                    side: const BorderSide(
-                                      color: AppColors.primary,
-                                      width: 1.5,
-                                    ),
                                     shape: RoundedRectangleBorder(
-                                      borderRadius: BorderRadius.circular(12),
+                                      borderRadius: BorderRadius.circular(14),
                                     ),
                                   ),
                                   icon: const Icon(
                                     Icons.edit_outlined,
-                                    size: 20,
-                                    color: AppColors.primary,
+                                    size: 18,
+                                    color: AppColors.heroBlueStart,
                                   ),
                                   label: const Text(
                                     'Sửa thuốc',
@@ -164,18 +159,18 @@ class MedicineInputList extends StatelessWidget {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     style: TextStyle(
-                                      fontSize: 16,
-                                      fontWeight: FontWeight.w600,
-                                      color: AppColors.primary,
-                                      height: 1.4,
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.heroBlueStart,
+                                      height: 1.3,
                                     ),
                                   ),
                                 ),
                               ),
-                              const SizedBox(width: 12),
+                              const SizedBox(width: 10),
                             ],
                             Expanded(
-                              child: OutlinedButton.icon(
+                              child: TextButton.icon(
                                 onPressed: () async {
                                   final confirmed =
                                       await SeniorConfirmDialog.show(
@@ -190,20 +185,16 @@ class MedicineInputList extends StatelessWidget {
                                     onRemoveMedicine?.call(idx);
                                   }
                                 },
-                                style: OutlinedButton.styleFrom(
-                                  backgroundColor: AppColors.surfaceLight,
+                                style: TextButton.styleFrom(
+                                  backgroundColor: AppColors.tonalCoralBg,
                                   foregroundColor: AppColors.error,
-                                  minimumSize: const Size(0, 48),
+                                  minimumSize: const Size(0, 46),
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 12,
                                     vertical: 8,
                                   ),
-                                  side: const BorderSide(
-                                    color: AppColors.error,
-                                    width: 1.5,
-                                  ),
                                   shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(12),
+                                    borderRadius: BorderRadius.circular(14),
                                   ),
                                 ),
                                 icon: const Icon(
