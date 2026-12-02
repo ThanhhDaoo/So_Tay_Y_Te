@@ -23,9 +23,11 @@ class ProfileScreen extends StatefulWidget {
   const ProfileScreen({
     super.key,
     this.showBottomNav = true,
+    this.onOpenAssistant,
   });
 
   final bool showBottomNav;
+  final VoidCallback? onOpenAssistant;
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -117,6 +119,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   activeMemberName: activeProfile.fullName,
                   activeAvatarAsset: activeProfile.heroImageAsset,
                   isViewingFamilyMember: !isPrimary,
+                  onOpenAssistant: widget.onOpenAssistant,
                 ),
               ),
               SliverPadding(

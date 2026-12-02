@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../../../core/services/user_session_manager.dart';
 import '../../../../core/theme/app_colors.dart';
-import '../../../common_widgets/layout/app_layout.dart';
 import '../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 import '../../assistant/view/medical_assistant_sheet.dart';
 import '../../home/view/home_screen.dart';
@@ -47,107 +46,33 @@ class _MainShellScreenState extends State<MainShellScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final bottomPadding = MediaQuery.paddingOf(context).bottom;
-    final assistantBottomOffset =
-        _selectedIndex == 1 ? bottomPadding + 148 : bottomPadding + 84;
-
     return Scaffold(
       backgroundColor: AppColors.iceBackground,
       extendBody: true,
-      body: Stack(
+      body: IndexedStack(
+        index: _selectedIndex,
         children: [
-          IndexedStack(
-            index: _selectedIndex,
-            children: [
-              HomeScreen(
-                onSelectMainTab: _onSelectTab,
-                onOpenAssistant: _openAssistant,
-              ),
-              const MedicalDossierScreen(showBottomNav: false),
-              const PrescriptionsScreen(showBottomNav: false),
-              const ProfileScreen(showBottomNav: false),
-            ],
+          HomeScreen(
+            onSelectMainTab: _onSelectTab,
+            onOpenAssistant: _openAssistant,
           ),
-          if (_selectedIndex != 0)
-            AnimatedPositioned(
-              duration: const Duration(milliseconds: 220),
-              curve: Curves.easeOutCubic,
-              right: AppLayoutTokens.screenPadding,
-              bottom: assistantBottomOffset,
-              child: _FloatingAssistantButton(onTap: _openAssistant),
-            ),
+          MedicalDossierScreen(
+            showBottomNav: false,
+            onOpenAssistant: _openAssistant,
+          ),
+          PrescriptionsScreen(
+            showBottomNav: false,
+            onOpenAssistant: _openAssistant,
+          ),
+          ProfileScreen(
+            showBottomNav: false,
+            onOpenAssistant: _openAssistant,
+          ),
         ],
       ),
       bottomNavigationBar: SeniorBottomNavBar(
         selectedIndex: _selectedIndex,
         onSelectTab: _onSelectTab,
-      ),
-    );
-  }
-}
-
-class _FloatingAssistantButton extends StatelessWidget {
-  final VoidCallback onTap;
-
-  const _FloatingAssistantButton({required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: 'Trợ lý Y tế',
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          gradient: const LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              AppColors.heroBlueStart,
-              AppColors.heroBlueEnd,
-            ],
-          ),
-          borderRadius: BorderRadius.circular(999),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x331246A3),
-              blurRadius: 16,
-              offset: Offset(0, 6),
-            ),
-          ],
-        ),
-        child: Material(
-          color: Colors.transparent,
-          borderRadius: BorderRadius.circular(999),
-          child: InkWell(
-            onTap: onTap,
-            borderRadius: BorderRadius.circular(999),
-            child: const Padding(
-              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    Icons.auto_awesome_rounded,
-                    color: Colors.white,
-                    size: 20,
-                  ),
-                  SizedBox(width: 8),
-                  Text(
-                    'Trợ lý AI',
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w600,
-                      height: 1.2,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
       ),
     );
   }

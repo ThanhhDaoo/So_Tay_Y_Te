@@ -5,6 +5,7 @@ import '../../../common_widgets/layout/app_layout.dart';
 import '../../../common_widgets/modern_clinical/clinical_ui_primitives.dart';
 import '../../../common_widgets/senior_40plus/senior_ui_kit.dart';
 import '../../../routes/app_routes.dart';
+import '../../assistant/view/medical_assistant_sheet.dart';
 import '../../emergency_card/view/widgets/ice_bottom_nav_bar.dart';
 import '../../main_shell/view/main_shell_screen.dart';
 import '../viewmodel/prescriptions_state.dart';
@@ -17,15 +18,19 @@ import 'widgets/rx_header.dart';
 import 'widgets/rx_pharmacist_advice_card.dart';
 import 'widgets/rx_quick_actions_row.dart';
 
-/// Màn hình Quản Lý Toa Thuốc & Lịch Uống chuẩn Trợ năng cho người lớn tuổi (45-70 tuổi).
+/// Màn hình Quản Lý Toa Thuốc & Lịch Uống đồng bộ Sapphire Blue:
+/// - Khi chưa có đơn thuốc: gộp thành Empty Hero Card gọn, không lặp thông tin trống 3 lần
+/// - Khi có đơn thuốc: Vòng tiến độ tuân thủ + Lịch từng cữ + Tác vụ nhắc chuông gọn phía dưới.
 class PrescriptionsScreen extends StatefulWidget {
   final bool showBottomNav;
   final PrescriptionsViewModel? viewModel;
+  final VoidCallback? onOpenAssistant;
 
   const PrescriptionsScreen({
     super.key,
     this.showBottomNav = true,
     this.viewModel,
+    this.onOpenAssistant,
   });
 
   @override
@@ -59,9 +64,9 @@ class _PrescriptionsScreenState extends State<PrescriptionsScreen> {
         SnackBar(
           content: Text(
             message,
-            style: const TextStyle(fontSize: 16, height: 1.4),
+            style: const TextStyle(fontSize: 15, height: 1.4),
           ),
-          backgroundColor: AppColors.primary,
+          backgroundColor: AppColors.heroBlueStart,
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -69,13 +74,30 @@ class _PrescriptionsScreenState extends State<PrescriptionsScreen> {
   }
 
   void _onNavTabSelected(int index) {
-    if (index == 1) return;
+    if (index == 2) return;
     Navigator.pushReplacement(
       context,
       MaterialPageRoute(
         builder: (_) => MainShellScreen(initialIndex: index),
       ),
     );
+  }
+
+  void _openOcrModal() {
+    PrescriptionOcrResultModal.show(
+      context,
+      onApplyResult: (result) async {
+        await _viewModel.saveOcrPrescription(result);
+      },
+    );
+  }
+
+  void _openAssistant() {
+    if (widget.onOpenAssistant != null) {
+      widget.onOpenAssistant!();
+    } else {
+      MedicalAssistantSheet.show(context);
+    }
   }
 
   @override
@@ -90,6 +112,7 @@ class _PrescriptionsScreenState extends State<PrescriptionsScreen> {
         final firstDueIndex = state.slots.indexWhere(
           (s) => s.status == DoseSlotStatus.dueSoon,
         );
+        final isEmpty = state.slots.isEmpty;
 
         return AnnotatedRegion<SystemUiOverlayStyle>(
           value: SystemUiOverlayStyle.light,
@@ -100,6 +123,7 @@ class _PrescriptionsScreenState extends State<PrescriptionsScreen> {
                 RxHeader(
                   onProfileTap: () =>
                       Navigator.pushNamed(context, AppRoutes.profile),
+                  onOpenAssistant: _openAssistant,
                 ),
                 Expanded(
                   child: Stack(
@@ -109,137 +133,38 @@ class _PrescriptionsScreenState extends State<PrescriptionsScreen> {
                           AppLayoutTokens.screenPadding,
                           16,
                           AppLayoutTokens.screenPadding,
-                          bottomPadding + (widget.showBottomNav ? 104 : 32),
+                          bottomPadding + (widget.showBottomNav ? 100 : 32),
                         ),
                         children: [
-                          // Cụm 1: Tóm tắt tuân thủ & Thao tác nhanh
-                          RxAdherenceSummaryCard(
-                            dayTitle: state.dayTitle,
-                            planSubtitle: state.planSubtitle,
-                            completedCount: state.completedCount,
-                            totalCount: state.totalCount,
-                            adherencePercent: state.adherencePercent,
-                            nextDoseHighlight: state.nextDoseHighlight,
-                          ),
-                          const SizedBox(height: 14),
-                          RxQuickActionsRow(
-                            emphasizePrimary: firstDueIndex == -1,
-                            onAddPrescription: () =>
-                                Navigator.pushNamed(context, AppRoutes.addRecord),
-                            onScanOcr: () {
-                              PrescriptionOcrResultModal.show(
-                                context,
-                                onApplyResult: (result) async {
-                                  await _viewModel.saveOcrPrescription(result);
-                                },
-                              );
-                            },
-                          ),
-                          const SizedBox(height: 12),
-                          CleanCard(
-                            onTap: _viewModel.testSendInstantReminder,
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 14,
-                            ),
-                            child: const Row(
-                              children: [
-                                PastelIconBadge(
-                                  icon: Icons.notifications_active_rounded,
-                                  iconColor: AppColors.tealAccent,
-                                  backgroundColor: AppColors.tonalTealBg,
-                                  size: 40,
-                                  iconSize: 20,
-                                ),
-                                SizedBox(width: 12),
-                                Expanded(
-                                  child: Text(
-                                    'Bấm để thử chuông báo thức uống thuốc ngay lập tức',
-                                    textAlign: TextAlign.left,
-                                    maxLines: 2,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(
-                                      fontSize: 14.5,
-                                      fontWeight: FontWeight.w600,
-                                      color: AppColors.iceTextNavy,
-                                      height: 1.35,
-                                    ),
-                                  ),
-                                ),
-                                SizedBox(width: 8),
-                                Icon(
-                                  Icons.chevron_right_rounded,
-                                  size: 20,
-                                  color: AppColors.iceTextSlate,
-                                ),
-                              ],
-                            ),
-                          ),
-                          const SizedBox(height: 22),
-
-                          // Cụm 2: Lịch nhắc thuốc hôm nay
-                          Row(
-                            children: [
-                              const Expanded(
-                                child: Text(
-                                  'Lịch nhắc thuốc hôm nay',
-                                  maxLines: 1,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(
-                                    fontSize: 18,
-                                    fontWeight: FontWeight.w700,
-                                    letterSpacing: -0.2,
-                                    color: AppColors.iceTextNavy,
-                                  ),
-                                ),
-                              ),
-                              const SizedBox(width: 8),
-                              ClinicalStatusPill(
-                                label:
-                                    'Ngày ${now.day}/${now.month}/${now.year}',
-                                foregroundColor: AppColors.tealAccent,
-                                backgroundColor: AppColors.tonalTealBg,
-                                icon: Icons.calendar_today_rounded,
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 12),
-                          if (state.slots.isEmpty)
+                          if (isEmpty) ...[
+                            // Trạng thái chưa có đơn thuốc: Gọn 1 khối tập trung + 2 CTA rõ ràng
+                            _buildEmptyHeroCard(now),
+                            const SizedBox(height: 16),
+                            _buildTestReminderCard(),
+                            const SizedBox(height: 12),
                             CleanCard(
-                              padding: const EdgeInsets.all(20),
+                              padding: const EdgeInsets.all(16),
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const PastelIconBadge(
-                                    icon: Icons.notifications_off_outlined,
-                                    iconColor: AppColors.heroBlueStart,
-                                    backgroundColor: AppColors.tonalBlueBg,
-                                    size: 46,
-                                    iconSize: 24,
-                                  ),
-                                  const SizedBox(height: 14),
                                   const Text(
-                                    'Chưa Có Đơn Thuốc Nào',
-                                    textAlign: TextAlign.left,
+                                    'Dọn thông báo nhắc lịch cũ',
                                     style: TextStyle(
-                                      fontSize: 18,
+                                      fontSize: 15.5,
                                       fontWeight: FontWeight.w700,
                                       color: AppColors.iceTextNavy,
-                                      height: 1.3,
                                     ),
                                   ),
-                                  const SizedBox(height: 6),
+                                  const SizedBox(height: 4),
                                   const Text(
-                                    'Bạn chưa có lịch nhắc uống thuốc đang hoạt động. Mọi thông báo nhắc lịch cũ đã được tắt.',
-                                    textAlign: TextAlign.left,
+                                    'Nếu bạn từng đặt lịch nhắc cũ trên thiết bị, chạm để tắt toàn bộ chuông tồn đọng.',
                                     style: TextStyle(
-                                      fontSize: 14.5,
-                                      fontWeight: FontWeight.w400,
+                                      fontSize: 13.5,
                                       color: AppColors.iceTextSlate,
-                                      height: 1.45,
+                                      height: 1.4,
                                     ),
                                   ),
-                                  const SizedBox(height: 16),
+                                  const SizedBox(height: 12),
                                   ClinicalActionButton(
                                     label: 'Hủy sạch chuông thông báo cũ',
                                     icon: Icons.notifications_off_outlined,
@@ -248,12 +173,61 @@ class _PrescriptionsScreenState extends State<PrescriptionsScreen> {
                                   ),
                                 ],
                               ),
-                            )
-                          else
+                            ),
+                          ] else ...[
+                            // Trạng thái đang có đơn thuốc: Dashboard tuân thủ + Lịch từng cữ
+                            RxAdherenceSummaryCard(
+                              dayTitle: state.dayTitle,
+                              planSubtitle: state.planSubtitle,
+                              completedCount: state.completedCount,
+                              totalCount: state.totalCount,
+                              adherencePercent: state.adherencePercent,
+                              nextDoseHighlight: state.nextDoseHighlight,
+                            ),
+                            const SizedBox(height: 14),
+                            RxQuickActionsRow(
+                              emphasizePrimary: firstDueIndex == -1,
+                              onAddPrescription: () => Navigator.pushNamed(
+                                context,
+                                AppRoutes.addRecord,
+                              ),
+                              onScanOcr: _openOcrModal,
+                            ),
+                            const SizedBox(height: 10),
+                            _buildTestReminderCard(),
+                            const SizedBox(height: 20),
+
+                            // Tiêu đề Section gọn — không bị cắt chữ '...'
+                            Row(
+                              crossAxisAlignment: CrossAxisAlignment.center,
+                              children: [
+                                const Expanded(
+                                  child: Text(
+                                    'Lịch nhắc thuốc hôm nay',
+                                    style: TextStyle(
+                                      fontSize: 18,
+                                      fontWeight: FontWeight.w700,
+                                      letterSpacing: -0.2,
+                                      color: AppColors.iceTextNavy,
+                                    ),
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                ClinicalStatusPill(
+                                  label: '${now.day}/${now.month}',
+                                  foregroundColor: AppColors.heroBlueStart,
+                                  backgroundColor: AppColors.tonalBlueBg,
+                                  icon: Icons.calendar_today_rounded,
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 12),
                             Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                for (int i = 0; i < state.slots.length; i++) ...[
+                                for (int i = 0;
+                                    i < state.slots.length;
+                                    i++) ...[
                                   RxDoseSlotCard(
                                     slot: state.slots[i],
                                     emphasizePrimary: i == firstDueIndex,
@@ -269,21 +243,21 @@ class _PrescriptionsScreenState extends State<PrescriptionsScreen> {
                                 ],
                               ],
                             ),
-                          const SizedBox(height: 22),
+                            const SizedBox(height: 20),
 
-                          // Cụm 3: Đơn thuốc đang điều trị
-                          if (state.activePlan != null)
-                            RxActivePlanCard(
-                              plan: state.activePlan!,
-                              pharmacistAdvice: state.pharmacistAdvice,
-                              onDetailTap: () => _viewModel.notifyUser(
-                                'Đang xem chi tiết đơn thuốc: ${state.activePlan!.title}',
+                            if (state.activePlan != null)
+                              RxActivePlanCard(
+                                plan: state.activePlan!,
+                                pharmacistAdvice: state.pharmacistAdvice,
+                                onDetailTap: () => _viewModel.notifyUser(
+                                  'Đang xem chi tiết đơn thuốc: ${state.activePlan!.title}',
+                                ),
+                              )
+                            else if (state.pharmacistAdvice != null)
+                              RxPharmacistAdviceCard(
+                                advice: state.pharmacistAdvice!,
                               ),
-                            )
-                          else if (state.pharmacistAdvice != null)
-                            RxPharmacistAdviceCard(
-                              advice: state.pharmacistAdvice!,
-                            ),
+                          ],
                         ],
                       ),
                       if (widget.showBottomNav)
@@ -304,6 +278,117 @@ class _PrescriptionsScreenState extends State<PrescriptionsScreen> {
           ),
         );
       },
+    );
+  }
+
+  Widget _buildEmptyHeroCard(DateTime now) {
+    return CleanCard(
+      padding: const EdgeInsets.all(20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 52,
+                height: 52,
+                decoration: BoxDecoration(
+                  color: AppColors.tonalBlueBg,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                alignment: Alignment.center,
+                child: const Icon(
+                  Icons.medication_rounded,
+                  size: 28,
+                  color: AppColors.heroBlueStart,
+                ),
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'Hôm nay, ${now.day}/${now.month}/${now.year}',
+                      style: const TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.heroBlueStart,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    const Text(
+                      'Chưa Có Đơn Thuốc Nào',
+                      style: TextStyle(
+                        fontSize: 18.5,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: -0.2,
+                        color: AppColors.iceTextNavy,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          const Text(
+            'Thêm toa thuốc mới hoặc chụp ảnh đơn thuốc bác sĩ để app tự động chia cữ Sáng • Trưa • Tối và nhắc uống đúng giờ.',
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w400,
+              color: AppColors.iceTextSlate,
+              height: 1.45,
+            ),
+          ),
+          const SizedBox(height: 18),
+          RxQuickActionsRow(
+            emphasizePrimary: true,
+            onAddPrescription: () =>
+                Navigator.pushNamed(context, AppRoutes.addRecord),
+            onScanOcr: _openOcrModal,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTestReminderCard() {
+    return CleanCard(
+      onTap: _viewModel.testSendInstantReminder,
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      child: const Row(
+        children: [
+          PastelIconBadge(
+            icon: Icons.notifications_active_rounded,
+            iconColor: AppColors.heroBlueStart,
+            backgroundColor: AppColors.tonalBlueBg,
+            size: 40,
+            iconSize: 20,
+          ),
+          SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              'Bấm để thử chuông báo thức uống thuốc ngay lập tức',
+              textAlign: TextAlign.left,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                color: AppColors.iceTextNavy,
+                height: 1.35,
+              ),
+            ),
+          ),
+          SizedBox(width: 8),
+          Icon(
+            Icons.chevron_right_rounded,
+            size: 20,
+            color: AppColors.iceTextSlate,
+          ),
+        ],
+      ),
     );
   }
 }

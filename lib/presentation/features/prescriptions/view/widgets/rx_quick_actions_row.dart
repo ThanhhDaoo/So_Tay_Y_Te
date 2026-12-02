@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../common_widgets/modern_clinical/clinical_ui_primitives.dart';
 
-/// Hai nút thao tác nhanh xếp 2 cột cân đối, không viền 1.5px cứng, chống tràn ở 360px.
+/// Hai nút thao tác nhanh đồng bộ Sapphire Blue + Soft Tonal, chữ vừa vặn 1-2 dòng gọn gàng.
 class RxQuickActionsRow extends StatelessWidget {
   final VoidCallback onAddPrescription;
   final VoidCallback onScanOcr;
@@ -27,14 +27,14 @@ class RxQuickActionsRow extends StatelessWidget {
               icon: Icons.add_circle_outline_rounded,
               isPrimary: emphasizePrimary,
               backgroundColor: emphasizePrimary
-                  ? AppColors.tealAccent
-                  : AppColors.tonalTealBg,
+                  ? AppColors.heroBlueStart
+                  : AppColors.tonalBlueBg,
               foregroundColor:
-                  emphasizePrimary ? Colors.white : AppColors.tealAccent,
+                  emphasizePrimary ? Colors.white : AppColors.heroBlueStart,
               onPressed: onAddPrescription,
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 10),
           Expanded(
             child: ClinicalActionButton(
               label: 'Quét toa thuốc (OCR)',
