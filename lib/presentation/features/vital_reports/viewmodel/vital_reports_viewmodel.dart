@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'dart:io';
+import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
 import '../../../../core/database/database_helper.dart';
 import '../../../../core/di/injection_container.dart';
@@ -703,14 +705,96 @@ class VitalReportsViewModel extends ChangeNotifier {
               : 'Chưa cập nhật bác sĩ',
         );
         _recomputeChartFromEvents();
+        _recomputeRealMonitoringSummary();
       } else if (_cachedVitalLogs.isNotEmpty) {
         _hasLoadedFromBackend = true;
         _recomputeChartFromEvents();
+        _recomputeRealMonitoringSummary();
+      } else if (_patientProfile != null) {
+        _recomputeRealMonitoringSummary();
       }
     } catch (e) {
       debugPrint('[VitalReportsViewModel] loadClinicalData error: $e');
     }
     notifyListeners();
+  }
+
+  /// Tính độ tuân thủ đo, tần suất, khung giờ thực tế và mã kiểm chứng SHA-256 động theo hồ sơ thật.
+  void _recomputeRealMonitoringSummary() {
+    final now = DateTime.now();
+    final cutoff30 = now.subtract(const Duration(days: 30));
+    final cutoff7 = now.subtract(const Duration(days: 7));
+
+    final measuredTimestamps = <DateTime>[];
+    final distinctDays30 = <String>{};
+    final distinctDays7 = <String>{};
+
+    for (final log in _cachedVitalLogs) {
+      if (log.measuredAt.isAfter(cutoff30)) {
+        measuredTimestamps.add(log.measuredAt);
+        distinctDays30.add(log.dateKey);
+        if (log.measuredAt.isAfter(cutoff7)) {
+          distinctDays7.add(log.dateKey);
+        }
+      }
+    }
+    for (final ev in _cachedEvents) {
+      final hasVital = (ev.bloodPressure?.isNotEmpty ?? false) ||
+          (ev.heartRate?.isNotEmpty ?? false) ||
+          (ev.bloodGlucose?.isNotEmpty ?? false) ||
+          (ev.weight?.isNotEmpty ?? false);
+      if (hasVital && ev.date.isAfter(cutoff30)) {
+        measuredTimestamps.add(ev.date);
+        final key = DailyVitalLog.formatDateKey(ev.date);
+        distinctDays30.add(key);
+        if (ev.date.isAfter(cutoff7)) {
+          distinctDays7.add(key);
+        }
+      }
+    }
+
+    String compliance;
+    String freqLabel;
+    String scheduleLabel;
+
+    if (measuredTimestamps.isEmpty) {
+      compliance = '0%';
+      freqLabel = 'Chưa có lịch sử đo';
+      scheduleLabel = 'Bấm "Ghi nhận chỉ số mới" để bắt đầu';
+    } else {
+      final pct = ((distinctDays7.length / 7.0) * 100).round().clamp(1, 100);
+      compliance = '$pct%';
+      freqLabel =
+          '${measuredTimestamps.length} lần đo • ${distinctDays30.length} ngày (30 ngày qua)';
+
+      measuredTimestamps.sort((a, b) {
+        final minA = a.hour * 60 + a.minute;
+        final minB = b.hour * 60 + b.minute;
+        return minA.compareTo(minB);
+      });
+      String fmtTime(DateTime d) =>
+          '${d.hour.toString().padLeft(2, '0')}:${d.minute.toString().padLeft(2, '0')}';
+
+      final first = measuredTimestamps.first;
+      final last = measuredTimestamps.last;
+      if (measuredTimestamps.length == 1 || fmtTime(first) == fmtTime(last)) {
+        scheduleLabel = 'Thường đo lúc ${fmtTime(first)}';
+      } else {
+        scheduleLabel = 'Sớm nhất (${fmtTime(first)}) • Muộn nhất (${fmtTime(last)})';
+      }
+    }
+
+    final hashPayload =
+        '${_state.patientName}|${_state.dossierCode}|${_state.latestValue}|${_state.recentEncounters.length}|${_state.activePrescriptions.length}|${measuredTimestamps.length}';
+    final digest = sha256.convert(utf8.encode(hashPayload)).toString();
+    final sig = 'SHA256: ${digest.substring(0, 6)}...${digest.substring(digest.length - 4)}';
+
+    _state = _state.copyWith(
+      compliancePercent: compliance,
+      monitoringFrequency: freqLabel,
+      monitoringSchedule: scheduleLabel,
+      signatureSha256: sig,
+    );
   }
 
   /// Lưu trực tiếp số đo Huyết áp & Nhịp tim vào nhật ký sinh hiệu.

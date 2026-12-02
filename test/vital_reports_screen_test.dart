@@ -282,6 +282,12 @@ void main() {
     await vm.recordWeightAndHeight(weightKg: 60.0, heightCm: 165);
     expect(vm.state.latestValue, '22.0'); // 60 / (1.65^2) = 22.0
     expect(vm.state.latestClassification, 'Cân đối (WHO)');
+
+    // 4. Tuân thủ, tần suất, lịch đo & chữ ký SHA-256 đều được tính từ dữ liệu thật (không dùng '96%' / 'SHA256: 7f8a9...b401')
+    expect(vm.state.compliancePercent, isNot('96%'));
+    expect(vm.state.monitoringFrequency, contains('lần đo'));
+    expect(vm.state.signatureSha256, isNot('SHA256: 7f8a9...b401'));
+    expect(vm.state.signatureSha256, startsWith('SHA256: '));
   });
 
   test('VideoPlayerDetailScreen extracts YouTube IDs & detects direct video URLs', () {

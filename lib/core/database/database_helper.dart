@@ -556,91 +556,15 @@ class AppDatabaseHelper implements DatabaseHelper {
     try {
       final nowIso = DateTime.now().toIso8601String();
 
-      // 1. Seed mẫu số đo huyết áp ngày hôm qua nếu bảng trống để hiển thị ngay so sánh Hôm qua vs Hôm nay
-      final vitalsCount = Sqflite.firstIntValue(
-            await db.rawQuery('SELECT COUNT(*) FROM daily_vitals_logs'),
-          ) ??
-          0;
-      if (vitalsCount == 0) {
-        final yesterday = DateTime.now().subtract(const Duration(days: 1));
-        final yKey =
-            '${yesterday.year}-${yesterday.month.toString().padLeft(2, '0')}-${yesterday.day.toString().padLeft(2, '0')}';
-        await db.insert('daily_vitals_logs', {
-          'id': 'seed_bp_yesterday_primary',
-          'user_id': 'seed',
-          'member_id': 'primary',
-          'date_key': yKey,
-          'measured_at': DateTime(yesterday.year, yesterday.month, yesterday.day, 7, 30)
-              .toIso8601String(),
-          'systolic': 126,
-          'diastolic': 82,
-          'heart_rate': 74,
-          'status_level': 'normal',
-          'source': 'manual',
-          'note': 'Đo buổi sáng trước bữa ăn',
-        });
-      }
-
-      // 2. Seed Danh bạ Bác sĩ đã khám
-      final docCount = Sqflite.firstIntValue(
-            await db.rawQuery('SELECT COUNT(*) FROM my_doctors'),
-          ) ??
-          0;
-      if (docCount == 0) {
-        final sampleDoctors = [
-          {
-            'id': 'doc_seed_cardiology_01',
-            'user_id': 'seed',
-            'member_id': 'all',
-            'full_name': 'PGS.TS.BS Nguyễn Hoàng Việt',
-            'specialty': 'Tim mạch & Huyết áp người cao tuổi',
-            'hospital_name': 'Bệnh viện Đại học Y Dược - Khoa Tim Mạch',
-            'phone_number': '0903128456',
-            'avatar_path': 'assets/images/img_profile_bo_hai.png',
-            'last_visit_date': '15/10/2026',
-            'last_visit_note':
-                'Huyết áp kiểm soát tốt với Amlodipin 5mg. Duy trì ăn nhạt, đi bộ 20 phút mỗi chiều, hẹn tái khám sau 3 tháng.',
-            'is_primary_doctor': 1,
-            'created_at': nowIso,
-            'updated_at': nowIso,
-          },
-          {
-            'id': 'doc_seed_ortho_02',
-            'user_id': 'seed',
-            'member_id': 'all',
-            'full_name': 'BS.CKII Trần Thu Hà',
-            'specialty': 'Cơ xương khớp & Phục hồi chức năng',
-            'hospital_name': 'Bệnh viện Chợ Rẫy - Phòng khám Chuyên gia',
-            'phone_number': '0918456789',
-            'avatar_path': 'assets/images/img_profile_thu_trang.png',
-            'last_visit_date': '02/09/2026',
-            'last_visit_note':
-                'Thoái hóa nhẹ khớp gối hai bên. Hạn chế leo cầu thang cao, bổ sung Glucosamine & tập co duỗi khớp tại giường buổi sáng.',
-            'is_primary_doctor': 0,
-            'created_at': nowIso,
-            'updated_at': nowIso,
-          },
-          {
-            'id': 'doc_seed_general_03',
-            'user_id': 'seed',
-            'member_id': 'all',
-            'full_name': 'ThS.BS Lê Minh Quân',
-            'specialty': 'Nội tiết - Đái tháo đường & Dinh dưỡng',
-            'hospital_name': 'Bệnh viện Đa khoa Tâm Anh',
-            'phone_number': '0987654321',
-            'avatar_path': 'assets/images/img_patient_avatar.png',
-            'last_visit_date': '18/07/2026',
-            'last_visit_note':
-                'Đường huyết lúc đói và mỡ máu ổn định. Tăng cường cá biển, rau xanh đậm, giảm tinh bột trắng buổi tối.',
-            'is_primary_doctor': 0,
-            'created_at': nowIso,
-            'updated_at': nowIso,
-          },
-        ];
-        for (final doc in sampleDoctors) {
-          await db.insert('my_doctors', doc);
-        }
-      }
+      // 1. Dọn bỏ dữ liệu mẫu giả cũ (huyết áp hôm qua & 3 bác sĩ seed sẵn) để người dùng mới bắt đầu từ dữ liệu thật sạch sẽ
+      await db.delete(
+        'daily_vitals_logs',
+        where: "id = 'seed_bp_yesterday_primary' AND user_id = 'seed'",
+      );
+      await db.delete(
+        'my_doctors',
+        where: "id LIKE 'doc_seed_%' AND user_id = 'seed'",
+      );
 
       // 3. Seed Kho Video sức khỏe người cao tuổi
       final videoCount = Sqflite.firstIntValue(
