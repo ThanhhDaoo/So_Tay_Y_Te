@@ -184,16 +184,16 @@ class _AppLockScreenState extends State<AppLockScreen> {
           shadowColor: const Color(0x1A1E293B),
           insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(24),
           ),
           title: const Text(
             'Mở Khóa Bằng Mật Khẩu Hồ Sơ',
             textAlign: TextAlign.left,
             style: TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w600,
+              fontSize: 19,
+              fontWeight: FontWeight.w700,
               color: AppColors.iceTextNavy,
-              height: 1.4,
+              height: 1.35,
             ),
           ),
           content: SingleChildScrollView(
@@ -205,7 +205,7 @@ class _AppLockScreenState extends State<AppLockScreen> {
                   'Nhập mật khẩu đăng nhập tài khoản hiện tại để mở khóa hoặc đăng xuất về màn hình chính.',
                   textAlign: TextAlign.left,
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: 15,
                     color: AppColors.iceTextSlate,
                     height: 1.45,
                   ),
@@ -215,34 +215,34 @@ class _AppLockScreenState extends State<AppLockScreen> {
                   controller: pwdCtrl,
                   obscureText: true,
                   style: const TextStyle(
-                    fontSize: 17,
+                    fontSize: 16,
                     color: AppColors.iceTextNavy,
                   ),
                   decoration: InputDecoration(
                     labelText: 'Mật khẩu tài khoản',
-                    labelStyle: const TextStyle(fontSize: 16),
+                    labelStyle: const TextStyle(fontSize: 15),
                     errorText: dialogErr,
-                    errorStyle: const TextStyle(fontSize: 14),
+                    errorStyle: const TextStyle(fontSize: 13.5),
                     filled: true,
-                    fillColor: AppColors.surfaceLight,
+                    fillColor: AppColors.iceBackground,
                     border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(14),
                       borderSide: const BorderSide(
-                        color: AppColors.checkboxBorder,
-                        width: 1.5,
+                        color: AppColors.divider,
+                        width: 1,
                       ),
                     ),
                     enabledBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(14),
                       borderSide: const BorderSide(
-                        color: AppColors.checkboxBorder,
-                        width: 1.5,
+                        color: AppColors.divider,
+                        width: 1,
                       ),
                     ),
                     focusedBorder: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(14),
                       borderSide: const BorderSide(
-                        color: AppColors.primary,
+                        color: AppColors.heroBlueStart,
                         width: 1.5,
                       ),
                     ),
@@ -257,12 +257,12 @@ class _AppLockScreenState extends State<AppLockScreen> {
               children: [
                 ElevatedButton(
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: AppColors.primary,
+                    backgroundColor: AppColors.heroBlueStart,
                     foregroundColor: Colors.white,
                     elevation: 0,
-                    minimumSize: const Size(double.infinity, 52),
+                    minimumSize: const Size(double.infinity, 50),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(14),
                     ),
                   ),
                   onPressed: submitting
@@ -289,41 +289,33 @@ class _AppLockScreenState extends State<AppLockScreen> {
                         },
                   child: const Text(
                     'Mở khóa ngay',
-                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600),
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700),
                   ),
                 ),
-                const SizedBox(height: 12),
-                OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    backgroundColor: AppColors.surfaceLight,
+                const SizedBox(height: 10),
+                TextButton(
+                  style: TextButton.styleFrom(
+                    backgroundColor: AppColors.iceBackground,
                     foregroundColor: AppColors.iceTextNavy,
                     minimumSize: const Size(double.infinity, 48),
-                    side: const BorderSide(
-                      color: AppColors.checkboxBorder,
-                      width: 1.5,
-                    ),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(14),
                     ),
                   ),
                   onPressed: () => Navigator.pop(ctx),
                   child: const Text(
                     'Đóng lại',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
                   ),
                 ),
-                const SizedBox(height: 12),
-                OutlinedButton.icon(
-                  style: OutlinedButton.styleFrom(
-                    backgroundColor: AppColors.surfaceLight,
+                const SizedBox(height: 10),
+                TextButton.icon(
+                  style: TextButton.styleFrom(
+                    backgroundColor: AppColors.tonalCoralBg,
                     foregroundColor: AppColors.error,
                     minimumSize: const Size(double.infinity, 48),
-                    side: const BorderSide(
-                      color: AppColors.error,
-                      width: 1.5,
-                    ),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(14),
                     ),
                   ),
                   onPressed: () async {
@@ -373,12 +365,12 @@ class _AppLockScreenState extends State<AppLockScreen> {
                   children: [
                     PastelIconBadge(
                       icon: Icons.lock_rounded,
-                      iconColor: AppColors.primary,
-                      backgroundColor: AppColors.iceAccentCream,
+                      iconColor: AppColors.heroBlueStart,
+                      backgroundColor: AppColors.tonalBlueBg,
                       size: 48,
                       iconSize: 24,
                     ),
-                    SizedBox(width: 16),
+                    SizedBox(width: 14),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -387,21 +379,21 @@ class _AppLockScreenState extends State<AppLockScreen> {
                             'Sổ Tay Y Tế',
                             textAlign: TextAlign.left,
                             style: TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.w600,
+                              fontSize: 22,
+                              fontWeight: FontWeight.w700,
                               color: AppColors.iceTextNavy,
-                              height: 1.4,
+                              height: 1.3,
                             ),
                           ),
-                          SizedBox(height: 4),
+                          SizedBox(height: 3),
                           Text(
                             'Hồ sơ sức khỏe đang được khóa bảo vệ',
                             textAlign: TextAlign.left,
                             style: TextStyle(
-                              fontSize: 16,
+                              fontSize: 14.5,
                               fontWeight: FontWeight.w400,
                               color: AppColors.iceTextSlate,
-                              height: 1.45,
+                              height: 1.4,
                             ),
                           ),
                         ],
@@ -409,68 +401,89 @@ class _AppLockScreenState extends State<AppLockScreen> {
                     ),
                   ],
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 20),
 
-                // PIN Indicators (6 dots)
+                // PIN Indicators (6 ô Soft Tonal đồng bộ)
                 CleanCard(
-                  padding: const EdgeInsets.all(AppLayoutTokens.cardPadding),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 18,
+                  ),
                   child: Column(
                     children: [
                       const Text(
                         'Nhập mã PIN 6 chữ số để mở khóa',
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w500,
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
                           color: AppColors.iceTextSlate,
-                          height: 1.4,
+                          height: 1.35,
                         ),
                       ),
-                      const SizedBox(height: 16),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: List.generate(6, (index) {
-                          final isFilled = index < _pin.length;
-                          return AnimatedContainer(
-                            duration: const Duration(milliseconds: 160),
-                            margin: const EdgeInsets.symmetric(horizontal: 8),
-                            width: 18,
-                            height: 18,
-                            decoration: BoxDecoration(
-                              color: isFilled
-                                  ? AppColors.primary
-                                  : AppColors.surfaceLight,
-                              shape: BoxShape.circle,
-                              border: Border.all(
+                      const SizedBox(height: 14),
+                      FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: List.generate(6, (index) {
+                            final isFilled = index < _pin.length;
+                            final isCurrent = index == _pin.length;
+                            return AnimatedContainer(
+                              duration: const Duration(milliseconds: 150),
+                              margin: const EdgeInsets.symmetric(horizontal: 5),
+                              width: 42,
+                              height: 48,
+                              decoration: BoxDecoration(
                                 color: isFilled
-                                    ? AppColors.primary
-                                    : AppColors.checkboxBorder,
-                                width: 1.5,
+                                    ? AppColors.tonalBlueBg
+                                    : AppColors.iceBackground,
+                                borderRadius: BorderRadius.circular(14),
+                                border: isCurrent
+                                    ? Border.all(
+                                        color: AppColors.heroBlueStart,
+                                        width: 1.5,
+                                      )
+                                    : null,
                               ),
-                            ),
-                          );
-                        }),
+                              alignment: Alignment.center,
+                              child: AnimatedContainer(
+                                duration: const Duration(milliseconds: 150),
+                                width: isFilled ? 12 : 8,
+                                height: isFilled ? 12 : 8,
+                                decoration: BoxDecoration(
+                                  color: isFilled
+                                      ? AppColors.heroBlueStart
+                                      : AppColors.divider,
+                                  shape: BoxShape.circle,
+                                ),
+                              ),
+                            );
+                          }),
+                        ),
                       ),
                     ],
                   ),
                 ),
 
                 if (_errorMessage != null) ...[
-                  const SizedBox(height: 16),
+                  const SizedBox(height: 14),
                   Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.all(12),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 11,
+                    ),
                     decoration: BoxDecoration(
-                      color: AppColors.iceDangerBg,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: AppColors.error, width: 1.5),
+                      color: AppColors.tonalCoralBg,
+                      borderRadius: BorderRadius.circular(14),
                     ),
                     child: Text(
                       _errorMessage!,
                       textAlign: TextAlign.left,
                       style: const TextStyle(
                         color: AppColors.error,
-                        fontSize: 16,
+                        fontSize: 14.5,
                         fontWeight: FontWeight.w600,
                         height: 1.4,
                       ),
@@ -478,7 +491,7 @@ class _AppLockScreenState extends State<AppLockScreen> {
                   ),
                 ],
 
-                const SizedBox(height: 24),
+                const SizedBox(height: 20),
 
                 // Numeric Keypad
                 Opacity(
@@ -486,71 +499,63 @@ class _AppLockScreenState extends State<AppLockScreen> {
                   child: _buildKeypad(),
                 ),
 
-                const SizedBox(height: 24),
+                const SizedBox(height: 20),
 
-                // Emergency ICE Card Shortcut (Outlined, 52px)
+                // Emergency ICE Card Shortcut (Soft Coral Tonal)
                 SizedBox(
                   width: double.infinity,
-                  height: 52,
-                  child: OutlinedButton.icon(
+                  height: 50,
+                  child: TextButton.icon(
                     onPressed: () {
                       Navigator.of(context).pushNamed(
                         AppRoutes.emergencyCard,
                         arguments: true,
                       );
                     },
-                    style: OutlinedButton.styleFrom(
-                      backgroundColor: AppColors.surfaceLight,
+                    style: TextButton.styleFrom(
+                      backgroundColor: AppColors.tonalCoralBg,
                       foregroundColor: AppColors.error,
-                      side: const BorderSide(
-                        color: AppColors.error,
-                        width: 1.5,
-                      ),
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(14),
                       ),
                     ),
                     icon: const Icon(
                       Icons.emergency_rounded,
                       color: AppColors.error,
-                      size: 22,
+                      size: 20,
                     ),
                     label: const Text(
                       'Mở Thẻ Cấp Cứu Khẩn Cấp (ICE)',
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         color: AppColors.error,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w600,
-                        height: 1.4,
+                        fontSize: 15,
+                        fontWeight: FontWeight.w700,
+                        height: 1.35,
                       ),
                     ),
                   ),
                 ),
 
-                const SizedBox(height: 12),
+                const SizedBox(height: 10),
 
-                // Fallback Password / Logout Shortcut (Outlined, 52px)
+                // Fallback Password / Logout Shortcut (Soft Blue Tonal)
                 SizedBox(
                   width: double.infinity,
-                  height: 52,
-                  child: OutlinedButton.icon(
+                  height: 50,
+                  child: TextButton.icon(
                     onPressed: _showPasswordUnlockDialog,
-                    style: OutlinedButton.styleFrom(
-                      backgroundColor: AppColors.surfaceLight,
-                      foregroundColor: AppColors.iceTextNavy,
-                      side: const BorderSide(
-                        color: AppColors.checkboxBorder,
-                        width: 1.5,
-                      ),
+                    style: TextButton.styleFrom(
+                      backgroundColor: AppColors.tonalBlueBg,
+                      foregroundColor: AppColors.heroBlueStart,
                       shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
+                        borderRadius: BorderRadius.circular(14),
                       ),
                     ),
                     icon: const Icon(
                       Icons.password_rounded,
-                      size: 20,
-                      color: AppColors.primary,
+                      size: 19,
+                      color: AppColors.heroBlueStart,
                     ),
                     label: Text(
                       _hasPinConfigured
@@ -560,9 +565,9 @@ class _AppLockScreenState extends State<AppLockScreen> {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
-                        fontSize: 15,
+                        fontSize: 14.5,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.iceTextNavy,
+                        color: AppColors.heroBlueStart,
                         height: 1.35,
                       ),
                     ),
@@ -615,18 +620,20 @@ class _AppLockScreenState extends State<AppLockScreen> {
               child: _buildActionButton(
                 icon: Icons.fingerprint_rounded,
                 label: 'Face ID',
-                color: AppColors.primary,
+                color: AppColors.heroBlueStart,
+                backgroundColor: AppColors.tonalBlueBg,
                 onTap: _attemptBiometricAuth,
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 10),
             Expanded(child: _buildKeypadButton('0')),
-            const SizedBox(width: 12),
+            const SizedBox(width: 10),
             Expanded(
               child: _buildActionButton(
                 icon: Icons.backspace_outlined,
                 label: 'Xóa',
                 color: AppColors.iceTextNavy,
+                backgroundColor: AppColors.surfaceLight,
                 onTap: _onDelete,
               ),
             ),
@@ -637,30 +644,30 @@ class _AppLockScreenState extends State<AppLockScreen> {
   }
 
   Widget _buildKeypadButton(String text) {
-    return Material(
-      color: AppColors.surfaceLight,
-      borderRadius: BorderRadius.circular(12),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: _lockoutRemainingSeconds > 0 ? null : () => _onKeyPress(text),
-        child: Container(
-          height: 64,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: AppColors.checkboxBorder,
-              width: 1.5,
-            ),
-          ),
-          child: Text(
-            text,
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              fontSize: 28,
-              fontWeight: FontWeight.w700,
-              color: AppColors.iceTextNavy,
-              fontFeatures: [FontFeature.tabularFigures()],
+    return Container(
+      height: 58,
+      decoration: BoxDecoration(
+        color: AppColors.surfaceLight,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: AppColors.softCardShadow,
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          splashColor: AppColors.tonalBlueBg,
+          onTap: _lockoutRemainingSeconds > 0 ? null : () => _onKeyPress(text),
+          child: Center(
+            child: Text(
+              text,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 26,
+                fontWeight: FontWeight.w700,
+                color: AppColors.iceTextNavy,
+                fontFeatures: [FontFeature.tabularFigures()],
+              ),
             ),
           ),
         ),
@@ -672,40 +679,40 @@ class _AppLockScreenState extends State<AppLockScreen> {
     required IconData icon,
     required String label,
     required Color color,
+    required Color backgroundColor,
     required VoidCallback onTap,
   }) {
-    return Material(
-      color: AppColors.surfaceLight,
-      borderRadius: BorderRadius.circular(12),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: onTap,
-        child: Container(
-          height: 64,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: AppColors.checkboxBorder,
-              width: 1.5,
-            ),
-          ),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(icon, color: color, size: 24),
-              const SizedBox(height: 2),
-              Text(
-                label,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: color,
-                  height: 1.2,
+    return Container(
+      height: 58,
+      decoration: BoxDecoration(
+        color: backgroundColor,
+        borderRadius: BorderRadius.circular(16),
+        boxShadow: AppColors.softCardShadow,
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
+          onTap: onTap,
+          child: Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(icon, color: color, size: 22),
+                const SizedBox(height: 2),
+                Text(
+                  label,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: color,
+                    height: 1.2,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

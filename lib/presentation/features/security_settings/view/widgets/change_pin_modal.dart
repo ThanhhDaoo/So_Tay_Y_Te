@@ -129,118 +129,180 @@ class _ChangePinModalState extends State<ChangePinModal> {
 
     return Container(
       decoration: const BoxDecoration(
-        color: AppColors.iceBackground,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+        color: AppColors.surfaceLight,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
       ),
       padding: EdgeInsets.fromLTRB(
         AppLayoutTokens.screenPadding,
-        16,
+        12,
         AppLayoutTokens.screenPadding,
-        24 + bottomPadding,
+        20 + bottomPadding,
       ),
       child: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            Center(
+              child: Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: AppColors.divider,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
             Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Expanded(
-                  child: Text(
-                    title,
-                    textAlign: TextAlign.left,
-                    style: const TextStyle(
-                      fontSize: 20,
-                      fontWeight: FontWeight.w600,
-                      color: AppColors.iceTextNavy,
-                      height: 1.4,
-                    ),
+                Container(
+                  width: 42,
+                  height: 42,
+                  decoration: BoxDecoration(
+                    color: AppColors.tonalBlueBg,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  alignment: Alignment.center,
+                  child: const Icon(
+                    Icons.lock_outline_rounded,
+                    size: 21,
+                    color: AppColors.heroBlueStart,
                   ),
                 ),
                 const SizedBox(width: 12),
-                OutlinedButton.icon(
-                  onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.close_rounded, size: 20),
-                  label: const Text(
-                    'Đóng',
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        title,
+                        textAlign: TextAlign.left,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 18.5,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.iceTextNavy,
+                          height: 1.3,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle,
+                        textAlign: TextAlign.left,
+                        style: const TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w400,
+                          color: AppColors.iceTextSlate,
+                          height: 1.35,
+                        ),
+                      ),
+                    ],
                   ),
-                  style: OutlinedButton.styleFrom(
-                    backgroundColor: AppColors.surfaceLight,
-                    foregroundColor: AppColors.iceTextNavy,
-                    minimumSize: const Size(92, 48),
-                    side: const BorderSide(
-                      color: AppColors.checkboxBorder,
-                      width: 1.5,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                ),
+                const SizedBox(width: 10),
+                Material(
+                  color: AppColors.iceBackground,
+                  shape: const CircleBorder(),
+                  child: InkWell(
+                    onTap: () => Navigator.pop(context),
+                    customBorder: const CircleBorder(),
+                    child: const SizedBox(
+                      width: 36,
+                      height: 36,
+                      child: Icon(
+                        Icons.close_rounded,
+                        size: 20,
+                        color: AppColors.iceTextSlate,
+                      ),
                     ),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 8),
-            Text(
-              subtitle,
-              textAlign: TextAlign.left,
-              style: const TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w400,
-                color: AppColors.iceTextSlate,
-                height: 1.45,
+            const SizedBox(height: 22),
+
+            // 6 ô nhập PIN chuẩn Soft Tonal Banking / Long Châu
+            Center(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: List.generate(6, (index) {
+                    final isFilled = index < _pin.length;
+                    final isCurrent = index == _pin.length;
+                    return AnimatedContainer(
+                      duration: const Duration(milliseconds: 150),
+                      margin: const EdgeInsets.symmetric(horizontal: 5),
+                      width: 42,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: isFilled
+                            ? AppColors.tonalBlueBg
+                            : AppColors.iceBackground,
+                        borderRadius: BorderRadius.circular(14),
+                        border: isCurrent
+                            ? Border.all(
+                                color: AppColors.heroBlueStart,
+                                width: 1.5,
+                              )
+                            : null,
+                      ),
+                      alignment: Alignment.center,
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 150),
+                        width: isFilled ? 12 : 8,
+                        height: isFilled ? 12 : 8,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: isFilled
+                              ? AppColors.heroBlueStart
+                              : AppColors.divider,
+                        ),
+                      ),
+                    );
+                  }),
+                ),
               ),
             ),
-            const SizedBox(height: 24),
-
-            // 6 PIN dots
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(6, (index) {
-                final isFilled = index < _pin.length;
-                return Container(
-                  margin: const EdgeInsets.symmetric(horizontal: 8),
-                  width: 18,
-                  height: 18,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: isFilled ? AppColors.primary : AppColors.surfaceLight,
-                    border: Border.all(
-                      color: isFilled
-                          ? AppColors.primary
-                          : AppColors.checkboxBorder,
-                      width: 1.5,
-                    ),
-                  ),
-                );
-              }),
-            ),
             if (_errorText != null) ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: 14),
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 decoration: BoxDecoration(
-                  color: AppColors.iceDangerBg,
+                  color: AppColors.tonalCoralBg,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppColors.error, width: 1.5),
                 ),
-                child: Text(
-                  _errorText!,
-                  textAlign: TextAlign.left,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.error,
-                    height: 1.4,
-                  ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.error_outline_rounded,
+                      size: 18,
+                      color: AppColors.error,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        _errorText!,
+                        textAlign: TextAlign.left,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.error,
+                          height: 1.35,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
-            const SizedBox(height: 24),
+            const SizedBox(height: 22),
 
-            // Keypad (centered inside buttons)
+            // Bàn phím số Soft Tonal gọn sạch, bỏ viền thô
             for (final row in [
               ['1', '2', '3'],
               ['4', '5', '6'],
@@ -250,14 +312,14 @@ class _ChangePinModalState extends State<ChangePinModal> {
               Row(
                 children: [
                   for (int i = 0; i < row.length; i++) ...[
-                    if (i > 0) const SizedBox(width: 12),
+                    if (i > 0) const SizedBox(width: 10),
                     Expanded(
                       child: _buildModalKey(row[i]),
                     ),
                   ],
                 ],
               ),
-              const SizedBox(height: 12),
+              const SizedBox(height: 10),
             ],
           ],
         ),
@@ -267,41 +329,33 @@ class _ChangePinModalState extends State<ChangePinModal> {
 
   Widget _buildModalKey(String key) {
     if (key.isEmpty) {
-      return const SizedBox(height: 60);
+      return const SizedBox(height: 56);
     }
     if (key == 'delete') {
       return Material(
-        color: AppColors.surfaceLight,
-        borderRadius: BorderRadius.circular(12),
+        color: AppColors.tonalBlueBg.withValues(alpha: 0.7),
+        borderRadius: BorderRadius.circular(16),
         child: InkWell(
           onTap: _onDelete,
-          borderRadius: BorderRadius.circular(12),
-          child: Container(
-            height: 60,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: AppColors.checkboxBorder,
-                width: 1.5,
-              ),
-            ),
-            alignment: Alignment.center,
-            child: const Column(
+          borderRadius: BorderRadius.circular(16),
+          child: const SizedBox(
+            height: 56,
+            child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(
                   Icons.backspace_outlined,
-                  size: 22,
-                  color: AppColors.iceTextNavy,
+                  size: 20,
+                  color: AppColors.heroBlueStart,
                 ),
                 SizedBox(height: 2),
                 Text(
                   'Xóa',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.iceTextNavy,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.heroBlueStart,
                     height: 1.2,
                   ),
                 ),
@@ -312,26 +366,20 @@ class _ChangePinModalState extends State<ChangePinModal> {
       );
     }
     return Material(
-      color: AppColors.surfaceLight,
-      borderRadius: BorderRadius.circular(12),
+      color: AppColors.iceBackground,
+      borderRadius: BorderRadius.circular(16),
       child: InkWell(
         onTap: () => _onKeyPress(key),
-        borderRadius: BorderRadius.circular(12),
+        splashColor: AppColors.tonalBlueBg,
+        borderRadius: BorderRadius.circular(16),
         child: Container(
-          height: 60,
+          height: 56,
           alignment: Alignment.center,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: AppColors.checkboxBorder,
-              width: 1.5,
-            ),
-          ),
           child: Text(
             key,
             textAlign: TextAlign.center,
             style: const TextStyle(
-              fontSize: 28,
+              fontSize: 25,
               fontWeight: FontWeight.w700,
               color: AppColors.iceTextNavy,
               fontFeatures: [FontFeature.tabularFigures()],
