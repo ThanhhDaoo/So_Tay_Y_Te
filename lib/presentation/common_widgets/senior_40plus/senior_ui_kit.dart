@@ -542,12 +542,13 @@ class SeniorCard extends StatelessWidget {
 enum SeniorButtonVariant {
   primary,
   secondaryOutline,
+  softTonal,
   callNow,
   amberHighlight,
 }
 
 /// Nút bấm chuẩn (>= 52px), bo góc 12px, chữ 16.5px SemiBold căn giữa.
-/// Nút chính không viền; nút phụ kiểu Outlined viền 1.5px rõ nét.
+/// Nút chính không viền; nút phụ kiểu Soft Tonal hoặc Outlined rõ nét.
 class SeniorActionButton extends StatelessWidget {
   final String label;
   final IconData icon;
@@ -581,11 +582,17 @@ class SeniorActionButton extends StatelessWidget {
           Colors.white,
           BorderSide.none,
         ),
+      SeniorButtonVariant.softTonal => (
+          AppColors.tonalBlueBg,
+          AppColors.heroBlueStart,
+          AppColors.heroBlueStart,
+          BorderSide.none,
+        ),
       SeniorButtonVariant.amberHighlight => (
-          AppColors.surfaceLight,
-          AppColors.primary,
-          AppColors.primary,
-          const BorderSide(color: AppColors.primary, width: 1.5),
+          AppColors.tonalAmberBg,
+          AppColors.iceCriticalBadge,
+          AppColors.iceCriticalBadge,
+          BorderSide.none,
         ),
       SeniorButtonVariant.secondaryOutline => (
           AppColors.surfaceLight,
@@ -1033,8 +1040,8 @@ class _StepIconBtn extends StatelessWidget {
   }
 }
 
-/// Thanh điều hướng dưới tối giản 3 mục lớn: [Trang chủ] • [Thuốc uống] • [Thêm]
-/// Nền trắng tách lớp mềm mại bằng bóng mờ nhẹ (không viền cứng).
+/// Thanh điều hướng dưới chuẩn 4 mục cân đối: [Trang chủ] • [Hồ sơ] • [Thuốc uống] • [Thêm]
+/// Thiết kế tinh gọn kiểu ứng dụng Y tế thương mại (không viền cứng, chỉ báo mượt).
 class SeniorBottomNavBar extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onSelectTab;
@@ -1052,6 +1059,13 @@ class SeniorBottomNavBar extends StatelessWidget {
       icon: Icons.home_outlined,
       activeIcon: Icons.home_rounded,
       label: 'Trang chủ',
+    ),
+    (
+      shellIndex: 1,
+      svg: 'assets/icons/ic_timeline_history.svg',
+      icon: Icons.folder_shared_outlined,
+      activeIcon: Icons.folder_shared_rounded,
+      label: 'Hồ sơ',
     ),
     (
       shellIndex: 2,
@@ -1075,55 +1089,62 @@ class SeniorBottomNavBar extends StatelessWidget {
 
     return Container(
       padding: EdgeInsets.only(bottom: bottomPadding),
-      decoration: const BoxDecoration(
+      decoration: BoxDecoration(
         color: AppColors.surfaceLight,
-        boxShadow: [
+        border: Border(
+          top: BorderSide(
+            color: AppColors.divider.withValues(alpha: 0.7),
+            width: 0.8,
+          ),
+        ),
+        boxShadow: const [
           BoxShadow(
-            color: Color(0x0D1E293B),
-            blurRadius: 16,
-            offset: Offset(0, -4),
+            color: Color(0x0D0F172A),
+            blurRadius: 20,
+            offset: Offset(0, -6),
           ),
         ],
       ),
       child: SizedBox(
-        height: 74,
+        height: 68,
         child: Row(
           children: List.generate(_items.length, (i) {
             final item = _items[i];
-            final isSelected = selectedIndex == item.shellIndex ||
-                (item.shellIndex == 3 && selectedIndex == 1);
+            final isSelected = selectedIndex == item.shellIndex;
             final iconColor =
-                isSelected ? AppColors.primary : AppColors.iceTextSlate;
+                isSelected ? AppColors.heroBlueStart : AppColors.iceTextSlate;
             final labelColor =
-                isSelected ? AppColors.primary : AppColors.iceTextSlate;
+                isSelected ? AppColors.heroBlueStart : AppColors.iceTextSlate;
 
             return Expanded(
               child: InkWell(
                 onTap: () => onSelectTab(item.shellIndex),
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 4,
+                    horizontal: 2,
                     vertical: 6,
                   ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 4,
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        curve: Curves.easeOutCubic,
+                        padding: EdgeInsets.symmetric(
+                          horizontal: isSelected ? 16 : 10,
+                          vertical: 5,
                         ),
                         decoration: BoxDecoration(
                           color: isSelected
-                              ? AppColors.iceAccentCream
+                              ? AppColors.tonalBlueBg
                               : Colors.transparent,
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(999),
                         ),
                         child: item.svg != null
                             ? SvgPicture.asset(
                                 item.svg!,
-                                width: 24,
-                                height: 24,
+                                width: 22,
+                                height: 22,
                                 colorFilter: ColorFilter.mode(
                                   iconColor,
                                   BlendMode.srcIn,
@@ -1131,22 +1152,22 @@ class SeniorBottomNavBar extends StatelessWidget {
                               )
                             : Icon(
                                 isSelected ? item.activeIcon : item.icon,
-                                size: 26,
+                                size: 24,
                                 color: iconColor,
                               ),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 3),
                       Text(
                         item.label,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         textAlign: TextAlign.center,
                         style: TextStyle(
-                          fontSize: 16,
+                          fontSize: 12.5,
                           fontWeight:
                               isSelected ? FontWeight.w700 : FontWeight.w500,
                           color: labelColor,
-                          height: 1.25,
+                          height: 1.2,
                         ),
                       ),
                     ],

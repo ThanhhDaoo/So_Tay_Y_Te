@@ -14,14 +14,47 @@ class AppColors {
   static const Color secondary = Color(0xFFE0ECFF);
   static const Color accent = Color(0xFF2563EB);
 
-  // Soft Ambient Card Shadow (5% opacity, blur 16px)
+  // Soft Ambient Card Shadow (2-layer depth for crisp commercial healthcare cards)
   static const List<BoxShadow> softCardShadow = [
     BoxShadow(
-      color: Color(0x0D1E293B),
-      blurRadius: 16,
-      offset: Offset(0, 4),
+      color: Color(0x0A0F172A),
+      blurRadius: 20,
+      offset: Offset(0, 6),
+    ),
+    BoxShadow(
+      color: Color(0x060F172A),
+      blurRadius: 4,
+      offset: Offset(0, 1),
     ),
   ];
+
+  // Elevated Hero / Overlapping Card Shadow
+  static const List<BoxShadow> heroOverlapShadow = [
+    BoxShadow(
+      color: Color(0x140F294A),
+      blurRadius: 24,
+      offset: Offset(0, 8),
+    ),
+    BoxShadow(
+      color: Color(0x080F294A),
+      blurRadius: 6,
+      offset: Offset(0, 2),
+    ),
+  ];
+
+  // Commercial Clinical Blue & Module Accents (Long Chau / Modern Healthcare)
+  static const Color heroBlueDeep = Color(0xFF0A2E6E);
+  static const Color heroBlueStart = Color(0xFF1246A3);
+  static const Color heroBlueEnd = Color(0xFF1D64D8);
+  static const Color tonalBlueBg = Color(0xFFEAF1FF);
+  static const Color tonalTealBg = Color(0xFFE6F7F3);
+  static const Color tonalAmberBg = Color(0xFFFEF3C7);
+  static const Color tonalCoralBg = Color(0xFFFFE4E8);
+  static const Color tonalIndigoBg = Color(0xFFEEF2FF);
+  static const Color coralAccent = Color(0xFFE11D48);
+  static const Color tealAccent = Color(0xFF0D9488);
+  static const Color indigoAccent = Color(0xFF4F46E5);
+  static const Color amberAccent = Color(0xFFD97706);
 
   // Backgrounds & Surfaces — Warm Soft Neutral & Crisp White Cards
   static const Color backgroundLight = Color(0xFFF6F6F4);

@@ -1,8 +1,14 @@
+import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'app_colors.dart';
 
 class AppTheme {
+  static bool get _isTestEnv =>
+      !kIsWeb && Platform.environment.containsKey('FLUTTER_TEST');
+
   static ThemeData get lightTheme {
     final baseScheme = ColorScheme.fromSeed(
       seedColor: AppColors.primary,
@@ -15,22 +21,42 @@ class AppTheme {
       error: AppColors.error,
     );
 
-    return ThemeData(
+    String? fontFamily;
+    if (!_isTestEnv) {
+      // Trigger loading Be Vietnam Pro weights 400-700 and apply globally via fontFamily.
+      GoogleFonts.beVietnamPro(fontWeight: FontWeight.w400);
+      GoogleFonts.beVietnamPro(fontWeight: FontWeight.w500);
+      GoogleFonts.beVietnamPro(fontWeight: FontWeight.w600);
+      fontFamily = GoogleFonts.beVietnamPro(fontWeight: FontWeight.w700).fontFamily;
+    }
+
+    final baseTheme = ThemeData(
       useMaterial3: true,
       brightness: Brightness.light,
       colorScheme: baseScheme,
+      fontFamily: fontFamily,
       scaffoldBackgroundColor: AppColors.iceBackground,
       dividerColor: AppColors.divider,
-      appBarTheme: const AppBarTheme(
+    );
+
+    return baseTheme.copyWith(
+      textTheme: baseTheme.textTheme.apply(
+        fontFamily: fontFamily,
+        bodyColor: AppColors.iceTextNavy,
+        displayColor: AppColors.iceTextNavy,
+      ),
+      appBarTheme: AppBarTheme(
         backgroundColor: AppColors.surfaceLight,
         foregroundColor: AppColors.iceTextNavy,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         centerTitle: false,
         titleTextStyle: TextStyle(
-          fontSize: 22,
-          fontWeight: FontWeight.w600,
-          height: 1.4,
+          fontFamily: fontFamily,
+          fontSize: 20,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.2,
+          height: 1.35,
           color: AppColors.iceTextNavy,
         ),
         systemOverlayStyle: SystemUiOverlayStyle.dark,
@@ -63,13 +89,14 @@ class AppTheme {
           shadowColor: Colors.transparent,
           minimumSize: const Size(double.infinity, 52),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          textStyle: const TextStyle(
-            fontSize: 17,
+          textStyle: TextStyle(
+            fontFamily: fontFamily,
+            fontSize: 16,
             fontWeight: FontWeight.w600,
-            height: 1.4,
+            height: 1.35,
           ),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(14),
           ),
         ),
       ),
@@ -80,14 +107,15 @@ class AppTheme {
           elevation: 0,
           minimumSize: const Size(double.infinity, 52),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          side: const BorderSide(color: AppColors.primary, width: 1.5),
-          textStyle: const TextStyle(
-            fontSize: 17,
+          side: const BorderSide(color: AppColors.iceBorderCream, width: 1.2),
+          textStyle: TextStyle(
+            fontFamily: fontFamily,
+            fontSize: 16,
             fontWeight: FontWeight.w600,
-            height: 1.4,
+            height: 1.35,
           ),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(14),
           ),
         ),
       ),
