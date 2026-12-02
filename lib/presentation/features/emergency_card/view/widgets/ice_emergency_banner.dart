@@ -11,13 +11,13 @@ class IceEmergencyBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CleanCard(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Wrap(
             spacing: 8,
-            runSpacing: 8,
+            runSpacing: 6,
             crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Container(
@@ -26,25 +26,25 @@ class IceEmergencyBanner extends StatelessWidget {
                   vertical: 4,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.iceDangerBg,
-                  borderRadius: BorderRadius.circular(8),
+                  color: AppColors.tonalCoralBg,
+                  borderRadius: BorderRadius.circular(999),
                 ),
                 child: const Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Icon(
                       Icons.emergency_outlined,
-                      size: 18,
+                      size: 16,
                       color: AppColors.error,
                     ),
-                    SizedBox(width: 6),
+                    SizedBox(width: 5),
                     Text(
                       'CHẾ ĐỘ CẤP CỨU',
                       style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
                         color: AppColors.error,
-                        height: 1.4,
+                        height: 1.3,
                       ),
                     ),
                   ],
@@ -56,29 +56,29 @@ class IceEmergencyBanner extends StatelessWidget {
                   vertical: 4,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.iceAccentCream,
-                  borderRadius: BorderRadius.circular(8),
+                  color: AppColors.tonalBlueBg,
+                  borderRadius: BorderRadius.circular(999),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     SvgPicture.asset(
                       'assets/icons/ic_ice_bolt.svg',
-                      width: 14,
-                      height: 16,
+                      width: 13,
+                      height: 15,
                       colorFilter: const ColorFilter.mode(
-                        AppColors.primary,
+                        AppColors.heroBlueStart,
                         BlendMode.srcIn,
                       ),
                     ),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: 5),
                     const Text(
                       'TRUY CẬP NHANH',
                       style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.primary,
-                        height: 1.4,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.heroBlueStart,
+                        height: 1.3,
                       ),
                     ),
                   ],
@@ -86,26 +86,26 @@ class IceEmergencyBanner extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           const Text(
             'THẺ Y TẾ KHẨN CẤP (ICE)',
             textAlign: TextAlign.left,
             style: TextStyle(
-              fontSize: 22,
-              fontWeight: FontWeight.w600,
+              fontSize: 19,
+              fontWeight: FontWeight.w700,
               color: AppColors.iceTextNavy,
-              height: 1.4,
+              height: 1.35,
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 3),
           const Text(
             'Hồ sơ tóm tắt dành cho nhân viên y tế và người ứng cứu khẩn cấp.',
             textAlign: TextAlign.left,
             style: TextStyle(
-              fontSize: 16,
+              fontSize: 14,
               fontWeight: FontWeight.w400,
               color: AppColors.iceTextSlate,
-              height: 1.45,
+              height: 1.4,
             ),
           ),
         ],

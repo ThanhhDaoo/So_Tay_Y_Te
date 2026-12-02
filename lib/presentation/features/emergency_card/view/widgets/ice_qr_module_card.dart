@@ -72,22 +72,18 @@ class IceQrModuleCard extends StatelessWidget {
           const SizedBox(height: 16),
           SizedBox(
             width: double.infinity,
-            child: OutlinedButton(
+            child: TextButton(
               onPressed: onExpandQr,
-              style: OutlinedButton.styleFrom(
-                backgroundColor: AppColors.surfaceLight,
-                foregroundColor: AppColors.primary,
-                minimumSize: const Size(double.infinity, 52),
+              style: TextButton.styleFrom(
+                backgroundColor: AppColors.tonalBlueBg,
+                foregroundColor: AppColors.heroBlueStart,
+                minimumSize: const Size(double.infinity, 50),
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,
                   vertical: 12,
                 ),
-                side: const BorderSide(
-                  color: AppColors.primary,
-                  width: 1.5,
-                ),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(14),
                 ),
               ),
               child: Row(
@@ -98,7 +94,7 @@ class IceQrModuleCard extends StatelessWidget {
                     width: 18,
                     height: 18,
                     colorFilter: const ColorFilter.mode(
-                      AppColors.primary,
+                      AppColors.heroBlueStart,
                       BlendMode.srcIn,
                     ),
                   ),
@@ -108,10 +104,10 @@ class IceQrModuleCard extends StatelessWidget {
                       'Phóng to toàn màn hình',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontSize: 17,
+                        fontSize: 16,
                         fontWeight: FontWeight.w600,
-                        color: AppColors.primary,
-                        height: 1.4,
+                        color: AppColors.heroBlueStart,
+                        height: 1.35,
                       ),
                     ),
                   ),
@@ -185,17 +181,17 @@ Future<void> showFullScreenEmergencyQrDialog(
               width: double.infinity,
               child: ElevatedButton.icon(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.primary,
+                  backgroundColor: AppColors.heroBlueStart,
                   foregroundColor: Colors.white,
                   elevation: 0,
                   shadowColor: Colors.transparent,
-                  minimumSize: const Size(double.infinity, 52),
+                  minimumSize: const Size(double.infinity, 50),
                   padding: const EdgeInsets.symmetric(
                     horizontal: 16,
                     vertical: 12,
                   ),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                 ),
                 onPressed: () => Navigator.of(dialogContext).pop(),

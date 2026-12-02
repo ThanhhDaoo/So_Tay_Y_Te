@@ -99,10 +99,10 @@ class IcePatientSnapshotCard extends StatelessWidget {
           // Ô nổi bật Nhóm máu (30px Bold) căn lề trái
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: AppColors.iceAccentCream,
-              borderRadius: BorderRadius.circular(12),
+              color: AppColors.tonalBlueBg,
+              borderRadius: BorderRadius.circular(14),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -111,10 +111,10 @@ class IcePatientSnapshotCard extends StatelessWidget {
                   'NHÓM MÁU & YẾU TỐ RH',
                   textAlign: TextAlign.left,
                   style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.primary,
-                    height: 1.4,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.heroBlueStart,
+                    height: 1.3,
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -129,7 +129,7 @@ class IcePatientSnapshotCard extends StatelessWidget {
                       style: const TextStyle(
                         fontSize: 30,
                         fontWeight: FontWeight.w700,
-                        color: AppColors.primaryDark,
+                        color: AppColors.heroBlueDeep,
                         height: 1.2,
                       ),
                     ),
@@ -142,7 +142,7 @@ class IcePatientSnapshotCard extends StatelessWidget {
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                           color: AppColors.iceTextNavy,
-                          height: 1.4,
+                          height: 1.35,
                         ),
                       ),
                     ),
@@ -151,19 +151,19 @@ class IcePatientSnapshotCard extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
 
           Text(
             'Cao ${patient.height} • Nặng ${patient.weight} • Hiến tạng: ${patient.organDonorStatus}',
             textAlign: TextAlign.left,
             style: const TextStyle(
-              fontSize: 16,
+              fontSize: 15,
               fontWeight: FontWeight.w500,
               color: AppColors.iceTextSlate,
-              height: 1.45,
+              height: 1.4,
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           const Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -171,18 +171,18 @@ class IcePatientSnapshotCard extends StatelessWidget {
                 child: Text(
                   'Xem chi tiết thể trạng',
                   style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.primary,
-                    height: 1.4,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.heroBlueStart,
+                    height: 1.35,
                   ),
                 ),
               ),
               SizedBox(width: 4),
               Icon(
                 Icons.chevron_right_rounded,
-                size: 22,
-                color: AppColors.primary,
+                size: 20,
+                color: AppColors.heroBlueStart,
               ),
             ],
           ),

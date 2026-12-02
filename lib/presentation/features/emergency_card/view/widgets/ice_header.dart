@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
+import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/services/user_session_manager.dart';
 import '../../../../../core/widgets/safe_avatar_image.dart';
 import '../../../../common_widgets/modern_clinical/clinical_ui_primitives.dart';
 
-/// Header thương mại màu Đỏ San Hô (Crimson) cho màn hình Thẻ Cấp Cứu ICE.
+/// Header đồng bộ Sapphire Blue cho màn hình Thẻ Cấp Cứu ICE (kèm huy hiệu khẩn cấp).
 class IceHeader extends StatelessWidget {
   final VoidCallback? onProfileTap;
   final bool readOnlyLockMode;
@@ -30,9 +31,9 @@ class IceHeader extends StatelessWidget {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              Color(0xFF9F1239),
-              Color(0xFFBE123C),
-              Color(0xFFE11D48),
+              AppColors.heroBlueDeep,
+              AppColors.heroBlueStart,
+              AppColors.heroBlueEnd,
             ],
           ),
           borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
@@ -90,11 +91,6 @@ class IceHeader extends StatelessWidget {
     return ClinicalFeatureHeader(
       title: 'Cấp Cứu ICE',
       subtitle: 'Thẻ sinh tồn & Liên hệ khẩn cấp',
-      gradientColors: const [
-        Color(0xFF9F1239),
-        Color(0xFFBE123C),
-        Color(0xFFE11D48),
-      ],
       onBack: canPop ? () => Navigator.of(context).pop() : null,
       trailing: (!canPop && onProfileTap != null)
           ? Material(
