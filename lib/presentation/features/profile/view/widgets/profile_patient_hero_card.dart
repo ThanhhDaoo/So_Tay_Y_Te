@@ -137,159 +137,170 @@ class ProfilePatientHeroCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-          if (onEditTap != null) ...[
-            SizedBox(
-              width: double.infinity,
-              height: 52,
-              child: OutlinedButton.icon(
-                onPressed: onEditTap,
-                icon: const Icon(
-                  Icons.edit_outlined,
-                  size: 22,
-                  color: AppColors.primary,
-                ),
-                label: const Text(
-                  'Chỉnh sửa thông tin cá nhân',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.primary,
-                    height: 1.4,
-                  ),
-                ),
-                style: OutlinedButton.styleFrom(
-                  backgroundColor: AppColors.surfaceLight,
-                  foregroundColor: AppColors.primary,
-                  side: const BorderSide(color: AppColors.primary, width: 1.5),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
-              ),
-            ),
-          ],
-          if (onPickAvatar != null) ...[
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              height: 48,
-              child: OutlinedButton.icon(
-                onPressed: onPickAvatar,
-                icon: const Icon(
-                  Icons.photo_camera_outlined,
-                  size: 20,
-                  color: AppColors.iceTextNavy,
-                ),
-                label: const Text(
-                  'Đổi ảnh đại diện',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.iceTextNavy,
-                    height: 1.4,
-                  ),
-                ),
-                style: OutlinedButton.styleFrom(
-                  backgroundColor: AppColors.surfaceLight,
-                  foregroundColor: AppColors.iceTextNavy,
-                  side: const BorderSide(
-                    color: AppColors.checkboxBorder,
-                    width: 1.5,
-                  ),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                ),
+          if (onEditTap != null || onPickAvatar != null) ...[
+            const SizedBox(height: 16),
+            IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  if (onEditTap != null)
+                    Expanded(
+                      child: TextButton.icon(
+                        onPressed: onEditTap,
+                        icon: const Icon(
+                          Icons.edit_outlined,
+                          size: 18,
+                          color: AppColors.heroBlueStart,
+                        ),
+                        label: const Text(
+                          'Sửa thông tin',
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.heroBlueStart,
+                            height: 1.3,
+                          ),
+                        ),
+                        style: TextButton.styleFrom(
+                          backgroundColor: AppColors.tonalBlueBg,
+                          foregroundColor: AppColors.heroBlueStart,
+                          minimumSize: const Size(0, 46),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 10,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                      ),
+                    ),
+                  if (onEditTap != null && onPickAvatar != null)
+                    const SizedBox(width: 10),
+                  if (onPickAvatar != null)
+                    Expanded(
+                      child: TextButton.icon(
+                        onPressed: onPickAvatar,
+                        icon: const Icon(
+                          Icons.photo_camera_outlined,
+                          size: 18,
+                          color: AppColors.iceTextNavy,
+                        ),
+                        label: const Text(
+                          'Đổi ảnh',
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.iceTextNavy,
+                            height: 1.3,
+                          ),
+                        ),
+                        style: TextButton.styleFrom(
+                          backgroundColor: AppColors.iceBackground,
+                          foregroundColor: AppColors.iceTextNavy,
+                          minimumSize: const Size(0, 46),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 10,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(14),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ),
           ],
           if (!isPrimary && onDeleteTap != null) ...[
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
             SizedBox(
               width: double.infinity,
-              height: 48,
-              child: OutlinedButton.icon(
+              height: 46,
+              child: TextButton.icon(
                 onPressed: onDeleteTap,
                 icon: const Icon(
                   Icons.delete_outline_rounded,
-                  size: 20,
+                  size: 19,
                   color: AppColors.error,
                 ),
                 label: const Text(
                   'Xóa hồ sơ thành viên này',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    fontSize: 16,
+                    fontSize: 15,
                     fontWeight: FontWeight.w600,
                     color: AppColors.error,
-                    height: 1.4,
+                    height: 1.35,
                   ),
                 ),
-                style: OutlinedButton.styleFrom(
-                  backgroundColor: AppColors.surfaceLight,
+                style: TextButton.styleFrom(
+                  backgroundColor: AppColors.tonalCoralBg,
                   foregroundColor: AppColors.error,
-                  side: const BorderSide(color: AppColors.error, width: 1.5),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                 ),
               ),
             ),
           ],
-          const SizedBox(height: 12),
-          Material(
-            color: AppColors.iceBackground,
-            borderRadius: BorderRadius.circular(12),
-            child: InkWell(
-              onTap: () => _showAdministrativeDetailsSheet(
-                context,
-                cleanRegion: cleanRegion,
-                hasIceContact: hasIceContact,
-              ),
-              borderRadius: BorderRadius.circular(12),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 48),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 16,
-                    vertical: 12,
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(
-                          '${profile.bhytStatus} • $cleanRegion',
-                          textAlign: TextAlign.left,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w500,
-                            color: AppColors.iceTextNavy,
-                            height: 1.4,
-                          ),
+          const SizedBox(height: 14),
+          const Divider(height: 1, color: AppColors.divider),
+          const SizedBox(height: 4),
+          InkWell(
+            onTap: () => _showAdministrativeDetailsSheet(
+              context,
+              cleanRegion: cleanRegion,
+              hasIceContact: hasIceContact,
+            ),
+            borderRadius: BorderRadius.circular(10),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 44),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 4,
+                  vertical: 8,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '${profile.bhytStatus} • $cleanRegion',
+                        textAlign: TextAlign.left,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w500,
+                          color: AppColors.iceTextSlate,
+                          height: 1.35,
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      const Text(
-                        'Chi tiết',
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.primary,
-                          height: 1.4,
-                        ),
+                    ),
+                    const SizedBox(width: 8),
+                    const Text(
+                      'Chi tiết',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.heroBlueStart,
+                        height: 1.35,
                       ),
-                      const SizedBox(width: 4),
-                      const Icon(
-                        Icons.chevron_right_rounded,
-                        size: 22,
-                        color: AppColors.primary,
-                      ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(width: 2),
+                    const Icon(
+                      Icons.chevron_right_rounded,
+                      size: 20,
+                      color: AppColors.heroBlueStart,
+                    ),
+                  ],
                 ),
               ),
             ),

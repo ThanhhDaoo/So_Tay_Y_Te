@@ -67,24 +67,17 @@ class ProfileFamilySwitcher extends StatelessWidget {
                 builder: (context, _) {
                   final isPro = AppSessionNotifier.instance.isPro;
                   return Material(
-                    color: AppColors.surfaceLight,
-                    borderRadius: BorderRadius.circular(12),
+                    color: isPro ? AppColors.tonalAmberBg : AppColors.tonalBlueBg,
+                    borderRadius: BorderRadius.circular(999),
                     child: InkWell(
                       onTap: onVaultProTap,
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(999),
                       child: ConstrainedBox(
-                        constraints: const BoxConstraints(minHeight: 48),
-                        child: Container(
+                        constraints: const BoxConstraints(minHeight: 38),
+                        child: Padding(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 12,
-                            vertical: 8,
-                          ),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: AppColors.primary,
-                              width: 1.5,
-                            ),
+                            vertical: 7,
                           ),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
@@ -93,17 +86,21 @@ class ProfileFamilySwitcher extends StatelessWidget {
                                 isPro
                                     ? Icons.verified_rounded
                                     : Icons.workspace_premium_outlined,
-                                size: 20,
-                                color: AppColors.primary,
+                                size: 17,
+                                color: isPro
+                                    ? AppColors.amberAccent
+                                    : AppColors.heroBlueStart,
                               ),
-                              const SizedBox(width: 8),
+                              const SizedBox(width: 6),
                               Text(
                                 isPro ? 'Vault Pro VIP' : 'Gói Vault Pro',
-                                style: const TextStyle(
-                                  fontSize: 15,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.primary,
-                                  height: 1.4,
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w700,
+                                  color: isPro
+                                      ? AppColors.amberAccent
+                                      : AppColors.heroBlueStart,
+                                  height: 1.25,
                                 ),
                               ),
                             ],
@@ -161,10 +158,13 @@ class _FamilyChipItem extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
-        color: isSelected ? AppColors.iceAccentCream : AppColors.surfaceLight,
-        borderRadius: BorderRadius.circular(14),
+        color: isSelected ? AppColors.tonalBlueBg : AppColors.surfaceLight,
+        borderRadius: BorderRadius.circular(16),
         border: isSelected
-            ? Border.all(color: AppColors.primary, width: 1.5)
+            ? Border.all(
+                color: AppColors.heroBlueStart.withValues(alpha: 0.3),
+                width: 1,
+              )
             : null,
         boxShadow: isSelected ? null : AppColors.softCardShadow,
       ),
@@ -242,36 +242,29 @@ class _AddMemberChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: AppColors.surfaceLight,
-      borderRadius: BorderRadius.circular(12),
+      color: AppColors.tonalBlueBg,
+      borderRadius: BorderRadius.circular(16),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: AppColors.primary,
-              width: 1.5,
-            ),
-          ),
-          child: const Row(
+        borderRadius: BorderRadius.circular(16),
+        child: const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
                 Icons.person_add_alt_1_rounded,
-                size: 22,
-                color: AppColors.primary,
+                size: 20,
+                color: AppColors.heroBlueStart,
               ),
               SizedBox(width: 8),
               Text(
                 'Thêm người thân',
                 style: TextStyle(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.primary,
-                  height: 1.4,
+                  fontSize: 15,
+                  fontWeight: FontWeight.w700,
+                  color: AppColors.heroBlueStart,
+                  height: 1.35,
                 ),
               ),
             ],

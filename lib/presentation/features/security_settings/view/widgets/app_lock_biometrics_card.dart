@@ -28,29 +28,37 @@ class AppLockBiometricsCard extends StatelessWidget {
       titleColor: AppColors.iceTextNavy,
       bottomSpacing: 0,
       trailing: onLockNow != null
-          ? OutlinedButton.icon(
-              onPressed: onLockNow,
-              icon: const Icon(
-                Icons.lock_outline_rounded,
-                size: 18,
-                color: AppColors.primary,
-              ),
-              label: const Text(
-                'Khóa ngay',
-                style: TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.primary,
-                ),
-              ),
-              style: OutlinedButton.styleFrom(
-                backgroundColor: AppColors.surfaceLight,
-                foregroundColor: AppColors.primary,
-                minimumSize: const Size(116, 48),
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                side: const BorderSide(color: AppColors.primary, width: 1.5),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+          ? Material(
+              color: AppColors.tonalBlueBg,
+              borderRadius: BorderRadius.circular(999),
+              child: InkWell(
+                onTap: onLockNow,
+                borderRadius: BorderRadius.circular(999),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 38),
+                  child: const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(
+                          Icons.lock_outline_rounded,
+                          size: 16,
+                          color: AppColors.heroBlueStart,
+                        ),
+                        SizedBox(width: 5),
+                        Text(
+                          'Khóa ngay',
+                          style: TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.heroBlueStart,
+                            height: 1.2,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             )
@@ -158,13 +166,13 @@ class AppLockBiometricsCard extends StatelessWidget {
             const SizedBox(height: 12),
             SizedBox(
               width: double.infinity,
-              height: 52,
-              child: OutlinedButton.icon(
+              height: 50,
+              child: TextButton.icon(
                 onPressed: onChangePin,
                 icon: const Icon(
                   Icons.pin_outlined,
-                  size: 22,
-                  color: AppColors.primary,
+                  size: 20,
+                  color: AppColors.heroBlueStart,
                 ),
                 label: Text(
                   state.hasPinCode
@@ -174,16 +182,15 @@ class AppLockBiometricsCard extends StatelessWidget {
                   style: const TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.primary,
-                    height: 1.4,
+                    color: AppColors.heroBlueStart,
+                    height: 1.35,
                   ),
                 ),
-                style: OutlinedButton.styleFrom(
-                  backgroundColor: AppColors.surfaceLight,
-                  foregroundColor: AppColors.primary,
-                  side: const BorderSide(color: AppColors.primary, width: 1.5),
+                style: TextButton.styleFrom(
+                  backgroundColor: AppColors.tonalBlueBg,
+                  foregroundColor: AppColors.heroBlueStart,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                 ),
               ),
@@ -192,38 +199,45 @@ class AppLockBiometricsCard extends StatelessWidget {
             const Divider(height: 1, color: AppColors.divider),
             const SizedBox(height: 16),
 
-            // 3. Auto-lock timer stacked cleanly for 360px
+            // 3. Auto-lock timer dạng Segmented Pill Control
             const Text(
               'Tự động khóa ứng dụng',
               textAlign: TextAlign.left,
               style: TextStyle(
-                fontSize: 17,
+                fontSize: 16,
                 fontWeight: FontWeight.w600,
                 color: AppColors.iceTextNavy,
-                height: 1.4,
+                height: 1.35,
               ),
             ),
             const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: _buildTimeoutSegment(
-                    label: 'TỨC THÌ',
-                    isSelected:
-                        state.autoLockTimeout == AutoLockTimeout.immediate,
-                    onTap: () => onSelectTimeout(AutoLockTimeout.immediate),
+            Container(
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(
+                color: AppColors.iceBackground,
+                borderRadius: BorderRadius.circular(14),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _buildTimeoutSegment(
+                      label: 'TỨC THÌ',
+                      isSelected:
+                          state.autoLockTimeout == AutoLockTimeout.immediate,
+                      onTap: () => onSelectTimeout(AutoLockTimeout.immediate),
+                    ),
                   ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: _buildTimeoutSegment(
-                    label: 'SAU 1 PHÚT',
-                    isSelected:
-                        state.autoLockTimeout == AutoLockTimeout.oneMinute,
-                    onTap: () => onSelectTimeout(AutoLockTimeout.oneMinute),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: _buildTimeoutSegment(
+                      label: 'SAU 1 PHÚT',
+                      isSelected:
+                          state.autoLockTimeout == AutoLockTimeout.oneMinute,
+                      onTap: () => onSelectTimeout(AutoLockTimeout.oneMinute),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ],
         ),
@@ -237,30 +251,28 @@ class AppLockBiometricsCard extends StatelessWidget {
     required VoidCallback onTap,
   }) {
     return Material(
-      color: isSelected ? AppColors.iceAccentCream : AppColors.surfaceLight,
-      borderRadius: BorderRadius.circular(12),
+      color: isSelected ? AppColors.surfaceLight : Colors.transparent,
+      borderRadius: BorderRadius.circular(10),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(10),
         child: Container(
-          constraints: const BoxConstraints(minHeight: 48),
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+          constraints: const BoxConstraints(minHeight: 42),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(
-              color: isSelected ? AppColors.primary : AppColors.checkboxBorder,
-              width: 1.5,
-            ),
+            borderRadius: BorderRadius.circular(10),
+            boxShadow: isSelected ? AppColors.softCardShadow : null,
           ),
           alignment: Alignment.center,
           child: Text(
             label,
             textAlign: TextAlign.center,
             style: TextStyle(
-              fontSize: 15,
-              fontWeight: FontWeight.w600,
-              color: isSelected ? AppColors.primary : AppColors.iceTextNavy,
-              height: 1.4,
+              fontSize: 14,
+              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+              color:
+                  isSelected ? AppColors.heroBlueStart : AppColors.iceTextSlate,
+              height: 1.35,
             ),
           ),
         ),

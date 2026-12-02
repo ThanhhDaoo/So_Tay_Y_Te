@@ -176,37 +176,33 @@ class A4MedicalSummaryPreview extends StatelessWidget {
           const SizedBox(height: 16),
           SizedBox(
             width: double.infinity,
-            child: OutlinedButton.icon(
+            child: TextButton.icon(
               onPressed: () => _showFullA4Modal(context),
               icon: const Icon(
                 Icons.zoom_in_rounded,
-                size: 22,
-                color: AppColors.primary,
+                size: 20,
+                color: AppColors.heroBlueStart,
               ),
               label: const Text(
                 'Xem bản A4',
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  fontSize: 17,
+                  fontSize: 16,
                   fontWeight: FontWeight.w600,
-                  color: AppColors.primary,
-                  height: 1.4,
+                  color: AppColors.heroBlueStart,
+                  height: 1.35,
                 ),
               ),
-              style: OutlinedButton.styleFrom(
-                backgroundColor: AppColors.surfaceLight,
-                foregroundColor: AppColors.primary,
-                minimumSize: const Size(double.infinity, 52),
+              style: TextButton.styleFrom(
+                backgroundColor: AppColors.tonalBlueBg,
+                foregroundColor: AppColors.heroBlueStart,
+                minimumSize: const Size(double.infinity, 50),
                 padding: const EdgeInsets.symmetric(
                   horizontal: 16,
                   vertical: 12,
                 ),
-                side: const BorderSide(
-                  color: AppColors.primary,
-                  width: 1.5,
-                ),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(14),
                 ),
               ),
             ),

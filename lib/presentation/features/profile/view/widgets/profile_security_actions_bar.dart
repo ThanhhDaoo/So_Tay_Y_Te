@@ -74,15 +74,15 @@ class ProfileSecurityActionsBar extends StatelessWidget {
               const SizedBox(height: 16),
               SizedBox(
                 width: double.infinity,
-                height: 52,
-                child: OutlinedButton.icon(
+                height: 50,
+                child: TextButton.icon(
                   onPressed: onToggleLock,
                   icon: Icon(
                     isEditLocked
                         ? Icons.lock_open_rounded
                         : Icons.lock_outline_rounded,
-                    size: 22,
-                    color: AppColors.primary,
+                    size: 20,
+                    color: AppColors.heroBlueStart,
                   ),
                   label: Text(
                     isEditLocked
@@ -92,19 +92,15 @@ class ProfileSecurityActionsBar extends StatelessWidget {
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
-                      color: AppColors.primary,
-                      height: 1.4,
+                      color: AppColors.heroBlueStart,
+                      height: 1.35,
                     ),
                   ),
-                  style: OutlinedButton.styleFrom(
-                    backgroundColor: AppColors.surfaceLight,
-                    foregroundColor: AppColors.primary,
-                    side: const BorderSide(
-                      color: AppColors.primary,
-                      width: 1.5,
-                    ),
+                  style: TextButton.styleFrom(
+                    backgroundColor: AppColors.tonalBlueBg,
+                    foregroundColor: AppColors.heroBlueStart,
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(14),
                     ),
                   ),
                 ),
@@ -153,15 +149,14 @@ class _OutlinedGridActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return OutlinedButton(
+    return TextButton(
       onPressed: onTap,
-      style: OutlinedButton.styleFrom(
-        backgroundColor: AppColors.surfaceLight,
+      style: TextButton.styleFrom(
+        backgroundColor: AppColors.tonalBlueBg,
         foregroundColor: AppColors.iceTextNavy,
         minimumSize: const Size(double.infinity, 56),
-        side: const BorderSide(color: AppColors.checkboxBorder, width: 1.5),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(14),
         ),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
       ),
@@ -174,7 +169,7 @@ class _OutlinedGridActionButton extends StatelessWidget {
             width: 22,
             height: 22,
             colorFilter: const ColorFilter.mode(
-              AppColors.primary,
+              AppColors.heroBlueStart,
               BlendMode.srcIn,
             ),
           ),

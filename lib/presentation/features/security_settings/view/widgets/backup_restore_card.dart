@@ -93,16 +93,15 @@ class BackupRestoreCard extends StatelessWidget {
             const SizedBox(height: 16),
             SizedBox(
               width: double.infinity,
-              height: 52,
-              child: OutlinedButton.icon(
+              height: 50,
+              child: TextButton.icon(
                 onPressed:
                     (isExporting || isRestoring) ? null : onExportBackup,
-                style: OutlinedButton.styleFrom(
-                  backgroundColor: AppColors.surfaceLight,
-                  foregroundColor: AppColors.primary,
-                  side: const BorderSide(color: AppColors.primary, width: 1.5),
+                style: TextButton.styleFrom(
+                  backgroundColor: AppColors.tonalBlueBg,
+                  foregroundColor: AppColors.heroBlueStart,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                 ),
                 icon: isExporting
@@ -112,14 +111,14 @@ class BackupRestoreCard extends StatelessWidget {
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
                           valueColor: AlwaysStoppedAnimation<Color>(
-                            AppColors.primary,
+                            AppColors.heroBlueStart,
                           ),
                         ),
                       )
                     : const Icon(
                         Icons.download_outlined,
-                        size: 22,
-                        color: AppColors.primary,
+                        size: 20,
+                        color: AppColors.heroBlueStart,
                       ),
                 label: const Text(
                   'Xuất Tệp Dự Phòng (.sotayyte)',
@@ -127,28 +126,24 @@ class BackupRestoreCard extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.primary,
-                    height: 1.4,
+                    color: AppColors.heroBlueStart,
+                    height: 1.35,
                   ),
                 ),
               ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 10),
             SizedBox(
               width: double.infinity,
-              height: 52,
-              child: OutlinedButton.icon(
+              height: 50,
+              child: TextButton.icon(
                 onPressed:
                     (isExporting || isRestoring) ? null : onRestoreBackup,
-                style: OutlinedButton.styleFrom(
-                  backgroundColor: AppColors.surfaceLight,
+                style: TextButton.styleFrom(
+                  backgroundColor: AppColors.iceBackground,
                   foregroundColor: AppColors.iceTextNavy,
-                  side: const BorderSide(
-                    color: AppColors.checkboxBorder,
-                    width: 1.5,
-                  ),
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                 ),
                 icon: isRestoring
@@ -158,13 +153,13 @@ class BackupRestoreCard extends StatelessWidget {
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
                           valueColor: AlwaysStoppedAnimation<Color>(
-                            AppColors.primary,
+                            AppColors.heroBlueStart,
                           ),
                         ),
                       )
                     : const Icon(
                         Icons.restore_page_outlined,
-                        size: 22,
+                        size: 20,
                         color: AppColors.iceTextNavy,
                       ),
                 label: const Text(
@@ -174,7 +169,7 @@ class BackupRestoreCard extends StatelessWidget {
                     fontSize: 16,
                     fontWeight: FontWeight.w600,
                     color: AppColors.iceTextNavy,
-                    height: 1.4,
+                    height: 1.35,
                   ),
                 ),
               ),

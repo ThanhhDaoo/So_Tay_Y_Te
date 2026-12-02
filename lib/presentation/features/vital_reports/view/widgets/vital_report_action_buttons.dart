@@ -30,15 +30,15 @@ class VitalReportActionButtons extends StatelessWidget {
         ElevatedButton(
           onPressed: isBusy ? null : onExportPdf,
           style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.primary,
+            backgroundColor: AppColors.heroBlueStart,
             foregroundColor: Colors.white,
-            disabledBackgroundColor: AppColors.primary.withValues(alpha: 0.6),
+            disabledBackgroundColor: AppColors.heroBlueStart.withValues(alpha: 0.6),
             elevation: 0,
             shadowColor: Colors.transparent,
             minimumSize: const Size(double.infinity, 52),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(14),
             ),
           ),
           child: exportingAction == ExportActionType.pdf
@@ -70,10 +70,10 @@ class VitalReportActionButtons extends StatelessWidget {
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                          fontSize: 17,
+                          fontSize: 16,
                           fontWeight: FontWeight.w600,
                           color: Colors.white,
-                          height: 1.4,
+                          height: 1.35,
                         ),
                       ),
                     ),
@@ -82,28 +82,24 @@ class VitalReportActionButtons extends StatelessWidget {
         ),
         const SizedBox(height: 12),
 
-        // 2 nút phụ xếp 2 cột cân đối: In AirPrint + Gửi Bác Sĩ
+        // 2 nút phụ xếp 2 cột cân đối Soft Tonal: In AirPrint + Gửi Bác Sĩ
         IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(
-                child: OutlinedButton(
+                child: TextButton(
                   onPressed: isBusy ? null : onPrintAirPrint,
-                  style: OutlinedButton.styleFrom(
-                    backgroundColor: AppColors.surfaceLight,
-                    foregroundColor: AppColors.primary,
-                    minimumSize: const Size(0, 52),
+                  style: TextButton.styleFrom(
+                    backgroundColor: AppColors.tonalBlueBg,
+                    foregroundColor: AppColors.heroBlueStart,
+                    minimumSize: const Size(0, 50),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 10,
                       vertical: 12,
                     ),
-                    side: const BorderSide(
-                      color: AppColors.primary,
-                      width: 1.5,
-                    ),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(14),
                     ),
                   ),
                   child: exportingAction == ExportActionType.print
@@ -113,7 +109,7 @@ class VitalReportActionButtons extends StatelessWidget {
                           child: CircularProgressIndicator(
                             strokeWidth: 2.5,
                             valueColor: AlwaysStoppedAnimation<Color>(
-                              AppColors.primary,
+                              AppColors.heroBlueStart,
                             ),
                           ),
                         )
@@ -122,10 +118,10 @@ class VitalReportActionButtons extends StatelessWidget {
                           children: [
                             SvgPicture.asset(
                               'assets/icons/ic_report_btn_print.svg',
-                              width: 20,
-                              height: 20,
+                              width: 18,
+                              height: 18,
                               colorFilter: const ColorFilter.mode(
-                                AppColors.primary,
+                                AppColors.heroBlueStart,
                                 BlendMode.srcIn,
                               ),
                             ),
@@ -137,9 +133,9 @@ class VitalReportActionButtons extends StatelessWidget {
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  fontSize: 16,
+                                  fontSize: 15,
                                   fontWeight: FontWeight.w600,
-                                  color: AppColors.primary,
+                                  color: AppColors.heroBlueStart,
                                   height: 1.35,
                                 ),
                               ),
@@ -150,22 +146,18 @@ class VitalReportActionButtons extends StatelessWidget {
               ),
               const SizedBox(width: 12),
               Expanded(
-                child: OutlinedButton(
+                child: TextButton(
                   onPressed: isBusy ? null : onSendDoctor,
-                  style: OutlinedButton.styleFrom(
-                    backgroundColor: AppColors.surfaceLight,
-                    foregroundColor: AppColors.primary,
-                    minimumSize: const Size(0, 52),
+                  style: TextButton.styleFrom(
+                    backgroundColor: AppColors.tonalBlueBg,
+                    foregroundColor: AppColors.heroBlueStart,
+                    minimumSize: const Size(0, 50),
                     padding: const EdgeInsets.symmetric(
                       horizontal: 10,
                       vertical: 12,
                     ),
-                    side: const BorderSide(
-                      color: AppColors.primary,
-                      width: 1.5,
-                    ),
                     shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(14),
                     ),
                   ),
                   child: exportingAction == ExportActionType.sendDoctor
@@ -175,7 +167,7 @@ class VitalReportActionButtons extends StatelessWidget {
                           child: CircularProgressIndicator(
                             strokeWidth: 2.5,
                             valueColor: AlwaysStoppedAnimation<Color>(
-                              AppColors.primary,
+                              AppColors.heroBlueStart,
                             ),
                           ),
                         )
@@ -184,10 +176,10 @@ class VitalReportActionButtons extends StatelessWidget {
                           children: [
                             SvgPicture.asset(
                               'assets/icons/ic_report_btn_send_doc.svg',
-                              width: 20,
-                              height: 20,
+                              width: 18,
+                              height: 18,
                               colorFilter: const ColorFilter.mode(
-                                AppColors.primary,
+                                AppColors.heroBlueStart,
                                 BlendMode.srcIn,
                               ),
                             ),
@@ -199,9 +191,9 @@ class VitalReportActionButtons extends StatelessWidget {
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
-                                  fontSize: 16,
+                                  fontSize: 15,
                                   fontWeight: FontWeight.w600,
-                                  color: AppColors.primary,
+                                  color: AppColors.heroBlueStart,
                                   height: 1.35,
                                 ),
                               ),

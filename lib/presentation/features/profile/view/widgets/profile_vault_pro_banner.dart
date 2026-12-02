@@ -103,34 +103,30 @@ class ProfileVaultProBanner extends StatelessWidget {
               const SizedBox(height: 16),
               SizedBox(
                 width: double.infinity,
-                height: 52,
+                height: 50,
                 child: isPro
-                    ? OutlinedButton.icon(
+                    ? TextButton.icon(
                         onPressed: onTap,
                         icon: const Icon(
                           Icons.workspace_premium_outlined,
-                          size: 22,
-                          color: AppColors.primary,
+                          size: 20,
+                          color: AppColors.heroBlueStart,
                         ),
                         label: const Text(
                           'Xem đặc quyền Vault Pro',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontSize: 17,
+                            fontSize: 16,
                             fontWeight: FontWeight.w600,
-                            color: AppColors.primary,
-                            height: 1.4,
+                            color: AppColors.heroBlueStart,
+                            height: 1.35,
                           ),
                         ),
-                        style: OutlinedButton.styleFrom(
-                          backgroundColor: AppColors.surfaceLight,
-                          foregroundColor: AppColors.primary,
-                          side: const BorderSide(
-                            color: AppColors.primary,
-                            width: 1.5,
-                          ),
+                        style: TextButton.styleFrom(
+                          backgroundColor: AppColors.tonalBlueBg,
+                          foregroundColor: AppColors.heroBlueStart,
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(14),
                           ),
                         ),
                       )
@@ -138,21 +134,21 @@ class ProfileVaultProBanner extends StatelessWidget {
                         onPressed: onTap,
                         icon: const Icon(
                           Icons.workspace_premium_rounded,
-                          size: 22,
+                          size: 20,
                           color: Colors.white,
                         ),
                         label: const Text(
                           'Nâng cấp Gói Vault Pro',
                           textAlign: TextAlign.center,
                           style: TextStyle(
-                            fontSize: 17,
+                            fontSize: 16,
                             fontWeight: FontWeight.w600,
                             color: Colors.white,
-                            height: 1.4,
+                            height: 1.35,
                           ),
                         ),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
+                          backgroundColor: AppColors.heroBlueStart,
                           foregroundColor: Colors.white,
                           elevation: 0,
                           shape: RoundedRectangleBorder(

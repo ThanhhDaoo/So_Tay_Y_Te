@@ -38,10 +38,10 @@ class DangerZoneWipeCard extends StatelessWidget {
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
         color: AppColors.secDangerBg,
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(18),
         border: Border.all(
-          color: AppColors.secDangerText,
-          width: 1.5,
+          color: AppColors.secDangerText.withValues(alpha: 0.25),
+          width: 1,
         ),
       ),
       child: Column(
@@ -91,18 +91,14 @@ class DangerZoneWipeCard extends StatelessWidget {
           const SizedBox(height: 16),
           SizedBox(
             width: double.infinity,
-            height: 52,
-            child: OutlinedButton(
+            height: 50,
+            child: TextButton(
               onPressed: isWiping ? null : () => _showConfirmDialog(context),
-              style: OutlinedButton.styleFrom(
+              style: TextButton.styleFrom(
                 backgroundColor: AppColors.surfaceLight,
                 foregroundColor: AppColors.secDangerText,
-                side: const BorderSide(
-                  color: AppColors.secDangerText,
-                  width: 1.5,
-                ),
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(14),
                 ),
                 padding: const EdgeInsets.symmetric(horizontal: 16),
               ),

@@ -50,29 +50,29 @@ class ClinicalContextHeaderCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(
                   horizontal: 10,
-                  vertical: 4,
+                  vertical: 5,
                 ),
                 decoration: BoxDecoration(
-                  color: AppColors.iceAccentCream,
-                  borderRadius: BorderRadius.circular(8),
+                  color: AppColors.tonalBlueBg,
+                  borderRadius: BorderRadius.circular(999),
                 ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     SvgPicture.asset(
                       'assets/icons/ic_report_a4_badge.svg',
-                      width: 18,
-                      height: 18,
+                      width: 16,
+                      height: 16,
                       fit: BoxFit.contain,
                     ),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: 5),
                     const Text(
                       'Chuẩn A4',
                       style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: AppColors.primary,
-                        height: 1.4,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.heroBlueStart,
+                        height: 1.3,
                       ),
                     ),
                   ],
@@ -80,26 +80,26 @@ class ClinicalContextHeaderCard extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 16),
+          const SizedBox(height: 14),
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Container(
-                width: 48,
-                height: 48,
+                width: 44,
+                height: 44,
                 decoration: BoxDecoration(
-                  color: AppColors.iceAccentCream,
-                  borderRadius: BorderRadius.circular(14),
+                  color: AppColors.tonalBlueBg,
+                  borderRadius: BorderRadius.circular(12),
                 ),
                 alignment: Alignment.center,
                 child: SvgPicture.asset(
                   'assets/icons/ic_report_shield_heart.svg',
-                  width: 24,
-                  height: 22,
+                  width: 22,
+                  height: 20,
                   fit: BoxFit.contain,
                 ),
               ),
-              const SizedBox(width: 16),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -108,21 +108,21 @@ class ClinicalContextHeaderCard extends StatelessWidget {
                       'Báo Cáo Sinh Hiệu Lâm Sàng',
                       textAlign: TextAlign.left,
                       style: AppTypography.heading2.copyWith(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w600,
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
                         color: AppColors.iceTextNavy,
-                        height: 1.4,
+                        height: 1.3,
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 2),
                     const Text(
                       'Chọn chỉ số bên dưới để xem biểu đồ theo dõi:',
                       textAlign: TextAlign.left,
                       style: TextStyle(
-                        fontSize: 16,
+                        fontSize: 14,
                         fontWeight: FontWeight.w400,
                         color: AppColors.iceTextSlate,
-                        height: 1.45,
+                        height: 1.4,
                       ),
                     ),
                   ],
@@ -189,36 +189,27 @@ class ClinicalContextHeaderCard extends StatelessWidget {
     required String iconPath,
   }) {
     final isSelected = selectedMetric == type;
-    final fgColor = isSelected ? AppColors.primary : AppColors.iceTextNavy;
+    final fgColor = isSelected ? Colors.white : AppColors.iceTextNavy;
 
     return Material(
-      color: isSelected ? AppColors.iceAccentCream : AppColors.surfaceLight,
-      borderRadius: BorderRadius.circular(12),
+      color: isSelected ? AppColors.heroBlueStart : AppColors.iceBackground,
+      borderRadius: BorderRadius.circular(14),
       child: InkWell(
         onTap: () => onSelectMetric(type),
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(14),
         child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 52),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: isSelected
-                    ? AppColors.primary
-                    : AppColors.checkboxBorder,
-                width: 1.5,
-              ),
-            ),
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 SvgPicture.asset(
                   iconPath,
-                  width: 20,
-                  height: 20,
+                  width: 19,
+                  height: 19,
                   colorFilter: ColorFilter.mode(
-                    fgColor,
+                    isSelected ? Colors.white : AppColors.heroBlueStart,
                     BlendMode.srcIn,
                   ),
                 ),
@@ -230,11 +221,11 @@ class ClinicalContextHeaderCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
-                      fontSize: 16,
+                      fontSize: 15,
                       fontWeight:
-                          isSelected ? FontWeight.w600 : FontWeight.w500,
+                          isSelected ? FontWeight.w700 : FontWeight.w600,
                       color: fgColor,
-                      height: 1.4,
+                      height: 1.35,
                     ),
                   ),
                 ),

@@ -138,25 +138,32 @@ class VitalTelemetryChartCard extends StatelessWidget {
           ),
           const SizedBox(height: 16),
 
-          // Bộ chọn khung thời gian Tuần / Tháng dạng 2 nút rộng rãi (>= 48px)
-          Row(
-            children: [
-              Expanded(
-                child: _buildTimeframeBtn(
-                  label: 'Tuần',
-                  isSelected: state.selectedTimeframe == VitalTimeframe.week,
-                  onTap: () => onSelectTimeframe(VitalTimeframe.week),
+          // Bộ chọn khung thời gian Tuần / Tháng dạng Segmented Pill Control
+          Container(
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(
+              color: AppColors.iceBackground,
+              borderRadius: BorderRadius.circular(14),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: _buildTimeframeBtn(
+                    label: 'Tuần',
+                    isSelected: state.selectedTimeframe == VitalTimeframe.week,
+                    onTap: () => onSelectTimeframe(VitalTimeframe.week),
+                  ),
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _buildTimeframeBtn(
-                  label: 'Tháng',
-                  isSelected: state.selectedTimeframe == VitalTimeframe.month,
-                  onTap: () => onSelectTimeframe(VitalTimeframe.month),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: _buildTimeframeBtn(
+                    label: 'Tháng',
+                    isSelected: state.selectedTimeframe == VitalTimeframe.month,
+                    onTap: () => onSelectTimeframe(VitalTimeframe.month),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
           const SizedBox(height: 16),
 
@@ -629,34 +636,27 @@ class VitalTelemetryChartCard extends StatelessWidget {
     required VoidCallback onTap,
   }) {
     return Material(
-      color: isSelected ? AppColors.iceAccentCream : AppColors.surfaceLight,
-      borderRadius: BorderRadius.circular(12),
+      color: isSelected ? AppColors.surfaceLight : Colors.transparent,
+      borderRadius: BorderRadius.circular(10),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(
-                color: isSelected
-                    ? AppColors.primary
-                    : AppColors.checkboxBorder,
-                width: 1.5,
-              ),
-            ),
-            alignment: Alignment.center,
-            child: Text(
-              label,
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                color: isSelected ? AppColors.primary : AppColors.iceTextNavy,
-                height: 1.4,
-              ),
+        borderRadius: BorderRadius.circular(10),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 42),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10),
+            boxShadow: isSelected ? AppColors.softCardShadow : null,
+          ),
+          alignment: Alignment.center,
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: 15,
+              fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+              color: isSelected ? AppColors.heroBlueStart : AppColors.iceTextSlate,
+              height: 1.35,
             ),
           ),
         ),

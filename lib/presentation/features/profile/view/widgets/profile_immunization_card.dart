@@ -90,29 +90,28 @@ class ProfileImmunizationCard extends StatelessWidget {
             SizedBox(
               width: double.infinity,
               height: 48,
-              child: OutlinedButton.icon(
+              child: TextButton.icon(
                 onPressed: () => _showAllImmunizationsSheet(context),
                 icon: const Icon(
                   Icons.vaccines_outlined,
-                  size: 20,
-                  color: AppColors.primary,
+                  size: 19,
+                  color: AppColors.heroBlueStart,
                 ),
                 label: Text(
                   'Xem cả ${immunizations.length} mũi tiêm',
                   textAlign: TextAlign.center,
                   style: const TextStyle(
-                    fontSize: 16,
+                    fontSize: 15,
                     fontWeight: FontWeight.w600,
-                    color: AppColors.primary,
-                    height: 1.4,
+                    color: AppColors.heroBlueStart,
+                    height: 1.35,
                   ),
                 ),
-                style: OutlinedButton.styleFrom(
-                  backgroundColor: AppColors.surfaceLight,
-                  foregroundColor: AppColors.primary,
-                  side: const BorderSide(color: AppColors.primary, width: 1.5),
+                style: TextButton.styleFrom(
+                  backgroundColor: AppColors.tonalBlueBg,
+                  foregroundColor: AppColors.heroBlueStart,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+                    borderRadius: BorderRadius.circular(14),
                   ),
                 ),
               ),
