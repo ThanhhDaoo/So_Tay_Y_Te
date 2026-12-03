@@ -312,4 +312,25 @@ void main() {
       isFalse,
     );
   });
+
+  test('VideoPlayerDetailScreen configures strict referrer & watch-page fallback for YouTube embeds', () {
+    final html = VideoPlayerDetailScreen.buildYouTubeEmbedHtml('kpSkoXRrZnE');
+    expect(
+      html,
+      contains('<meta name="referrer" content="strict-origin-when-cross-origin">'),
+    );
+    expect(html, contains("origin: '${VideoPlayerDetailScreen.playerOrigin}'"));
+    expect(html, isNot(contains("origin: 'https://www.youtube.com'")));
+    expect(html, contains('enablejsapi: 1'));
+    expect(html, contains('script_load_failed'));
+
+    expect(VideoPlayerDetailScreen.shouldFallbackToWatchPage(153), isTrue);
+    expect(VideoPlayerDetailScreen.shouldFallbackToWatchPage('150'), isTrue);
+    expect(VideoPlayerDetailScreen.shouldFallbackToWatchPage(101), isTrue);
+    expect(VideoPlayerDetailScreen.shouldFallbackToWatchPage(152), isTrue);
+    expect(VideoPlayerDetailScreen.shouldFallbackToWatchPage('timeout'), isTrue);
+    expect(VideoPlayerDetailScreen.shouldFallbackToWatchPage('script_load_failed'), isTrue);
+    expect(VideoPlayerDetailScreen.shouldFallbackToWatchPage(100), isFalse);
+    expect(VideoPlayerDetailScreen.shouldFallbackToWatchPage(null), isFalse);
+  });
 }

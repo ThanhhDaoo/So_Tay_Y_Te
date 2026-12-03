@@ -23,6 +23,145 @@ class VideoPlayerDetailScreen extends StatefulWidget {
     this.onToggleSave,
   });
 
+  static const String playerOrigin = 'https://sotayyte.app';
+
+  /// Các mã lỗi nhúng YouTube / script timeout cần tự động chuyển sang trình phát dự phòng `m.youtube.com/watch`.
+  static bool shouldFallbackToWatchPage(dynamic errorCode) {
+    final code = errorCode?.toString();
+    const fallbackCodes = {
+      '2',
+      '5',
+      '101',
+      '150',
+      '152',
+      '153',
+      'timeout',
+      'script_load_failed',
+    };
+    return code != null && fallbackCodes.contains(code);
+  }
+
+  /// Tạo HTML trình phát YouTube IFrame có đầy đủ `meta referrer` chuẩn để tránh lỗi 153 trên iOS WKWebView.
+  static String buildYouTubeEmbedHtml(String videoId) {
+    final safeId = videoId.replaceAll(RegExp(r'[^a-zA-Z0-9_\-]'), '');
+    return '''
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #0F172A;
+      overflow: hidden;
+    }
+    #player {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+  </style>
+</head>
+<body>
+  <div id="player"></div>
+  <script>
+    var player = null;
+    var tickTimer = null;
+    var isReady = false;
+    function send(payload) {
+      if (window.PlayerBridge && window.PlayerBridge.postMessage) {
+        window.PlayerBridge.postMessage(JSON.stringify(payload));
+      }
+    }
+    function onYouTubeIframeAPIReady() {
+      player = new YT.Player('player', {
+        videoId: '$safeId',
+        playerVars: {
+          playsinline: 1,
+          autoplay: 1,
+          rel: 0,
+          modestbranding: 1,
+          controls: 1,
+          fs: 1,
+          enablejsapi: 1,
+          origin: '$playerOrigin'
+        },
+        events: {
+          onReady: function(e) {
+            isReady = true;
+            var dur = 0;
+            try { dur = e.target.getDuration() || 0; } catch(_) {}
+            send({ type: 'ready', duration: dur });
+            try { e.target.playVideo(); } catch(_) {}
+            if (!tickTimer) {
+              tickTimer = setInterval(function() {
+                if (!player || !player.getCurrentTime) return;
+                try {
+                  var cur = player.getCurrentTime() || 0;
+                  var d = player.getDuration() || 0;
+                  send({ type: 'tick', current: cur, duration: d });
+                } catch(_) {}
+              }, 800);
+            }
+          },
+          onStateChange: function(e) {
+            isReady = true;
+            var isPlaying = (e.data === YT.PlayerState.PLAYING || e.data === YT.PlayerState.BUFFERING);
+            var cur = 0, dur = 0;
+            try {
+              cur = player.getCurrentTime() || 0;
+              dur = player.getDuration() || 0;
+            } catch(_) {}
+            send({ type: 'state', playing: isPlaying, current: cur, duration: dur });
+          },
+          onError: function(e) {
+            send({ type: 'error', code: e.data });
+          }
+        }
+      });
+      try {
+        var el = document.getElementById('player');
+        if (el && el.tagName === 'IFRAME') {
+          el.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+        }
+      } catch(_) {}
+    }
+    window.stytTogglePlay = function() {
+      if (!player || !player.getPlayerState) return;
+      var st = player.getPlayerState();
+      if (st === YT.PlayerState.PLAYING) {
+        player.pauseVideo();
+      } else {
+        player.playVideo();
+      }
+    };
+    window.stytSeekBy = function(delta) {
+      if (!player || !player.getCurrentTime) return;
+      var cur = player.getCurrentTime() || 0;
+      var dur = player.getDuration() || 0;
+      var target = Math.max(0, Math.min(dur > 0 ? dur : cur + delta, cur + delta));
+      player.seekTo(target, true);
+      send({ type: 'tick', current: target, duration: dur });
+    };
+    setTimeout(function() {
+      if (!isReady) {
+        send({ type: 'error', code: 'timeout' });
+      }
+    }, 8000);
+  </script>
+  <script src="https://www.youtube.com/iframe_api" onerror="send({type:'error',code:'script_load_failed'})"></script>
+</body>
+</html>
+''';
+  }
+
   /// Trích xuất YouTube Video ID từ nhiều dạng đường dẫn (watch?v=, youtu.be/, embed/, shorts/).
   static String? extractYouTubeId(String rawUrl) {
     final trimmed = rawUrl.trim();
@@ -68,6 +207,10 @@ class _VideoPlayerDetailScreenState extends State<VideoPlayerDetailScreen> {
   bool _isPlayerLoading = true;
   bool _isPlayerReady = false;
   bool _hasLoadError = false;
+  bool _isNetworkError = false;
+  String? _errorDetailCode;
+  int _ytLoadStage = 0; // 0: YouTube IFrame HTML; 1: m.youtube.com/watch fallback
+  String? _activeYouTubeId;
   bool _isPlaying = true;
   late bool _isSaved;
   late int _totalSeconds;
@@ -111,14 +254,36 @@ class _VideoPlayerDetailScreenState extends State<VideoPlayerDetailScreen> {
       )
       ..setNavigationDelegate(
         NavigationDelegate(
-          onWebResourceError: (err) {
-            if (err.isForMainFrame == true && mounted) {
+          onPageFinished: (url) {
+            if (!mounted) return;
+            if (_ytLoadStage == 1 && url.contains('youtube.com')) {
               setState(() {
-                _hasLoadError = true;
                 _isPlayerLoading = false;
-                _isPlaying = false;
+                _isPlayerReady = true;
+                _hasLoadError = false;
               });
+              _webController?.runJavaScript(_watchPageSyncScript);
             }
+          },
+          onWebResourceError: (err) {
+            if (!mounted) return;
+            if (err.isForMainFrame != true) return;
+            // -999 là NSURLErrorCancelled trên iOS WKWebView khi chuyển trang / tải lại.
+            if (err.errorCode == -999) return;
+            final isNetErr = _isConnectionError(err);
+            if (_ytLoadStage == 0 &&
+                _activeYouTubeId != null &&
+                err.errorCode != -1009) {
+              _fallbackToYouTubeWatchPage(_activeYouTubeId!);
+              return;
+            }
+            setState(() {
+              _hasLoadError = true;
+              _isNetworkError = isNetErr;
+              _errorDetailCode = '${err.errorCode}';
+              _isPlayerLoading = false;
+              _isPlaying = false;
+            });
           },
         ),
       );
@@ -127,21 +292,69 @@ class _VideoPlayerDetailScreenState extends State<VideoPlayerDetailScreen> {
     _loadVideoIntoWebView();
   }
 
+  static const String _watchPageSyncScript = '''
+(function() {
+  if (window.__stytWatchSync) return;
+  window.__stytWatchSync = setInterval(function() {
+    var v = document.querySelector('video');
+    if (!v || !window.PlayerBridge || !window.PlayerBridge.postMessage) return;
+    window.PlayerBridge.postMessage(JSON.stringify({
+      type: 'state',
+      playing: !v.paused && !v.ended,
+      current: Math.floor(v.currentTime || 0),
+      duration: Math.floor(v.duration || 0)
+    }));
+  }, 1000);
+})();
+''';
+
+  bool _isConnectionError(WebResourceError err) {
+    const iosNetworkCodes = {-1009, -1001, -1003, -1004, -1005, -1020};
+    if (iosNetworkCodes.contains(err.errorCode)) return true;
+    return err.errorType == WebResourceErrorType.hostLookup ||
+        err.errorType == WebResourceErrorType.connect ||
+        err.errorType == WebResourceErrorType.timeout;
+  }
+
+  void _fallbackToYouTubeWatchPage(String ytId) {
+    final controller = _webController;
+    if (controller == null || !mounted) return;
+    if (kDebugMode) {
+      debugPrint('[VideoPlayer] IFrame embed failed -> falling back to m.youtube.com/watch?v=$ytId');
+    }
+    setState(() {
+      _ytLoadStage = 1;
+      _isPlayerLoading = true;
+      _hasLoadError = false;
+      _isNetworkError = false;
+      _errorDetailCode = null;
+    });
+    controller.loadRequest(
+      Uri.https('m.youtube.com', '/watch', {'v': ytId}),
+    );
+  }
+
   void _loadVideoIntoWebView() {
     final controller = _webController;
     if (controller == null) return;
 
-    setState(() {
-      _isPlayerLoading = true;
-      _hasLoadError = false;
-    });
-
     final url = widget.video.videoUrl.trim();
     final ytId = VideoPlayerDetailScreen.extractYouTubeId(url);
+
+    setState(() {
+      _isPlayerLoading = true;
+      _isPlayerReady = false;
+      _hasLoadError = false;
+      _isNetworkError = false;
+      _errorDetailCode = null;
+      _ytLoadStage = 0;
+      _activeYouTubeId = ytId;
+    });
+
     if (ytId != null && ytId.isNotEmpty) {
       controller.loadHtmlString(
-        _buildYouTubeHtml(ytId),
-        baseUrl: 'https://www.youtube.com',
+        VideoPlayerDetailScreen.buildYouTubeEmbedHtml(ytId),
+        baseUrl: VideoPlayerDetailScreen.playerOrigin,
       );
       return;
     }
@@ -157,6 +370,8 @@ class _VideoPlayerDetailScreenState extends State<VideoPlayerDetailScreen> {
     } else {
       setState(() {
         _hasLoadError = true;
+        _isNetworkError = false;
+        _errorDetailCode = 'invalid_url';
         _isPlayerLoading = false;
         _isPlaying = false;
       });
@@ -172,17 +387,41 @@ class _VideoPlayerDetailScreenState extends State<VideoPlayerDetailScreen> {
       final current = (data['current'] as num?)?.round();
       final duration = (data['duration'] as num?)?.round();
 
+      if (type == 'error') {
+        final code = data['code'];
+        if (kDebugMode) {
+          debugPrint('[VideoPlayer] JS player error: code=$code stage=$_ytLoadStage');
+        }
+        if (_ytLoadStage == 0 &&
+            _activeYouTubeId != null &&
+            VideoPlayerDetailScreen.shouldFallbackToWatchPage(code)) {
+          _fallbackToYouTubeWatchPage(_activeYouTubeId!);
+          return;
+        }
+        setState(() {
+          _isPlayerLoading = false;
+          _hasLoadError = true;
+          _isNetworkError = false;
+          _errorDetailCode = code?.toString();
+          _isPlaying = false;
+        });
+        return;
+      }
+
       setState(() {
         if (type == 'ready') {
           _isPlayerReady = true;
           _isPlayerLoading = false;
           _hasLoadError = false;
+          _isNetworkError = false;
+          _errorDetailCode = null;
           if (duration != null && duration > 0) {
             _totalSeconds = duration;
           }
         } else if (type == 'state') {
           _isPlayerReady = true;
           _isPlayerLoading = false;
+          _hasLoadError = false;
           final playing = data['playing'] as bool?;
           if (playing != null) _isPlaying = playing;
           if (duration != null && duration > 0) _totalSeconds = duration;
@@ -194,10 +433,6 @@ class _VideoPlayerDetailScreenState extends State<VideoPlayerDetailScreen> {
           if (current != null && current >= 0) {
             _elapsedSeconds = current.clamp(0, _totalSeconds);
           }
-        } else if (type == 'error') {
-          _isPlayerLoading = false;
-          _hasLoadError = true;
-          _isPlaying = false;
         }
       });
     } catch (_) {}
@@ -205,9 +440,27 @@ class _VideoPlayerDetailScreenState extends State<VideoPlayerDetailScreen> {
 
   Future<void> _togglePlayPause() async {
     if (_webController != null && _isPlayerReady) {
-      await _webController!.runJavaScript(
-        'if (window.stytTogglePlay) { window.stytTogglePlay(); }',
-      );
+      if (_ytLoadStage == 1) {
+        await _webController!.runJavaScript('''
+          (function() {
+            var v = document.querySelector('video');
+            if (!v) return;
+            if (v.paused) { v.play(); } else { v.pause(); }
+            if (window.PlayerBridge && window.PlayerBridge.postMessage) {
+              window.PlayerBridge.postMessage(JSON.stringify({
+                type: 'state',
+                playing: !v.paused,
+                current: Math.floor(v.currentTime || 0),
+                duration: Math.floor(v.duration || 0)
+              }));
+            }
+          })();
+        ''');
+      } else {
+        await _webController!.runJavaScript(
+          'if (window.stytTogglePlay) { window.stytTogglePlay(); }',
+        );
+      }
     } else {
       setState(() => _isPlaying = !_isPlaying);
     }
@@ -217,9 +470,29 @@ class _VideoPlayerDetailScreenState extends State<VideoPlayerDetailScreen> {
     final target = (_elapsedSeconds + deltaSeconds).clamp(0, _totalSeconds);
     setState(() => _elapsedSeconds = target);
     if (_webController != null && _isPlayerReady) {
-      await _webController!.runJavaScript(
-        'if (window.stytSeekBy) { window.stytSeekBy($deltaSeconds); }',
-      );
+      if (_ytLoadStage == 1) {
+        await _webController!.runJavaScript('''
+          (function() {
+            var v = document.querySelector('video');
+            if (!v) return;
+            var d = v.duration || 0;
+            var t = Math.max(0, (v.currentTime || 0) + $deltaSeconds);
+            if (d > 0) t = Math.min(d, t);
+            v.currentTime = t;
+            if (window.PlayerBridge && window.PlayerBridge.postMessage) {
+              window.PlayerBridge.postMessage(JSON.stringify({
+                type: 'tick',
+                current: Math.floor(t),
+                duration: Math.floor(d)
+              }));
+            }
+          })();
+        ''');
+      } else {
+        await _webController!.runJavaScript(
+          'if (window.stytSeekBy) { window.stytSeekBy($deltaSeconds); }',
+        );
+      }
     }
   }
 
@@ -261,112 +534,7 @@ class _VideoPlayerDetailScreenState extends State<VideoPlayerDetailScreen> {
     }
   }
 
-  String _buildYouTubeHtml(String videoId) {
-    final safeId = videoId.replaceAll(RegExp(r'[^a-zA-Z0-9_\-]'), '');
-    return '''
-<!DOCTYPE html>
-<html>
-<head>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <style>
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      background: #0F172A;
-      overflow: hidden;
-    }
-    #player {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-    }
-  </style>
-</head>
-<body>
-  <div id="player"></div>
-  <script src="https://www.youtube.com/iframe_api"></script>
-  <script>
-    var player = null;
-    var tickTimer = null;
-    function send(payload) {
-      if (window.PlayerBridge && window.PlayerBridge.postMessage) {
-        window.PlayerBridge.postMessage(JSON.stringify(payload));
-      }
-    }
-    function onYouTubeIframeAPIReady() {
-      player = new YT.Player('player', {
-        videoId: '$safeId',
-        playerVars: {
-          playsinline: 1,
-          autoplay: 1,
-          rel: 0,
-          modestbranding: 1,
-          controls: 1,
-          fs: 1,
-          origin: 'https://www.youtube.com'
-        },
-        events: {
-          onReady: function(e) {
-            var dur = 0;
-            try { dur = e.target.getDuration() || 0; } catch(_) {}
-            send({ type: 'ready', duration: dur });
-            try { e.target.playVideo(); } catch(_) {}
-            if (!tickTimer) {
-              tickTimer = setInterval(function() {
-                if (!player || !player.getCurrentTime) return;
-                try {
-                  var cur = player.getCurrentTime() || 0;
-                  var d = player.getDuration() || 0;
-                  send({ type: 'tick', current: cur, duration: d });
-                } catch(_) {}
-              }, 800);
-            }
-          },
-          onStateChange: function(e) {
-            var isPlaying = (e.data === YT.PlayerState.PLAYING || e.data === YT.PlayerState.BUFFERING);
-            var cur = 0, dur = 0;
-            try {
-              cur = player.getCurrentTime() || 0;
-              dur = player.getDuration() || 0;
-            } catch(_) {}
-            send({ type: 'state', playing: isPlaying, current: cur, duration: dur });
-          },
-          onError: function(e) {
-            send({ type: 'error', code: e.data });
-          }
-        }
-      });
-    }
-    window.stytTogglePlay = function() {
-      if (!player || !player.getPlayerState) return;
-      var st = player.getPlayerState();
-      if (st === YT.PlayerState.PLAYING) {
-        player.pauseVideo();
-      } else {
-        player.playVideo();
-      }
-    };
-    window.stytSeekBy = function(delta) {
-      if (!player || !player.getCurrentTime) return;
-      var cur = player.getCurrentTime() || 0;
-      var dur = player.getDuration() || 0;
-      var target = Math.max(0, Math.min(dur > 0 ? dur : cur + delta, cur + delta));
-      player.seekTo(target, true);
-      send({ type: 'tick', current: target, duration: dur });
-    };
-    setTimeout(function() {
-      if (!player) {
-        send({ type: 'error', code: 'timeout' });
-      }
-    }, 15000);
-  </script>
-</body>
-</html>
-''';
-  }
+  // Đã chuyển sang static VideoPlayerDetailScreen.buildYouTubeEmbedHtml
 
   String _buildHtml5VideoHtml(String mediaUrl) {
     final escaped = const HtmlEscape().convert(mediaUrl);
@@ -488,7 +656,9 @@ class _VideoPlayerDetailScreenState extends State<VideoPlayerDetailScreen> {
                           children: [
                             Icon(
                               _hasLoadError
-                                  ? Icons.wifi_off_rounded
+                                  ? (_isNetworkError
+                                      ? Icons.wifi_off_rounded
+                                      : Icons.error_outline_rounded)
                                   : (_isPlaying
                                       ? Icons.graphic_eq_rounded
                                       : Icons.pause_circle_filled_rounded),
@@ -502,7 +672,9 @@ class _VideoPlayerDetailScreenState extends State<VideoPlayerDetailScreen> {
                             const SizedBox(width: 6),
                             Text(
                               _hasLoadError
-                                  ? 'Không tải được video'
+                                  ? (_isNetworkError
+                                      ? 'Lỗi kết nối mạng'
+                                      : 'Không phát được video nhúng')
                                   : (_isPlayerLoading
                                       ? 'Đang kết nối video...'
                                       : (_isPlaying
@@ -772,36 +944,67 @@ class _VideoPlayerDetailScreenState extends State<VideoPlayerDetailScreen> {
 
   Widget _buildVideoViewport(HealthVideo v) {
     if (_hasLoadError) {
+      final hasYt = VideoPlayerDetailScreen.extractYouTubeId(v.videoUrl) != null;
+      final codeHint = (_errorDetailCode != null && _errorDetailCode!.isNotEmpty)
+          ? ' (mã $_errorDetailCode)'
+          : '';
       return Container(
         color: const Color(0xFF0F172A),
         padding: const EdgeInsets.all(16),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            const Icon(
-              Icons.wifi_off_rounded,
+            Icon(
+              _isNetworkError
+                  ? Icons.wifi_off_rounded
+                  : Icons.ondemand_video_rounded,
               color: Colors.white70,
               size: 36,
             ),
             const SizedBox(height: 8),
-            const Text(
-              'Không thể tải video trực tuyến.\nHãy kiểm tra kết nối mạng hoặc thử tải lại.',
+            Text(
+              _isNetworkError
+                  ? 'Không thể kết nối máy chủ phát video.\nVui lòng kiểm tra Wi-Fi / 4G hoặc thử tải lại.'
+                  : 'Không thể phát video trong khung nhúng$codeHint.\nBạn có thể thử tải lại hoặc mở xem trên YouTube.',
               textAlign: TextAlign.center,
-              style: TextStyle(
+              style: const TextStyle(
                 color: Colors.white,
                 fontSize: 15,
                 fontWeight: FontWeight.w500,
               ),
             ),
             const SizedBox(height: 12),
-            ElevatedButton.icon(
-              onPressed: _loadVideoIntoWebView,
-              icon: const Icon(Icons.refresh_rounded, size: 20),
-              label: const Text('Thử tải lại video', style: TextStyle(fontSize: 15)),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.primary,
-                foregroundColor: Colors.white,
-              ),
+            Wrap(
+              spacing: 10,
+              runSpacing: 8,
+              alignment: WrapAlignment.center,
+              children: [
+                ElevatedButton.icon(
+                  onPressed: _loadVideoIntoWebView,
+                  icon: const Icon(Icons.refresh_rounded, size: 20),
+                  label: const Text(
+                    'Thử tải lại video',
+                    style: TextStyle(fontSize: 15),
+                  ),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppColors.primary,
+                    foregroundColor: Colors.white,
+                  ),
+                ),
+                if (hasYt)
+                  OutlinedButton.icon(
+                    onPressed: _openExternalStream,
+                    icon: const Icon(Icons.open_in_new_rounded, size: 18),
+                    label: const Text(
+                      'Mở trên YouTube',
+                      style: TextStyle(fontSize: 15),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.white,
+                      side: const BorderSide(color: Colors.white54),
+                    ),
+                  ),
+              ],
             ),
           ],
         ),

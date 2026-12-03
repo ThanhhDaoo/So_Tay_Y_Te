@@ -88,11 +88,21 @@ void main() {
 
     await tester.tap(find.text('Mở bài tập này').first);
     await tester.pump();
-    await tester.pump(const Duration(seconds: 2));
+
+    // Đợi WKWebView nạp YouTube IFrame (hoặc tự chuyển fallback sang m.youtube.com) tối đa 12 giây
+    for (int i = 0; i < 12; i++) {
+      await tester.pump(const Duration(seconds: 1));
+      if (find.text('Đang tải trình phát video...').evaluate().isEmpty) {
+        break;
+      }
+    }
 
     expect(find.byType(VideoPlayerDetailScreen), findsOneWidget);
     expect(find.byType(WebViewWidget), findsOneWidget);
     expect(find.text('Lùi 15 giây'), findsOneWidget);
     expect(find.text('Tiến 15 giây'), findsOneWidget);
+    expect(find.text('Đang tải trình phát video...'), findsNothing);
+    expect(find.textContaining('Không thể kết nối'), findsNothing);
+    expect(find.textContaining('Không thể phát video'), findsNothing);
   });
 }
