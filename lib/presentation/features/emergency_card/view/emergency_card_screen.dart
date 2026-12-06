@@ -4,16 +4,15 @@ import 'package:flutter_svg/flutter_svg.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../common_widgets/layout/app_layout.dart';
 import '../../main_shell/view/main_shell_screen.dart';
+import '../../profile/view/widgets/edit_personal_profile_sheet.dart';
 import '../viewmodel/emergency_card_state.dart';
 import '../viewmodel/emergency_card_viewmodel.dart';
-import 'widgets/ice_allergy_warning_card.dart';
 import 'widgets/ice_bottom_nav_bar.dart';
 import 'widgets/ice_call_actions_section.dart';
-import 'widgets/ice_chronic_conditions_card.dart';
 import 'widgets/ice_emergency_banner.dart';
 import 'widgets/ice_header.dart';
 import 'widgets/ice_lockscreen_widget_card.dart';
-import 'widgets/ice_patient_snapshot_card.dart';
+import 'widgets/ice_medical_handover_card.dart';
 import 'widgets/ice_qr_module_card.dart';
 
 /// Màn hình Thẻ Cấp Cứu Khẩn Cấp (ICE) chuẩn Trợ năng cho người 45-70 tuổi.
@@ -76,8 +75,88 @@ class _EmergencyCardScreenState extends State<EmergencyCardScreen> {
   }
 
   String _buildEmergencyQrPayload(EmergencyCardState state) {
+    final p = state.patient;
     final conditions = state.chronicConditions.map((c) => c.title).join(', ');
-    return 'STYT-ICE | BN: ${state.patient.fullName} | Máu: ${state.patient.bloodType} (${state.patient.rhFactor}) | Dị ứng: ${state.allergyWarning.title} | Bệnh nền: ${conditions.isNotEmpty ? conditions : "Không"} | ICE: ${state.primaryContact.phone.isNotEmpty ? state.primaryContact.phone : "115"}';
+    final allergies = p.allergyItems.isNotEmpty
+        ? p.allergyItems.join(', ')
+        : state.allergyWarning.title;
+    final meds = p.activeMedications.join(', ');
+    final parts = <String>[
+      'STYT-ICE',
+      'BN: ${p.fullName}',
+      'TT: ${p.demographics}',
+      'Máu: ${p.bloodType} (${p.rhFactor})',
+      'Cao/Nặng: ${p.height} / ${p.weight}',
+      if (p.cccdNumber.isNotEmpty) 'CCCD: ${p.cccdNumber}',
+      if (p.bhytNumber.isNotEmpty) 'BHYT: ${p.bhytNumber}',
+      'Dị ứng: $allergies',
+      'Bệnh nền: ${conditions.isNotEmpty ? conditions : "Không"}',
+      if (meds.isNotEmpty) 'Thuốc: $meds',
+      'ICE: ${state.primaryContact.phone.isNotEmpty ? state.primaryContact.phone : "115"}',
+    ];
+    return parts.join(' | ');
+  }
+
+  void _openEditCardSheet(EmergencyCardState state) {
+    if (widget.readOnlyLockMode) return;
+    final p = state.patient;
+    final isPrimary = p.memberId == 'primary';
+    EditPersonalProfileSheet.show(
+      context,
+      sheetTitle: isPrimary
+          ? 'Cập Nhật Thẻ Cấp Cứu'
+          : 'Cập Nhật Thẻ: ${p.fullName}',
+      initialFullName: p.fullName,
+      initialDob: p.dobRaw,
+      initialGender: p.genderRaw,
+      initialBloodType: p.bloodType == '--' ? 'Chưa rõ' : p.bloodType,
+      initialHeight: p.heightRaw,
+      initialWeight: p.weightRaw,
+      initialEmergencyContact: state.primaryContact.phone,
+      initialAllergies: p.allergiesRaw,
+      initialChronicConditions: p.chronicConditionsRaw,
+      initialOrganDonor: p.organDonorStatus,
+      initialRegion: p.region,
+      initialAvatarUrl: p.avatarAsset,
+      initialCccdNumber: p.cccdNumber,
+      initialBhytNumber: p.bhytNumber,
+      initialBhytFacility: p.bhytFacility,
+      onSave: ({
+        required fullName,
+        allergies,
+        bloodType,
+        chronicConditions,
+        dateOfBirth,
+        emergencyContact,
+        gender,
+        height,
+        organDonor,
+        weight,
+        region,
+        avatarUrl,
+        cccdNumber,
+        bhytNumber,
+        bhytFacility,
+      }) async {
+        await _viewModel.updateEmergencyProfile(
+          fullName: fullName,
+          dateOfBirth: dateOfBirth,
+          gender: gender,
+          bloodType: bloodType,
+          height: height,
+          weight: weight,
+          emergencyContact: emergencyContact,
+          allergies: allergies,
+          chronicConditions: chronicConditions,
+          organDonor: organDonor,
+          region: region,
+          avatarUrl: avatarUrl,
+          cccdNumber: cccdNumber,
+          bhytNumber: bhytNumber,
+          bhytFacility: bhytFacility,
+        );
+      },
+    );
   }
 
   @override
@@ -123,35 +202,31 @@ class _EmergencyCardScreenState extends State<EmergencyCardScreen> {
                     32 + (showBottomBar ? 0 : bottomPadding),
                   ),
                   children: [
-                    // Cụm 1: Banner thông báo & Hành động gọi cấp cứu 1 chạm
+                    // Cụm 1: Banner thông báo & Thẻ Thông Tin Người Bệnh Cấp Cứu hợp nhất
                     const IceEmergencyBanner(),
                     const SizedBox(height: AppLayoutTokens.cardGap),
-                    IceCallActionsSection(
-                      primaryContact: state.primaryContact,
-                      doctorContact: state.doctorContact,
-                      hotline115: state.hotline115,
+                    IceMedicalHandoverCard(
+                      state: state,
+                      readOnlyLockMode: widget.readOnlyLockMode,
+                      onEditTap: widget.readOnlyLockMode
+                          ? null
+                          : () => _openEditCardSheet(state),
                       onCallPrimary: _viewModel.callPrimaryContact,
-                      onCallDoctor: _viewModel.callDoctor,
-                      onCall115: _viewModel.callEmergency115,
                     ),
                     const SizedBox(height: AppLayoutTokens.sectionGap),
 
-                    // Cụm 2: Dữ liệu sinh tồn cốt lõi
+                    // Cụm 2: Hành động gọi cấp cứu 1 chạm
                     SectionContainer(
-                      title: 'Thông tin lâm sàng sống còn',
-                      icon: Icons.medical_information_outlined,
+                      title: 'Gọi khẩn cấp 1 chạm',
+                      icon: Icons.phone_in_talk_outlined,
                       bottomSpacing: AppLayoutTokens.sectionGap,
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          IcePatientSnapshotCard(patient: state.patient),
-                          const SizedBox(height: AppLayoutTokens.cardGap),
-                          IceAllergyWarningCard(warning: state.allergyWarning),
-                          const SizedBox(height: AppLayoutTokens.cardGap),
-                          IceChronicConditionsCard(
-                            conditions: state.chronicConditions,
-                          ),
-                        ],
+                      child: IceCallActionsSection(
+                        primaryContact: state.primaryContact,
+                        doctorContact: state.doctorContact,
+                        hotline115: state.hotline115,
+                        onCallPrimary: _viewModel.callPrimaryContact,
+                        onCallDoctor: _viewModel.callDoctor,
+                        onCall115: _viewModel.callEmergency115,
                       ),
                     ),
 

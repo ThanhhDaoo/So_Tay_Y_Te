@@ -13,44 +13,112 @@ class EmergencyContactInfo {
 
 /// Thông tin tổng quan bệnh nhân hiển thị trên thẻ cấp cứu.
 class PatientSnapshotInfo {
+  final String memberId;
+  final String relationship;
   final String fullName;
   final String demographics;
+  final String dobRaw;
+  final String genderRaw;
   final String bloodType;
   final String rhFactor;
   final String height;
   final String weight;
+  final String heightRaw;
+  final String weightRaw;
+  final String bmiText;
+  final String cccdNumber;
+  final String bhytNumber;
+  final String bhytFacility;
+  final String patientCode;
+  final String region;
   final String organDonorStatus;
+  final String specialHistoryNote;
+  final List<String> activeMedications;
+  final List<String> allergyItems;
+  final String allergiesRaw;
+  final String chronicConditionsRaw;
   final String avatarAsset;
 
   const PatientSnapshotInfo({
+    this.memberId = 'primary',
+    this.relationship = 'Bản thân',
     required this.fullName,
     required this.demographics,
+    this.dobRaw = '',
+    this.genderRaw = 'Chưa rõ',
     required this.bloodType,
     required this.rhFactor,
     required this.height,
     required this.weight,
+    this.heightRaw = '',
+    this.weightRaw = '',
+    this.bmiText = '',
+    this.cccdNumber = '',
+    this.bhytNumber = '',
+    this.bhytFacility = '',
+    this.patientCode = '',
+    this.region = '',
     required this.organDonorStatus,
+    this.specialHistoryNote = '',
+    this.activeMedications = const [],
+    this.allergyItems = const [],
+    this.allergiesRaw = '',
+    this.chronicConditionsRaw = '',
     required this.avatarAsset,
   });
 
   PatientSnapshotInfo copyWith({
+    String? memberId,
+    String? relationship,
     String? fullName,
     String? demographics,
+    String? dobRaw,
+    String? genderRaw,
     String? bloodType,
     String? rhFactor,
     String? height,
     String? weight,
+    String? heightRaw,
+    String? weightRaw,
+    String? bmiText,
+    String? cccdNumber,
+    String? bhytNumber,
+    String? bhytFacility,
+    String? patientCode,
+    String? region,
     String? organDonorStatus,
+    String? specialHistoryNote,
+    List<String>? activeMedications,
+    List<String>? allergyItems,
+    String? allergiesRaw,
+    String? chronicConditionsRaw,
     String? avatarAsset,
   }) {
     return PatientSnapshotInfo(
+      memberId: memberId ?? this.memberId,
+      relationship: relationship ?? this.relationship,
       fullName: fullName ?? this.fullName,
       demographics: demographics ?? this.demographics,
+      dobRaw: dobRaw ?? this.dobRaw,
+      genderRaw: genderRaw ?? this.genderRaw,
       bloodType: bloodType ?? this.bloodType,
       rhFactor: rhFactor ?? this.rhFactor,
       height: height ?? this.height,
       weight: weight ?? this.weight,
+      heightRaw: heightRaw ?? this.heightRaw,
+      weightRaw: weightRaw ?? this.weightRaw,
+      bmiText: bmiText ?? this.bmiText,
+      cccdNumber: cccdNumber ?? this.cccdNumber,
+      bhytNumber: bhytNumber ?? this.bhytNumber,
+      bhytFacility: bhytFacility ?? this.bhytFacility,
+      patientCode: patientCode ?? this.patientCode,
+      region: region ?? this.region,
       organDonorStatus: organDonorStatus ?? this.organDonorStatus,
+      specialHistoryNote: specialHistoryNote ?? this.specialHistoryNote,
+      activeMedications: activeMedications ?? this.activeMedications,
+      allergyItems: allergyItems ?? this.allergyItems,
+      allergiesRaw: allergiesRaw ?? this.allergiesRaw,
+      chronicConditionsRaw: chronicConditionsRaw ?? this.chronicConditionsRaw,
       avatarAsset: avatarAsset ?? this.avatarAsset,
     );
   }
