@@ -2,18 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../../../../../core/theme/app_colors.dart';
 import '../../../../../core/widgets/safe_avatar_image.dart';
-import '../../../../common_widgets/layout/app_layout.dart';
 import '../../viewmodel/emergency_card_state.dart';
 
-/// Thẻ Thông Tin Người Bệnh Cấp Cứu hợp nhất (1 thẻ nhìn rõ toàn bộ thông tin sống còn):
-/// - Họ tên, ngày sinh/tuổi, giới tính
-/// - Nhóm máu & Rh (nổi bật cỡ lớn)
-/// - Cân nặng, Chiều cao, BMI
-/// - Số CCCD & Số thẻ BHYT (+ nơi ĐK KCB ban đầu) có sao chép 1 chạm
-/// - Cảnh báo Dị ứng (đầy đủ, không bị cắt)
-/// - Bệnh nền mãn tính (đầy đủ danh sách)
-/// - Thuốc đang dùng & Lưu ý đặc biệt
-/// - Hiến tạng & Người liên hệ khẩn cấp (ICE)
+/// Thẻ Thông Tin Người Bệnh Cấp Cứu chuẩn Long Châu / Apple Medical ID:
+/// - 1 thẻ trắng thống nhất, không lồng khung xám rối mắt
+/// - Header xanh Sapphire hiển thị định danh người bệnh & nút Sửa gọn
+/// - Dải 3 cột phẳng (Nhóm máu • Cân nặng • Chiều cao) tách bằng đường kẻ mảnh
+/// - Các dòng thông tin hành chính & lâm sàng phân tách bằng divider 1px sắc nét
+/// - Chỉ dùng nền cảnh báo đỏ dịu khi thực sự có dị ứng cần lưu ý.
 class IceMedicalHandoverCard extends StatelessWidget {
   final EmergencyCardState state;
   final bool readOnlyLockMode;
@@ -28,734 +24,608 @@ class IceMedicalHandoverCard extends StatelessWidget {
     this.onCallPrimary,
   });
 
+  static const Color _hairline = Color(0xFFEEF2F6);
+
   @override
   Widget build(BuildContext context) {
-    final patient = state.patient;
+    final p = state.patient;
+    final hasBlood = p.bloodType.isNotEmpty && p.bloodType != '--';
     final hasAllergy =
-        patient.allergyItems.isNotEmpty || state.allergyWarning.isSevere;
-    final hasBlood =
-        patient.bloodType.isNotEmpty && patient.bloodType != '--';
-    final isFamilyMember = patient.memberId != 'primary';
+        p.allergyItems.isNotEmpty || state.allergyWarning.isSevere;
+    final isFamily = p.memberId != 'primary';
+    final organText = p.organDonorStatus == 'ĐÃ ĐĂNG KÝ'
+        ? 'Đã đăng ký'
+        : 'Chưa đăng ký';
 
-    return CleanCard(
-      backgroundColor: AppColors.surfaceLight,
-      borderColor: AppColors.heroBlueStart.withValues(alpha: 0.16),
-      padding: const EdgeInsets.all(18),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          // 1. Header badge + nút sửa nhanh
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Expanded(
-                child: Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 10,
-                        vertical: 5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppColors.tonalCoralBg,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                      child: const Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.medical_information_rounded,
-                            size: 15,
-                            color: AppColors.error,
-                          ),
-                          SizedBox(width: 5),
-                          Flexible(
-                            child: Text(
-                              'THẺ CẤP CỨU Y TẾ',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.w800,
-                                color: AppColors.error,
-                                letterSpacing: 0.3,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    if (isFamilyMember)
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 9,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: AppColors.tonalBlueBg,
-                          borderRadius: BorderRadius.circular(999),
-                        ),
-                        child: Text(
-                          patient.relationship.toUpperCase(),
-                          style: const TextStyle(
-                            fontSize: 12,
-                            fontWeight: FontWeight.w700,
-                            color: AppColors.heroBlueStart,
-                          ),
-                        ),
-                      ),
+    return Container(
+      width: double.infinity,
+      decoration: BoxDecoration(
+        color: AppColors.surfaceLight,
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: AppColors.heroOverlapShadow,
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // 1. Header xanh Sapphire kiểu Thẻ Y Tế điện tử
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    AppColors.heroBlueDeep,
+                    AppColors.heroBlueStart,
+                    AppColors.heroBlueEnd,
                   ],
                 ),
               ),
-              if (!readOnlyLockMode && onEditTap != null) ...[
-                const SizedBox(width: 8),
-                TextButton.icon(
-                  onPressed: onEditTap,
-                  icon: const Icon(Icons.edit_outlined, size: 16),
-                  label: const Text(
-                    'Sửa',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                    ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(
+                        Icons.verified_user_rounded,
+                        size: 15,
+                        color: Colors.white,
+                      ),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          isFamily
+                              ? 'THẺ Y TẾ • ${p.relationship.toUpperCase()}'
+                              : 'THẺ Y TẾ CÁ NHÂN (ICE)',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white.withValues(alpha: 0.9),
+                            letterSpacing: 0.4,
+                          ),
+                        ),
+                      ),
+                      if (!readOnlyLockMode && onEditTap != null)
+                        Material(
+                          color: Colors.white.withValues(alpha: 0.18),
+                          borderRadius: BorderRadius.circular(999),
+                          child: InkWell(
+                            onTap: onEditTap,
+                            borderRadius: BorderRadius.circular(999),
+                            child: const Padding(
+                              padding: EdgeInsets.symmetric(
+                                horizontal: 11,
+                                vertical: 5,
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(
+                                    Icons.edit_outlined,
+                                    size: 14,
+                                    color: Colors.white,
+                                  ),
+                                  SizedBox(width: 4),
+                                  Text(
+                                    'Chỉnh sửa',
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.w700,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
-                  style: TextButton.styleFrom(
-                    backgroundColor: AppColors.tonalBlueBg,
-                    foregroundColor: AppColors.heroBlueStart,
-                    minimumSize: const Size(0, 36),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 6,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(999),
-                    ),
+                  const SizedBox(height: 14),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(2),
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: Colors.white.withValues(alpha: 0.55),
+                            width: 1.5,
+                          ),
+                        ),
+                        child: ClipOval(
+                          child: buildSafeAvatarImage(
+                            imageSource: p.avatarAsset,
+                            fallbackAsset:
+                                'assets/images/img_patient_avatar.png',
+                            width: 50,
+                            height: 50,
+                            fit: BoxFit.cover,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              p.fullName,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                                height: 1.25,
+                              ),
+                            ),
+                            const SizedBox(height: 3),
+                            Text(
+                              p.demographics,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 14,
+                                fontWeight: FontWeight.w500,
+                                color: Colors.white.withValues(alpha: 0.88),
+                                height: 1.35,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-              ],
-            ],
-          ),
-          const SizedBox(height: 16),
+                ],
+              ),
+            ),
 
-          // 2. Định danh người bệnh: Ảnh + Họ tên + Giới tính/Tuổi + Mã hồ sơ
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              ClipRRect(
-                borderRadius: BorderRadius.circular(14),
-                child: buildSafeAvatarImage(
-                  imageSource: patient.avatarAsset,
-                  fallbackAsset: 'assets/images/img_patient_avatar.png',
-                  width: 56,
-                  height: 56,
-                  fit: BoxFit.cover,
+            // 2. Dải 3 chỉ số sống còn phẳng (Nhóm máu | Cân nặng | Chiều cao)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+              child: IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(
+                      child: _FlatVitalCell(
+                        label: 'Nhóm máu',
+                        value: hasBlood ? p.bloodType : 'Chưa rõ',
+                        subLabel: hasBlood ? p.rhFactor : null,
+                        valueColor:
+                            hasBlood ? AppColors.error : AppColors.iceTextSlate,
+                        isLarge: hasBlood,
+                      ),
+                    ),
+                    const VerticalDivider(width: 1, thickness: 1, color: _hairline),
+                    Expanded(
+                      child: _FlatVitalCell(
+                        label: 'Cân nặng',
+                        value: p.weight,
+                        subLabel: p.bmiText.isNotEmpty ? 'BMI ${p.bmiText.split(' ').first}' : null,
+                        valueColor: AppColors.iceTextNavy,
+                      ),
+                    ),
+                    const VerticalDivider(width: 1, thickness: 1, color: _hairline),
+                    Expanded(
+                      child: _FlatVitalCell(
+                        label: 'Chiều cao',
+                        value: p.height,
+                        valueColor: AppColors.iceTextNavy,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(width: 14),
-              Expanded(
+            ),
+            const Divider(height: 1, thickness: 1, color: _hairline),
+
+            // 3. Dải cảnh báo DỊ ỨNG (nổi bật chỉ khi có dị ứng; gọn phẳng nếu an toàn)
+            if (hasAllergy)
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                decoration: const BoxDecoration(
+                  color: AppColors.tonalCoralBg,
+                  border: Border(
+                    left: BorderSide(color: AppColors.error, width: 4),
+                  ),
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      patient.fullName,
-                      textAlign: TextAlign.left,
-                      style: const TextStyle(
-                        fontSize: 21,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.iceTextNavy,
-                        height: 1.3,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      patient.demographics,
-                      textAlign: TextAlign.left,
-                      style: const TextStyle(
-                        fontSize: 15.5,
-                        fontWeight: FontWeight.w500,
-                        color: AppColors.iceTextSlate,
-                        height: 1.4,
-                      ),
-                    ),
-                    if (patient.patientCode.isNotEmpty) ...[
-                      const SizedBox(height: 2),
-                      Text(
-                        'Mã hồ sơ: ${patient.patientCode}',
-                        style: const TextStyle(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w600,
-                          color: AppColors.heroBlueStart,
+                    const Row(
+                      children: [
+                        Icon(
+                          Icons.warning_amber_rounded,
+                          size: 18,
+                          color: AppColors.error,
                         ),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 16),
-
-          // 3. Nhóm máu + Cân nặng + Chiều cao (tách ô rõ ràng, đọc trong 1 giây)
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: hasBlood ? AppColors.iceDangerBg : AppColors.tonalBlueBg,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                color: hasBlood
-                    ? AppColors.error.withValues(alpha: 0.25)
-                    : AppColors.heroBlueStart.withValues(alpha: 0.2),
-                width: 1.2,
-              ),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 46,
-                  height: 46,
-                  decoration: BoxDecoration(
-                    color: hasBlood
-                        ? AppColors.error
-                        : AppColors.heroBlueStart,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  alignment: Alignment.center,
-                  child: const Icon(
-                    Icons.bloodtype_rounded,
-                    color: Colors.white,
-                    size: 26,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'NHÓM MÁU & YẾU TỐ RH',
-                        style: TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w700,
-                          color: hasBlood
-                              ? AppColors.iceDangerText
-                              : AppColors.heroBlueStart,
-                          letterSpacing: 0.3,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Wrap(
-                        spacing: 10,
-                        runSpacing: 2,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          Text(
-                            hasBlood ? patient.bloodType : 'Chưa rõ',
+                        SizedBox(width: 6),
+                        Expanded(
+                          child: Text(
+                            'Dị ứng cần tránh',
                             style: TextStyle(
-                              fontSize: hasBlood ? 30 : 22,
-                              fontWeight: FontWeight.w800,
-                              color: hasBlood
-                                  ? AppColors.error
-                                  : AppColors.iceTextNavy,
-                              height: 1.15,
+                              fontSize: 13.5,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.error,
                             ),
                           ),
-                          if (hasBlood)
-                            Container(
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    if (p.allergyItems.isNotEmpty)
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: p.allergyItems
+                            .map(
+                              (item) => Container(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 10,
+                                  vertical: 4,
+                                ),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Text(
+                                  item,
+                                  style: const TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.w700,
+                                    color: AppColors.error,
+                                  ),
+                                ),
+                              ),
+                            )
+                            .toList(),
+                      )
+                    else
+                      Text(
+                        state.allergyWarning.title,
+                        style: const TextStyle(
+                          fontSize: 15.5,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.error,
+                        ),
+                      ),
+                  ],
+                ),
+              )
+            else
+              _FlatInfoRow(
+                label: 'Dị ứng',
+                value: 'Không ghi nhận',
+                valueColor: AppColors.reportTeal,
+              ),
+            const Divider(height: 1, thickness: 1, color: _hairline),
+
+            // 4. Giấy tờ hành chính: CCCD & Thẻ BHYT
+            _FlatCopyableRow(
+              label: 'Số CCCD',
+              value: p.cccdNumber,
+              emptyText: 'Chưa cập nhật',
+              canEdit: !readOnlyLockMode && onEditTap != null,
+              onEditTap: onEditTap,
+            ),
+            const Divider(height: 1, thickness: 1, color: _hairline),
+            _FlatCopyableRow(
+              label: 'Thẻ BHYT',
+              value: p.bhytNumber,
+              subtitle: p.bhytFacility.isNotEmpty ? p.bhytFacility : null,
+              emptyText: 'Chưa cập nhật',
+              canEdit: !readOnlyLockMode && onEditTap != null,
+              onEditTap: onEditTap,
+            ),
+            const Divider(height: 1, thickness: 1, color: _hairline),
+
+            // 5. Bệnh nền mãn tính
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Bệnh nền mãn tính',
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.iceTextSlate,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  if (state.chronicConditions.isEmpty)
+                    const Text(
+                      'Không ghi nhận',
+                      style: TextStyle(
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.w600,
+                        color: AppColors.iceTextNavy,
+                      ),
+                    )
+                  else
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: state.chronicConditions
+                          .map(
+                            (c) => Container(
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 9,
-                                vertical: 3,
+                                horizontal: 10,
+                                vertical: 5,
                               ),
                               decoration: BoxDecoration(
-                                color: Colors.white,
+                                color: AppColors.tonalBlueBg,
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: Text(
-                                patient.rhFactor,
+                                c.title,
                                 style: const TextStyle(
-                                  fontSize: 14,
+                                  fontSize: 14.5,
                                   fontWeight: FontWeight.w700,
-                                  color: AppColors.iceTextNavy,
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 10),
-
-          IntrinsicHeight(
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(
-                  child: _BiometricMetricTile(
-                    icon: Icons.monitor_weight_outlined,
-                    label: 'CÂN NẶNG',
-                    value: patient.weight,
-                    accentColor: AppColors.heroBlueStart,
-                  ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _BiometricMetricTile(
-                    icon: Icons.height_rounded,
-                    label: 'CHIỀU CAO',
-                    value: patient.height,
-                    accentColor: AppColors.tealAccent,
-                  ),
-                ),
-              ],
-            ),
-          ),
-          if (patient.bmiText.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                color: AppColors.iceBackground,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Text(
-                'Chỉ số BMI: ${patient.bmiText} • Hiến tạng: ${patient.organDonorStatus}',
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.iceTextSlate,
-                ),
-              ),
-            ),
-          ] else ...[
-            const SizedBox(height: 8),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              decoration: BoxDecoration(
-                color: AppColors.iceBackground,
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Text(
-                'Hiến tạng: ${patient.organDonorStatus}',
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.iceTextSlate,
-                ),
-              ),
-            ),
-          ],
-          const SizedBox(height: 14),
-
-          // 4. Giấy tờ hành chính cấp cứu: Số CCCD & Số thẻ BHYT
-          _SectionLabel(
-            icon: Icons.badge_outlined,
-            label: 'GIẤY TỜ ĐỊNH DANH & BẢO HIỂM',
-          ),
-          const SizedBox(height: 8),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: AppColors.iceBackground,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _DocumentIdentityRow(
-                  label: 'Số CCCD / CMND',
-                  value: patient.cccdNumber,
-                  emptyHint: 'Chưa cập nhật số CCCD',
-                  canEdit: !readOnlyLockMode && onEditTap != null,
-                  onEditTap: onEditTap,
-                ),
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 10),
-                  child: Divider(height: 1, color: AppColors.divider),
-                ),
-                _DocumentIdentityRow(
-                  label: 'Số thẻ BHYT',
-                  value: patient.bhytNumber,
-                  subtitle: patient.bhytFacility.isNotEmpty
-                      ? 'Nơi ĐK KCB: ${patient.bhytFacility}'
-                      : null,
-                  emptyHint: 'Chưa cập nhật thẻ BHYT',
-                  canEdit: !readOnlyLockMode && onEditTap != null,
-                  onEditTap: onEditTap,
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 14),
-
-          // 5. Cảnh báo DỊ ỨNG (toàn bộ, nổi bật)
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: hasAllergy
-                  ? AppColors.tonalCoralBg
-                  : AppColors.reportTealSoft,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                color: hasAllergy
-                    ? AppColors.error.withValues(alpha: 0.35)
-                    : AppColors.reportTeal.withValues(alpha: 0.3),
-                width: 1.5,
-              ),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Icon(
-                      hasAllergy
-                          ? Icons.warning_amber_rounded
-                          : Icons.verified_user_outlined,
-                      size: 21,
-                      color: hasAllergy
-                          ? AppColors.error
-                          : AppColors.reportTeal,
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        hasAllergy
-                            ? 'CẢNH BÁO DỊ ỨNG (KHÔNG ĐƯỢC DÙNG)'
-                            : 'DỊ ỨNG THUỐC & DỊ NGUYÊN',
-                        style: TextStyle(
-                          fontSize: 14,
-                          fontWeight: FontWeight.w800,
-                          color: hasAllergy
-                              ? AppColors.error
-                              : AppColors.reportTeal,
-                          letterSpacing: 0.2,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                if (hasAllergy) ...[
-                  if (patient.allergyItems.isNotEmpty)
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: patient.allergyItems
-                          .map(
-                            (item) => Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 11,
-                                vertical: 6,
-                              ),
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(10),
-                                border: Border.all(
-                                  color: AppColors.error.withValues(alpha: 0.35),
-                                ),
-                              ),
-                              child: Text(
-                                item,
-                                style: const TextStyle(
-                                  fontSize: 16,
-                                  fontWeight: FontWeight.w700,
-                                  color: AppColors.error,
+                                  color: AppColors.heroBlueDeep,
                                 ),
                               ),
                             ),
                           )
                           .toList(),
-                    )
-                  else
-                    Text(
-                      state.allergyWarning.title,
-                      style: const TextStyle(
-                        fontSize: 17,
-                        fontWeight: FontWeight.w700,
-                        color: AppColors.error,
+                    ),
+                ],
+              ),
+            ),
+
+            // 6. Thuốc đang dùng (chỉ hiện khi có)
+            if (p.activeMedications.isNotEmpty) ...[
+              const Divider(height: 1, thickness: 1, color: _hairline),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Thuốc đang sử dụng',
+                      style: TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w500,
+                        color: AppColors.iceTextSlate,
                       ),
                     ),
-                ] else
-                  const Text(
-                    'Chưa ghi nhận dị ứng thuốc, thực phẩm hay dị nguyên.',
-                    style: TextStyle(
-                      fontSize: 15.5,
-                      fontWeight: FontWeight.w500,
-                      color: AppColors.iceTextNavy,
-                      height: 1.4,
-                    ),
-                  ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 14),
-
-          // 6. Bệnh nền mãn tính (toàn bộ danh sách)
-          _SectionLabel(
-            icon: Icons.favorite_border_rounded,
-            label: 'BỆNH NỀN MÃN TÍNH (${state.chronicConditions.length})',
-          ),
-          const SizedBox(height: 8),
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: AppColors.iceBackground,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: state.chronicConditions.isEmpty
-                ? const Text(
-                    'Chưa ghi nhận bệnh nền mãn tính.',
-                    style: TextStyle(
-                      fontSize: 15.5,
-                      fontWeight: FontWeight.w500,
-                      color: AppColors.iceTextSlate,
-                    ),
-                  )
-                : Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: state.chronicConditions
-                        .map(
-                          (c) => Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 12,
-                              vertical: 7,
-                            ),
-                            decoration: BoxDecoration(
-                              color: AppColors.surfaceLight,
-                              borderRadius: BorderRadius.circular(10),
-                              border: Border.all(
-                                color: AppColors.heroBlueStart
-                                    .withValues(alpha: 0.22),
-                              ),
-                            ),
-                            child: Text(
-                              c.title,
-                              style: const TextStyle(
-                                fontSize: 15.5,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.iceTextNavy,
-                              ),
-                            ),
-                          ),
-                        )
-                        .toList(),
-                  ),
-          ),
-
-          // 7. Thuốc đang dùng & Lưu ý đặc biệt (nếu có)
-          if (patient.activeMedications.isNotEmpty) ...[
-            const SizedBox(height: 14),
-            _SectionLabel(
-              icon: Icons.medication_outlined,
-              label:
-                  'THUỐC ĐANG SỬ DỤNG (${patient.activeMedications.length})',
-            ),
-            const SizedBox(height: 8),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: AppColors.tonalBlueBg.withValues(alpha: 0.65),
-                borderRadius: BorderRadius.circular(14),
+                    const SizedBox(height: 6),
+                    for (int i = 0; i < p.activeMedications.length; i++) ...[
+                      Text(
+                        '• ${p.activeMedications[i]}',
+                        style: const TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.iceTextNavy,
+                          height: 1.4,
+                        ),
+                      ),
+                      if (i < p.activeMedications.length - 1)
+                        const SizedBox(height: 3),
+                    ],
+                  ],
+                ),
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (int i = 0; i < patient.activeMedications.length; i++) ...[
+            ],
+
+            // 7. Lưu ý đặc biệt (chỉ hiện khi có)
+            if (p.specialHistoryNote.isNotEmpty) ...[
+              const Divider(height: 1, thickness: 1, color: _hairline),
+              Container(
+                width: double.infinity,
+                color: AppColors.iceAllergyBg,
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Lưu ý đặc biệt cho bác sĩ',
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: AppColors.amberAccent,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
                     Text(
-                      '• ${patient.activeMedications[i]}',
+                      p.specialHistoryNote,
                       style: const TextStyle(
-                        fontSize: 15.5,
+                        fontSize: 15,
                         fontWeight: FontWeight.w600,
                         color: AppColors.iceTextNavy,
                         height: 1.4,
                       ),
                     ),
-                    if (i < patient.activeMedications.length - 1)
-                      const SizedBox(height: 4),
                   ],
+                ),
+              ),
+            ],
+
+            const Divider(height: 1, thickness: 1, color: _hairline),
+
+            // 8. Hiến tạng & Liên hệ khẩn cấp (ICE)
+            _FlatInfoRow(
+              label: 'Hiến tạng',
+              value: organText,
+            ),
+            const Divider(height: 1, thickness: 1, color: _hairline),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Liên hệ khẩn cấp (ICE)',
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            fontWeight: FontWeight.w500,
+                            color: AppColors.iceTextSlate,
+                          ),
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          state.primaryContact.phone.isNotEmpty
+                              ? state.primaryContact.phone
+                              : state.primaryContact.name,
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: AppColors.iceTextNavy,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (state.primaryContact.phone.isNotEmpty &&
+                      onCallPrimary != null)
+                    TextButton.icon(
+                      onPressed: onCallPrimary,
+                      icon: const Icon(Icons.call_rounded, size: 16),
+                      label: const Text(
+                        'Gọi',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      style: TextButton.styleFrom(
+                        backgroundColor: AppColors.tonalBlueBg,
+                        foregroundColor: AppColors.heroBlueStart,
+                        minimumSize: const Size(0, 36),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                      ),
+                    ),
                 ],
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
 
-          if (patient.specialHistoryNote.isNotEmpty) ...[
-            const SizedBox(height: 14),
-            _SectionLabel(
-              icon: Icons.note_alt_outlined,
-              label: 'LƯU Ý ĐẶC BIỆT CHO NHÂN VIÊN Y TẾ',
+class _FlatVitalCell extends StatelessWidget {
+  final String label;
+  final String value;
+  final String? subLabel;
+  final Color valueColor;
+  final bool isLarge;
+
+  const _FlatVitalCell({
+    required this.label,
+    required this.value,
+    this.subLabel,
+    required this.valueColor,
+    this.isLarge = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 6),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(
+            label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.w500,
+              color: AppColors.iceTextSlate,
             ),
-            const SizedBox(height: 8),
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(
-                color: AppColors.iceAllergyBg,
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: AppColors.iceAllergyBorder),
-              ),
-              child: Text(
-                patient.specialHistoryNote,
-                style: const TextStyle(
-                  fontSize: 15.5,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.iceTextNavy,
-                  height: 1.45,
-                ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              fontSize: isLarge ? 24 : 18.5,
+              fontWeight: FontWeight.w800,
+              color: valueColor,
+              height: 1.15,
+            ),
+          ),
+          if (subLabel != null && subLabel!.isNotEmpty) ...[
+            const SizedBox(height: 2),
+            Text(
+              subLabel!,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: AppColors.iceTextSlate,
               ),
             ),
           ],
-
-          const SizedBox(height: 14),
-
-          // 8. Người thân liên hệ khẩn cấp (ICE) hiển thị rõ ngay trên thẻ
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: AppColors.iceBackground,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: AppColors.tonalBlueBg,
-                    borderRadius: BorderRadius.circular(11),
-                  ),
-                  alignment: Alignment.center,
-                  child: const Icon(
-                    Icons.contact_phone_outlined,
-                    size: 20,
-                    color: AppColors.heroBlueStart,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        state.primaryContact.label,
-                        style: const TextStyle(
-                          fontSize: 12.5,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.iceTextSlate,
-                        ),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        state.primaryContact.phone.isNotEmpty
-                            ? state.primaryContact.phone
-                            : state.primaryContact.name,
-                        style: const TextStyle(
-                          fontSize: 16.5,
-                          fontWeight: FontWeight.w700,
-                          color: AppColors.iceTextNavy,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                if (state.primaryContact.phone.isNotEmpty &&
-                    onCallPrimary != null)
-                  TextButton(
-                    onPressed: onCallPrimary,
-                    style: TextButton.styleFrom(
-                      backgroundColor: AppColors.heroBlueStart,
-                      foregroundColor: Colors.white,
-                      minimumSize: const Size(0, 38),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 8,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                    ),
-                    child: const Text(
-                      'Gọi',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-              ],
-            ),
-          ),
         ],
       ),
     );
   }
 }
 
-class _BiometricMetricTile extends StatelessWidget {
-  final IconData icon;
+class _FlatInfoRow extends StatelessWidget {
   final String label;
   final String value;
-  final Color accentColor;
+  final Color valueColor;
 
-  const _BiometricMetricTile({
-    required this.icon,
+  const _FlatInfoRow({
     required this.label,
     required this.value,
-    required this.accentColor,
+    this.valueColor = AppColors.iceTextNavy,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: AppColors.iceBackground,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.center,
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          Row(
-            children: [
-              Icon(icon, size: 17, color: accentColor),
-              const SizedBox(width: 6),
-              Expanded(
-                child: Text(
-                  label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w700,
-                    color: accentColor,
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
           Text(
-            value,
+            label,
             style: const TextStyle(
-              fontSize: 20,
-              fontWeight: FontWeight.w800,
-              color: AppColors.iceTextNavy,
-              height: 1.2,
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+              color: AppColors.iceTextSlate,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              value,
+              textAlign: TextAlign.right,
+              style: TextStyle(
+                fontSize: 15.5,
+                fontWeight: FontWeight.w700,
+                color: valueColor,
+              ),
             ),
           ),
         ],
@@ -764,50 +634,19 @@ class _BiometricMetricTile extends StatelessWidget {
   }
 }
 
-class _SectionLabel extends StatelessWidget {
-  final IconData icon;
-  final String label;
-
-  const _SectionLabel({
-    required this.icon,
-    required this.label,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Icon(icon, size: 17, color: AppColors.heroBlueStart),
-        const SizedBox(width: 6),
-        Expanded(
-          child: Text(
-            label,
-            style: const TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w800,
-              color: AppColors.heroBlueStart,
-              letterSpacing: 0.3,
-            ),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _DocumentIdentityRow extends StatelessWidget {
+class _FlatCopyableRow extends StatelessWidget {
   final String label;
   final String value;
   final String? subtitle;
-  final String emptyHint;
+  final String emptyText;
   final bool canEdit;
   final VoidCallback? onEditTap;
 
-  const _DocumentIdentityRow({
+  const _FlatCopyableRow({
     required this.label,
     required this.value,
     this.subtitle,
-    required this.emptyHint,
+    required this.emptyText,
     this.canEdit = false,
     this.onEditTap,
   });
@@ -816,93 +655,104 @@ class _DocumentIdentityRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final hasValue = value.trim().isNotEmpty;
 
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: const TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w600,
-                  color: AppColors.iceTextSlate,
-                ),
-              ),
-              const SizedBox(height: 3),
-              Text(
-                hasValue ? value : emptyHint,
-                style: TextStyle(
-                  fontSize: hasValue ? 18 : 15,
-                  fontWeight: hasValue ? FontWeight.w800 : FontWeight.w500,
-                  color: hasValue
-                      ? AppColors.iceTextNavy
-                      : AppColors.iceTextSlate,
-                  letterSpacing: hasValue ? 0.5 : 0,
-                ),
-              ),
-              if (hasValue && subtitle != null && subtitle!.isNotEmpty) ...[
-                const SizedBox(height: 2),
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Text(
+            label,
+            style: const TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w500,
+              color: AppColors.iceTextSlate,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
                 Text(
-                  subtitle!,
-                  style: const TextStyle(
-                    fontSize: 14,
-                    fontWeight: FontWeight.w500,
-                    color: AppColors.iceTextSlate,
+                  hasValue ? value : emptyText,
+                  textAlign: TextAlign.right,
+                  style: TextStyle(
+                    fontSize: hasValue ? 16 : 14.5,
+                    fontWeight: hasValue ? FontWeight.w700 : FontWeight.w500,
+                    color: hasValue
+                        ? AppColors.iceTextNavy
+                        : AppColors.iceTextSlate,
                   ),
                 ),
-              ],
-            ],
-          ),
-        ),
-        const SizedBox(width: 8),
-        if (hasValue)
-          IconButton(
-            tooltip: 'Sao chép $label',
-            onPressed: () async {
-              await Clipboard.setData(ClipboardData(text: value));
-              if (context.mounted) {
-                ScaffoldMessenger.of(context)
-                  ..hideCurrentSnackBar()
-                  ..showSnackBar(
-                    SnackBar(
-                      content: Text('Đã sao chép $label: $value'),
-                      backgroundColor: AppColors.primary,
-                      behavior: SnackBarBehavior.floating,
+                if (hasValue && subtitle != null && subtitle!.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    subtitle!,
+                    textAlign: TextAlign.right,
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w500,
+                      color: AppColors.iceTextSlate,
                     ),
-                  );
-              }
-            },
-            icon: const Icon(
-              Icons.copy_rounded,
-              size: 20,
-              color: AppColors.heroBlueStart,
+                  ),
+                ],
+              ],
             ),
-            style: IconButton.styleFrom(
-              backgroundColor: AppColors.tonalBlueBg,
-              minimumSize: const Size(40, 40),
-            ),
-          )
-        else if (canEdit && onEditTap != null)
-          TextButton(
-            onPressed: onEditTap,
-            style: TextButton.styleFrom(
-              backgroundColor: AppColors.tonalBlueBg,
-              foregroundColor: AppColors.heroBlueStart,
-              minimumSize: const Size(0, 36),
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(999),
+          ),
+          if (hasValue) ...[
+            const SizedBox(width: 8),
+            InkWell(
+              onTap: () async {
+                await Clipboard.setData(ClipboardData(text: value));
+                if (context.mounted) {
+                  ScaffoldMessenger.of(context)
+                    ..hideCurrentSnackBar()
+                    ..showSnackBar(
+                      SnackBar(
+                        content: Text('Đã sao chép $label: $value'),
+                        backgroundColor: AppColors.primary,
+                        behavior: SnackBarBehavior.floating,
+                      ),
+                    );
+                }
+              },
+              borderRadius: BorderRadius.circular(8),
+              child: const Padding(
+                padding: EdgeInsets.all(4),
+                child: Icon(
+                  Icons.copy_rounded,
+                  size: 17,
+                  color: AppColors.heroBlueStart,
+                ),
               ),
             ),
-            child: const Text(
-              'Bổ sung',
-              style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700),
+          ] else if (canEdit && onEditTap != null) ...[
+            const SizedBox(width: 8),
+            InkWell(
+              onTap: onEditTap,
+              borderRadius: BorderRadius.circular(999),
+              child: Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 9,
+                  vertical: 4,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.tonalBlueBg,
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: const Text(
+                  'Chỉnh sửa',
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                    color: AppColors.heroBlueStart,
+                  ),
+                ),
+              ),
             ),
-          ),
-      ],
+          ],
+        ],
+      ),
     );
   }
 }

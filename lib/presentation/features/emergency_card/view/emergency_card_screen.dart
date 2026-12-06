@@ -9,7 +9,6 @@ import '../viewmodel/emergency_card_state.dart';
 import '../viewmodel/emergency_card_viewmodel.dart';
 import 'widgets/ice_bottom_nav_bar.dart';
 import 'widgets/ice_call_actions_section.dart';
-import 'widgets/ice_emergency_banner.dart';
 import 'widgets/ice_header.dart';
 import 'widgets/ice_lockscreen_widget_card.dart';
 import 'widgets/ice_medical_handover_card.dart';
@@ -202,9 +201,7 @@ class _EmergencyCardScreenState extends State<EmergencyCardScreen> {
                     32 + (showBottomBar ? 0 : bottomPadding),
                   ),
                   children: [
-                    // Cụm 1: Banner thông báo & Thẻ Thông Tin Người Bệnh Cấp Cứu hợp nhất
-                    const IceEmergencyBanner(),
-                    const SizedBox(height: AppLayoutTokens.cardGap),
+                    // Cụm 1: Thẻ Y Tế Cá Nhân (ICE) gọn, sạch kiểu Long Châu / Apple Medical ID
                     IceMedicalHandoverCard(
                       state: state,
                       readOnlyLockMode: widget.readOnlyLockMode,
