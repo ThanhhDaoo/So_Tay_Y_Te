@@ -420,7 +420,7 @@ class _MedicalDossierScreenState extends State<MedicalDossierScreen> {
                         Padding(
                           padding: const EdgeInsets.symmetric(
                             horizontal: 16,
-                            vertical: 12,
+                            vertical: 10,
                           ),
                           child: Row(
                             children: [
@@ -437,6 +437,41 @@ class _MedicalDossierScreenState extends State<MedicalDossierScreen> {
                                     fontSize: 13.5,
                                     fontWeight: FontWeight.w500,
                                     color: AppColors.iceTextSlate,
+                                  ),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              InkWell(
+                                onTap: () =>
+                                    _openEditMedicalHistorySheet(activeProfile),
+                                borderRadius: BorderRadius.circular(999),
+                                child: Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 10,
+                                    vertical: 5,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.tonalBlueBg,
+                                    borderRadius: BorderRadius.circular(999),
+                                  ),
+                                  child: const Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Icon(
+                                        Icons.edit_outlined,
+                                        size: 14,
+                                        color: AppColors.heroBlueStart,
+                                      ),
+                                      SizedBox(width: 4),
+                                      Text(
+                                        'Chỉnh sửa',
+                                        style: TextStyle(
+                                          fontSize: 12.5,
+                                          fontWeight: FontWeight.w700,
+                                          color: AppColors.heroBlueStart,
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ),
@@ -459,7 +494,7 @@ class _MedicalDossierScreenState extends State<MedicalDossierScreen> {
                   bottomSpacing: 20,
                   trailing: _OutlinedHeaderButton(
                     icon: Icons.edit_rounded,
-                    label: 'Sửa',
+                    label: 'Chỉnh sửa',
                     onTap: () => _openEditMedicalHistorySheet(activeProfile),
                   ),
                   child: Column(

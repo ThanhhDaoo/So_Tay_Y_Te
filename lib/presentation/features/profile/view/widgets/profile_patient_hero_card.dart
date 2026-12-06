@@ -153,7 +153,7 @@ class ProfilePatientHeroCard extends StatelessWidget {
                           color: AppColors.heroBlueStart,
                         ),
                         label: const Text(
-                          'Sửa thông tin',
+                          'Chỉnh sửa',
                           textAlign: TextAlign.center,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
