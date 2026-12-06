@@ -114,7 +114,10 @@ class AppDatabaseHelper implements DatabaseHelper {
         weight TEXT,
         gender TEXT,
         organ_donor TEXT,
-        region TEXT
+        region TEXT,
+        cccd_number TEXT,
+        bhyt_number TEXT,
+        bhyt_facility TEXT
       )
     ''');
 
@@ -192,6 +195,9 @@ class AppDatabaseHelper implements DatabaseHelper {
         avatar_asset TEXT,
         height TEXT,
         weight TEXT,
+        cccd_number TEXT,
+        bhyt_number TEXT,
+        bhyt_facility TEXT,
         created_at TEXT NOT NULL
       )
     ''');
@@ -398,6 +404,9 @@ class AppDatabaseHelper implements DatabaseHelper {
         'organ_donor': 'TEXT',
         'region': 'TEXT',
         'special_history_note': 'TEXT',
+        'cccd_number': 'TEXT',
+        'bhyt_number': 'TEXT',
+        'bhyt_facility': 'TEXT',
       };
       for (final entry in requiredProfileCols.entries) {
         if (!existingProfileCols.contains(entry.key)) {
@@ -418,6 +427,9 @@ class AppDatabaseHelper implements DatabaseHelper {
         'chronic_conditions': 'TEXT',
         'avatar_asset': 'TEXT',
         'special_history_note': 'TEXT',
+        'cccd_number': 'TEXT',
+        'bhyt_number': 'TEXT',
+        'bhyt_facility': 'TEXT',
       };
       for (final entry in requiredFamCols.entries) {
         if (!existingFamCols.contains(entry.key)) {

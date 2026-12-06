@@ -64,6 +64,9 @@ class MemberMedicalProfile {
     required this.fullName,
     required this.recordCode,
     required this.bhytStatus,
+    this.cccdNumber = '',
+    this.bhytNumber = '',
+    this.bhytFacility = '',
     required this.dob,
     required this.region,
     this.contact = '',
@@ -87,6 +90,9 @@ class MemberMedicalProfile {
   final String fullName;
   final String recordCode;
   final String bhytStatus;
+  final String cccdNumber;
+  final String bhytNumber;
+  final String bhytFacility;
   final String dob;
   final String region;
   final String contact;

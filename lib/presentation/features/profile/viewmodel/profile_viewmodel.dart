@@ -86,9 +86,15 @@ class ProfileViewModel extends ChangeNotifier {
           String regionDisplay = 'Chưa cập nhật';
           String iceContact = '';
           String organDonorStatus = 'CHƯA ĐĂNG KÝ';
+          String cccdNumber = '';
+          String bhytNumber = '';
+          String bhytFacility = '';
 
           final details = await authRepo.getUserProfileDetails(session.id);
           if (details != null) {
+            cccdNumber = (details['cccd_number'] as String?)?.trim() ?? '';
+            bhytNumber = (details['bhyt_number'] as String?)?.trim() ?? '';
+            bhytFacility = (details['bhyt_facility'] as String?)?.trim() ?? '';
             final rawDonor = details['organ_donor'] as String?;
             if (rawDonor != null && rawDonor.trim().isNotEmpty) {
               organDonorStatus = rawDonor.trim().toUpperCase();
@@ -200,7 +206,12 @@ class ProfileViewModel extends ChangeNotifier {
             id: 'primary',
             fullName: session.fullName.isNotEmpty ? session.fullName : 'Chưa cập nhật',
             recordCode: session.patientCode,
-            bhytStatus: 'BHYT: Chưa liên kết',
+            bhytStatus: bhytNumber.isNotEmpty
+                ? 'BHYT: $bhytNumber'
+                : 'BHYT: Chưa liên kết',
+            cccdNumber: cccdNumber,
+            bhytNumber: bhytNumber,
+            bhytFacility: bhytFacility,
             dob: dobFormatted,
             region: regionDisplay,
             contact: iceContact,
@@ -273,6 +284,9 @@ class ProfileViewModel extends ChangeNotifier {
                 final famConditionsRaw = row['chronic_conditions'] as String? ?? '';
                 final famHeight = row['height'] as String? ?? '';
                 final famWeight = row['weight'] as String? ?? '';
+                final famCccd = (row['cccd_number'] as String?)?.trim() ?? '';
+                final famBhyt = (row['bhyt_number'] as String?)?.trim() ?? '';
+                final famBhytFacility = (row['bhyt_facility'] as String?)?.trim() ?? '';
 
                 List<String> famAllergiesList = const [];
                 if (famAllergiesRaw.trim().isNotEmpty && famAllergiesRaw != 'Không có') {
@@ -330,7 +344,12 @@ class ProfileViewModel extends ChangeNotifier {
                   gender: famGender,
                   contact: famPhone,
                   recordCode: 'FAM-${famId.length >= 4 ? famId.substring(famId.length - 4) : famId}',
-                  bhytStatus: 'BHYT: Chưa liên kết',
+                  bhytStatus: famBhyt.isNotEmpty
+                      ? 'BHYT: $famBhyt'
+                      : 'BHYT: Chưa liên kết',
+                  cccdNumber: famCccd,
+                  bhytNumber: famBhyt,
+                  bhytFacility: famBhytFacility,
                   dob: famDob,
                   region: regionDisplay,
                   heroImageAsset: resolvedFamAvatar,
@@ -439,6 +458,9 @@ class ProfileViewModel extends ChangeNotifier {
     String? allergies,
     String? chronicConditions,
     String? avatarUrl,
+    String? cccdNumber,
+    String? bhytNumber,
+    String? bhytFacility,
   }) async {
     try {
       if (sl.isRegistered<DatabaseHelper>()) {
@@ -455,6 +477,9 @@ class ProfileViewModel extends ChangeNotifier {
         if (height != null) updateValues['height'] = height.trim();
         if (weight != null) updateValues['weight'] = weight.trim();
         if (avatarUrl != null) updateValues['avatar_asset'] = avatarUrl.trim();
+        if (cccdNumber != null) updateValues['cccd_number'] = cccdNumber.trim();
+        if (bhytNumber != null) updateValues['bhyt_number'] = bhytNumber.trim();
+        if (bhytFacility != null) updateValues['bhyt_facility'] = bhytFacility.trim();
 
         await db.update(
           'family_members',
@@ -512,6 +537,9 @@ class ProfileViewModel extends ChangeNotifier {
     String? organDonor,
     String? region,
     String? avatarUrl,
+    String? cccdNumber,
+    String? bhytNumber,
+    String? bhytFacility,
   }) async {
     if (sl.isRegistered<AuthRepository>()) {
       final auth = sl<AuthRepository>();
@@ -531,6 +559,9 @@ class ProfileViewModel extends ChangeNotifier {
           organDonor: organDonor,
           region: region,
           avatarUrl: avatarUrl,
+          cccdNumber: cccdNumber,
+          bhytNumber: bhytNumber,
+          bhytFacility: bhytFacility,
         );
         AppSessionNotifier.instance.notifyProfileChanged(
           fullName: fullName,

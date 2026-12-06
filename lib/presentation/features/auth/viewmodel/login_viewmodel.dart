@@ -806,6 +806,9 @@ class _FallbackInMemoryAuthRepository implements AuthRepository {
     String? organDonor,
     String? avatarUrl,
     String? region,
+    String? cccdNumber,
+    String? bhytNumber,
+    String? bhytFacility,
   }) async {
     return UserAccount(
       id: userId,

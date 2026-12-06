@@ -493,12 +493,16 @@ class VitalReportsViewModel extends ChangeNotifier {
           String? iceContact;
           double? heightCm;
           double? weightKg;
+          String cccdNum = '';
+          String bhytNum = '';
 
           try {
             final details = await auth.getUserProfileDetails(session.id);
             if (details != null) {
               heightCm = _parsePositiveDouble(details['height'] as String?);
               weightKg = _parsePositiveDouble(details['weight'] as String?);
+              cccdNum = (details['cccd_number'] as String?)?.trim() ?? '';
+              bhytNum = (details['bhyt_number'] as String?)?.trim() ?? '';
 
               final rawAllergies = details['allergies'] as String?;
               if (rawAllergies != null &&
@@ -541,6 +545,8 @@ class VitalReportsViewModel extends ChangeNotifier {
                 }
                 heightCm = _parsePositiveDouble(fam['height'] as String?) ?? heightCm;
                 weightKg = _parsePositiveDouble(fam['weight'] as String?) ?? weightKg;
+                cccdNum = (fam['cccd_number'] as String?)?.trim() ?? '';
+                bhytNum = (fam['bhyt_number'] as String?)?.trim() ?? '';
                 final fAll = (fam['allergies'] as String?)?.trim() ?? '';
                 if (fAll.isNotEmpty && fAll != 'Không có') {
                   allergyText = '• $fAll';
@@ -573,11 +579,18 @@ class VitalReportsViewModel extends ChangeNotifier {
           final wDisplay = weightKg != null ? '${weightKg.toStringAsFixed(1)} kg' : '-- kg';
           final hDisplay = heightCm != null ? '${heightCm.toStringAsFixed(0)} cm' : '-- cm';
 
+          final nationalParts = <String>[];
+          if (cccdNum.isNotEmpty) nationalParts.add('CCCD: $cccdNum');
+          if (bhytNum.isNotEmpty) nationalParts.add('BHYT: $bhytNum');
+          final resolvedNationalId = nationalParts.isNotEmpty
+              ? nationalParts.join(' • ')
+              : session.patientCode;
+
           _state = _state.copyWith(
             patientName: resolvedName,
             patientDob: resolvedDob,
             patientBloodGroup: resolvedBlood,
-            patientNationalId: session.patientCode,
+            patientNationalId: resolvedNationalId,
             dossierCode: '#${session.patientCode}',
             allergyBannerText: allergyText,
             hasSevereAllergy: severeAllergy,

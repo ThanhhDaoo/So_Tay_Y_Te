@@ -284,6 +284,27 @@ class InputValidators {
     return null;
   }
 
+  /// Kiểm tra Số CCCD/CMND (tùy chọn; nếu nhập phải gồm 9 hoặc 12 chữ số)
+  static String? validateCccd(String? value) {
+    if (value == null || value.trim().isEmpty) return null;
+    final digits = value.trim().replaceAll(RegExp(r'[\s.\-]+'), '');
+    if (!RegExp(r'^(\d{9}|\d{12})$').hasMatch(digits)) {
+      return 'Số CCCD hợp lệ gồm 12 chữ số (hoặc 9 số CMND cũ)';
+    }
+    return null;
+  }
+
+  /// Kiểm tra Số thẻ BHYT (tùy chọn; hỗ trợ 10 số BHXH mới hoặc mã thẻ 15 ký tự)
+  static String? validateBhyt(String? value) {
+    if (value == null || value.trim().isEmpty) return null;
+    final compact = value.trim().replaceAll(RegExp(r'[\s.\-]+'), '').toUpperCase();
+    if (!RegExp(r'^([0-9]{10}|[A-Z]{2}[0-9][A-Z0-9]{2}[0-9]{10})$').hasMatch(compact) &&
+        !RegExp(r'^[A-Z0-9]{10,15}$').hasMatch(compact)) {
+      return 'Số thẻ BHYT hợp lệ gồm 10 hoặc 15 ký tự (VD: DN4010123456789)';
+    }
+    return null;
+  }
+
   /// Suy luận chính xác yếu tố Rh từ nhóm máu (O+, O-, AB-...)
   static String resolveRhFactor(String? bloodType) {
     if (bloodType == null) return 'Chưa rõ';

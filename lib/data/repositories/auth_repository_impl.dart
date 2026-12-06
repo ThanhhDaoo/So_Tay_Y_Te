@@ -1222,6 +1222,9 @@ class AuthRepositoryImpl implements AuthRepository {
     String? organDonor,
     String? avatarUrl,
     String? region,
+    String? cccdNumber,
+    String? bhytNumber,
+    String? bhytFacility,
   }) async {
     final nameErr = InputValidators.validateFullName(fullName);
     if (nameErr != null) throw Exception(nameErr);
@@ -1240,6 +1243,9 @@ class AuthRepositoryImpl implements AuthRepository {
       organDonor: organDonor,
       avatarUrl: avatarUrl,
       region: region,
+      cccdNumber: cccdNumber,
+      bhytNumber: bhytNumber,
+      bhytFacility: bhytFacility,
     );
 
     if (SupabaseConfig.isConfigured && supabaseAuthRemoteDataSource != null) {
@@ -1258,6 +1264,9 @@ class AuthRepositoryImpl implements AuthRepository {
         if (organDonor != null) meta['organ_donor'] = organDonor;
         if (avatarUrl != null) meta['avatar_url'] = avatarUrl;
         if (region != null) meta['region'] = region;
+        if (cccdNumber != null) meta['cccd_number'] = cccdNumber;
+        if (bhytNumber != null) meta['bhyt_number'] = bhytNumber;
+        if (bhytFacility != null) meta['bhyt_facility'] = bhytFacility;
         await supabaseAuthRemoteDataSource!.updateCloudUserMetadata(meta);
       } catch (_) {}
     }

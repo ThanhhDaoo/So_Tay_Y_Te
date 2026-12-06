@@ -400,9 +400,22 @@ class ProfilePatientHeroCard extends StatelessWidget {
                     KeyValueRow(label: 'Ngày sinh', value: profile.dob),
                     KeyValueRow(label: 'Giới tính', value: profile.gender),
                     KeyValueRow(
-                      label: 'Trạng thái BHYT',
-                      value: profile.bhytStatus,
+                      label: 'Số CCCD',
+                      value: profile.cccdNumber.isNotEmpty
+                          ? profile.cccdNumber
+                          : 'Chưa cập nhật',
                     ),
+                    KeyValueRow(
+                      label: 'Số thẻ BHYT',
+                      value: profile.bhytNumber.isNotEmpty
+                          ? profile.bhytNumber
+                          : 'Chưa liên kết',
+                    ),
+                    if (profile.bhytFacility.isNotEmpty)
+                      KeyValueRow(
+                        label: 'Nơi ĐK KCB ban đầu',
+                        value: profile.bhytFacility,
+                      ),
                     KeyValueRow(label: 'Khu vực sinh sống', value: cleanRegion),
                     KeyValueRow(
                       label: 'Liên hệ khẩn cấp (ICE)',

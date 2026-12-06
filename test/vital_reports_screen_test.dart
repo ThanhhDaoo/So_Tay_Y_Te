@@ -65,6 +65,9 @@ class _MockAuthRepoWithBodyMetrics implements AuthRepository {
     String? organDonor,
     String? avatarUrl,
     String? region,
+    String? cccdNumber,
+    String? bhytNumber,
+    String? bhytFacility,
   }) async {
     if (height != null) this.height = height;
     if (weight != null) this.weight = weight;

@@ -136,6 +136,9 @@ class _MedicalDossierScreenState extends State<MedicalDossierScreen> {
           ? activeProfile.region
           : '',
       initialAvatarUrl: activeProfile.heroImageAsset,
+      initialCccdNumber: activeProfile.cccdNumber,
+      initialBhytNumber: activeProfile.bhytNumber,
+      initialBhytFacility: activeProfile.bhytFacility,
       initialAllergies:
           activeProfile.allergies.map((a) => a.title).join(', '),
       initialChronicConditions:
@@ -153,6 +156,9 @@ class _MedicalDossierScreenState extends State<MedicalDossierScreen> {
         weight,
         region,
         avatarUrl,
+        cccdNumber,
+        bhytNumber,
+        bhytFacility,
       }) async {
         if (isPrimary) {
           await _profileVm.updateCurrentUserProfile(
@@ -168,6 +174,9 @@ class _MedicalDossierScreenState extends State<MedicalDossierScreen> {
             organDonor: organDonor,
             region: region,
             avatarUrl: avatarUrl,
+            cccdNumber: cccdNumber,
+            bhytNumber: bhytNumber,
+            bhytFacility: bhytFacility,
           );
         } else {
           await _profileVm.updateFamilyMemberProfile(
@@ -182,6 +191,9 @@ class _MedicalDossierScreenState extends State<MedicalDossierScreen> {
             allergies: allergies,
             chronicConditions: chronicConditions,
             avatarUrl: avatarUrl,
+            cccdNumber: cccdNumber,
+            bhytNumber: bhytNumber,
+            bhytFacility: bhytFacility,
           );
         }
       },

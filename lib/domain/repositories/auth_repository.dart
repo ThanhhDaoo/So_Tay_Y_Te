@@ -122,6 +122,9 @@ abstract class AuthRepository {
     String? organDonor,
     String? avatarUrl,
     String? region,
+    String? cccdNumber,
+    String? bhytNumber,
+    String? bhytFacility,
   });
 
   /// Lấy thông tin bổ sung về hồ sơ cá nhân (chiều cao, cân nặng, dị ứng, bệnh nền...)

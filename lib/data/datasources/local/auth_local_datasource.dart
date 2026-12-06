@@ -37,6 +37,9 @@ abstract class AuthLocalDataSource {
     String? organDonor,
     String? avatarUrl,
     String? region,
+    String? cccdNumber,
+    String? bhytNumber,
+    String? bhytFacility,
   });
   Future<Map<String, dynamic>?> getUserProfileData(String userId);
   Future<void> deleteUserById(String userId);
@@ -352,6 +355,9 @@ class AuthLocalDataSourceImpl implements AuthLocalDataSource {
     String? organDonor,
     String? avatarUrl,
     String? region,
+    String? cccdNumber,
+    String? bhytNumber,
+    String? bhytFacility,
   }) async {
     final db = await _db;
     await db.transaction((txn) async {
@@ -383,6 +389,9 @@ class AuthLocalDataSourceImpl implements AuthLocalDataSource {
       if (weight != null) profileUpdates['weight'] = weight;
       if (organDonor != null) profileUpdates['organ_donor'] = organDonor;
       if (region != null) profileUpdates['region'] = region;
+      if (cccdNumber != null) profileUpdates['cccd_number'] = cccdNumber;
+      if (bhytNumber != null) profileUpdates['bhyt_number'] = bhytNumber;
+      if (bhytFacility != null) profileUpdates['bhyt_facility'] = bhytFacility;
 
       final updatedProfileCount = await txn.update(
         'user_profile',

@@ -17,6 +17,9 @@ class EditPersonalProfileSheet extends StatefulWidget {
   final String? initialOrganDonor;
   final String? initialRegion;
   final String? initialAvatarUrl;
+  final String? initialCccdNumber;
+  final String? initialBhytNumber;
+  final String? initialBhytFacility;
   final String? sheetTitle;
   final VoidCallback? onPickAvatar;
   final Future<void> Function(String newAvatarPath)? onAvatarChanged;
@@ -33,6 +36,9 @@ class EditPersonalProfileSheet extends StatefulWidget {
     String? organDonor,
     String? region,
     String? avatarUrl,
+    String? cccdNumber,
+    String? bhytNumber,
+    String? bhytFacility,
   }) onSave;
 
   const EditPersonalProfileSheet({
@@ -50,6 +56,9 @@ class EditPersonalProfileSheet extends StatefulWidget {
     this.initialOrganDonor,
     this.initialRegion,
     this.initialAvatarUrl,
+    this.initialCccdNumber,
+    this.initialBhytNumber,
+    this.initialBhytFacility,
     this.onPickAvatar,
     this.onAvatarChanged,
     required this.onSave,
@@ -70,6 +79,9 @@ class EditPersonalProfileSheet extends StatefulWidget {
     String? initialOrganDonor,
     String? initialRegion,
     String? initialAvatarUrl,
+    String? initialCccdNumber,
+    String? initialBhytNumber,
+    String? initialBhytFacility,
     VoidCallback? onPickAvatar,
     Future<void> Function(String newAvatarPath)? onAvatarChanged,
     required Future<void> Function({
@@ -85,6 +97,9 @@ class EditPersonalProfileSheet extends StatefulWidget {
       String? organDonor,
       String? region,
       String? avatarUrl,
+      String? cccdNumber,
+      String? bhytNumber,
+      String? bhytFacility,
     }) onSave,
   }) {
     showModalBottomSheet<void>(
@@ -105,6 +120,9 @@ class EditPersonalProfileSheet extends StatefulWidget {
         initialOrganDonor: initialOrganDonor,
         initialRegion: initialRegion,
         initialAvatarUrl: initialAvatarUrl,
+        initialCccdNumber: initialCccdNumber,
+        initialBhytNumber: initialBhytNumber,
+        initialBhytFacility: initialBhytFacility,
         onPickAvatar: onPickAvatar,
         onAvatarChanged: onAvatarChanged,
         onSave: onSave,
@@ -126,6 +144,9 @@ class _EditPersonalProfileSheetState extends State<EditPersonalProfileSheet> {
   late final TextEditingController _allergiesCtrl;
   late final TextEditingController _conditionsCtrl;
   late final TextEditingController _regionCtrl;
+  late final TextEditingController _cccdCtrl;
+  late final TextEditingController _bhytCtrl;
+  late final TextEditingController _bhytFacilityCtrl;
 
   late String _gender;
   late String _bloodType;
@@ -195,6 +216,15 @@ class _EditPersonalProfileSheetState extends State<EditPersonalProfileSheet> {
     final initialRegionClean =
         (!rawReg.contains('@') && rawReg != 'Chưa cập nhật') ? rawReg : '';
     _regionCtrl = TextEditingController(text: initialRegionClean);
+    _cccdCtrl = TextEditingController(
+      text: widget.initialCccdNumber?.trim() ?? '',
+    );
+    _bhytCtrl = TextEditingController(
+      text: widget.initialBhytNumber?.trim() ?? '',
+    );
+    _bhytFacilityCtrl = TextEditingController(
+      text: widget.initialBhytFacility?.trim() ?? '',
+    );
 
     final rawGender = widget.initialGender?.trim() ?? 'Chưa rõ';
     _gender = _genderOptions.contains(rawGender) ? rawGender : 'Chưa rõ';
@@ -233,6 +263,9 @@ class _EditPersonalProfileSheetState extends State<EditPersonalProfileSheet> {
     _allergiesCtrl.dispose();
     _conditionsCtrl.dispose();
     _regionCtrl.dispose();
+    _cccdCtrl.dispose();
+    _bhytCtrl.dispose();
+    _bhytFacilityCtrl.dispose();
     super.dispose();
   }
 
@@ -251,8 +284,10 @@ class _EditPersonalProfileSheetState extends State<EditPersonalProfileSheet> {
   Future<void> _submit() async {
     final isTab0Invalid = _nameCtrl.text.trim().isEmpty ||
         InputValidators.validateHeightCm(_heightCtrl.text) != null ||
-        InputValidators.validateWeightKg(_weightCtrl.text) != null;
+        InputValidators.validateWeightKg(_weightCtrl.text) != null ||
+        InputValidators.validateCccd(_cccdCtrl.text) != null;
     final isTab1Invalid =
+        InputValidators.validateBhyt(_bhytCtrl.text) != null ||
         InputValidators.validateEmergencyContact(_iceContactCtrl.text) != null;
 
     if (isTab0Invalid && _activeTabIndex != 0) {
@@ -288,6 +323,12 @@ class _EditPersonalProfileSheetState extends State<EditPersonalProfileSheet> {
                 : 'Chưa cập nhật')
             : 'Chưa cập nhật',
         avatarUrl: _currentAvatar,
+        cccdNumber: _cccdCtrl.text.trim().replaceAll(RegExp(r'[\s.\-]+'), ''),
+        bhytNumber: _bhytCtrl.text
+            .trim()
+            .replaceAll(RegExp(r'[\s.\-]+'), '')
+            .toUpperCase(),
+        bhytFacility: _bhytFacilityCtrl.text.trim(),
       );
 
       if (mounted) {
@@ -660,6 +701,19 @@ class _EditPersonalProfileSheetState extends State<EditPersonalProfileSheet> {
           ],
         ),
         const SizedBox(height: 16),
+        _buildLabel('Số CCCD / CMND'),
+        TextFormField(
+          controller: _cccdCtrl,
+          keyboardType: TextInputType.number,
+          validator: InputValidators.validateCccd,
+          decoration: _inputDeco(hint: 'VD: 001084012345 (12 số)'),
+          style: const TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.w500,
+            color: AppColors.iceTextNavy,
+          ),
+        ),
+        const SizedBox(height: 16),
         _buildLabel('Khu vực sinh sống / Tỉnh thành'),
         TextFormField(
           controller: _regionCtrl,
@@ -686,6 +740,30 @@ class _EditPersonalProfileSheetState extends State<EditPersonalProfileSheet> {
           onChanged: (v) {
             if (v != null) setState(() => _bloodType = v);
           },
+        ),
+        const SizedBox(height: 16),
+        _buildLabel('Số thẻ Bảo hiểm y tế (BHYT)'),
+        TextFormField(
+          controller: _bhytCtrl,
+          textCapitalization: TextCapitalization.characters,
+          validator: InputValidators.validateBhyt,
+          decoration: _inputDeco(hint: 'VD: DN4010123456789 hoặc 0123456789'),
+          style: const TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.w500,
+            color: AppColors.iceTextNavy,
+          ),
+        ),
+        const SizedBox(height: 16),
+        _buildLabel('Nơi ĐK KCB ban đầu (BHYT)'),
+        TextFormField(
+          controller: _bhytFacilityCtrl,
+          decoration: _inputDeco(hint: 'VD: BV Đa khoa Trung ương...'),
+          style: const TextStyle(
+            fontSize: 17,
+            fontWeight: FontWeight.w500,
+            color: AppColors.iceTextNavy,
+          ),
         ),
         const SizedBox(height: 16),
         _buildLabel('Đăng ký hiến tạng'),

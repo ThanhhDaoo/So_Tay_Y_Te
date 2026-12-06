@@ -181,6 +181,9 @@ class _PersonalHealthProfileScreenState
                                 ? activeProfile.region
                                 : '',
                             initialAvatarUrl: activeProfile.heroImageAsset,
+                            initialCccdNumber: activeProfile.cccdNumber,
+                            initialBhytNumber: activeProfile.bhytNumber,
+                            initialBhytFacility: activeProfile.bhytFacility,
                             onAvatarChanged: (newPath) async {
                               if (isPrimary) {
                                 await _viewModel.updateAvatar(newPath);
@@ -214,6 +217,9 @@ class _PersonalHealthProfileScreenState
                               weight,
                               region,
                               avatarUrl,
+                              cccdNumber,
+                              bhytNumber,
+                              bhytFacility,
                             }) async {
                               if (isPrimary) {
                                 await _viewModel.updateCurrentUserProfile(
@@ -229,6 +235,9 @@ class _PersonalHealthProfileScreenState
                                   organDonor: organDonor,
                                   region: region,
                                   avatarUrl: avatarUrl,
+                                  cccdNumber: cccdNumber,
+                                  bhytNumber: bhytNumber,
+                                  bhytFacility: bhytFacility,
                                 );
                               } else {
                                 await _viewModel.updateFamilyMemberProfile(
@@ -243,6 +252,9 @@ class _PersonalHealthProfileScreenState
                                   allergies: allergies,
                                   chronicConditions: chronicConditions,
                                   avatarUrl: avatarUrl,
+                                  cccdNumber: cccdNumber,
+                                  bhytNumber: bhytNumber,
+                                  bhytFacility: bhytFacility,
                                 );
                               }
                             },

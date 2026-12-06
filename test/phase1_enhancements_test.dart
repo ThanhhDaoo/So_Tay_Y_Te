@@ -104,6 +104,9 @@ class MockTestAuthRepo implements AuthRepository {
     String? organDonor,
     String? region,
     String? avatarUrl,
+    String? cccdNumber,
+    String? bhytNumber,
+    String? bhytFacility,
   }) async => _user;
 }
 
@@ -271,6 +274,9 @@ void main() {
               organDonor,
               region,
               weight,
+              cccdNumber,
+              bhytNumber,
+              bhytFacility,
             }) async {},
           ),
         ),
@@ -301,6 +307,9 @@ void main() {
               organDonor,
               region,
               weight,
+              cccdNumber,
+              bhytNumber,
+              bhytFacility,
             }) async {},
           ),
         ),
@@ -392,6 +401,9 @@ void main() {
               organDonor,
               region,
               weight,
+              cccdNumber,
+              bhytNumber,
+              bhytFacility,
             }) async {
               savedName = fullName;
               savedHeight = height;
