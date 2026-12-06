@@ -317,7 +317,6 @@ class _HomeScreenState extends State<HomeScreen> {
                     onOpenEmergencyCard: () => Navigator.pushNamed(
                       context,
                       AppRoutes.emergencyCard,
-                      arguments: true,
                     ),
                     onTapProfile: () => widget.onSelectMainTab?.call(3),
                     onOpenAssistant: _openAssistant,
@@ -598,7 +597,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 onTap: () => Navigator.pushNamed(
                   context,
                   AppRoutes.emergencyCard,
-                  arguments: true,
                 ),
               ),
             ],
