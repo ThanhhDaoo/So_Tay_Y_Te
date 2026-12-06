@@ -334,22 +334,6 @@ class _HomeScreenState extends State<HomeScreen> {
                       context,
                       AppRoutes.vitalReports,
                     ),
-                    onAddRecord: () => Navigator.pushNamed(
-                      context,
-                      AppRoutes.addRecord,
-                    ),
-                    onOpenDocuments: () => Navigator.pushNamed(
-                      context,
-                      AppRoutes.documents,
-                    ),
-                    onOpenHealthVideos: () => Navigator.pushNamed(
-                      context,
-                      AppRoutes.healthVideos,
-                    ),
-                    onOpenNutrition: () => Navigator.pushNamed(
-                      context,
-                      AppRoutes.nutritionSupplements,
-                    ),
                   ),
                   const SizedBox(height: 16),
 
