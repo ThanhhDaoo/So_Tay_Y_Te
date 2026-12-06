@@ -56,7 +56,7 @@ void main() {
   });
 
   testWidgets(
-      'HomeScreen shows 8 quick actions, promo carousel, commercial products, and daily tips at 360px',
+      'HomeScreen shows 4 clean quick actions, promo carousel, commercial products, and daily tips at 360px',
       (tester) async {
     tester.view.physicalSize = const Size(360, 800);
     tester.view.devicePixelRatio = 1.0;
@@ -74,15 +74,11 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 300));
 
-    // 8 quick actions in 2 rows
+    // 4 concise quick actions in 1 row
     expect(find.text('Quét máy đo'), findsOneWidget);
-    expect(find.text('Ghi lần khám'), findsOneWidget);
+    expect(find.text('Bệnh án'), findsOneWidget);
     expect(find.text('Bác sĩ riêng'), findsOneWidget);
     expect(find.text('Biểu đồ'), findsAtLeastNWidgets(1));
-    expect(find.text('Bệnh án cũ'), findsOneWidget);
-    expect(find.text('Giấy tờ'), findsOneWidget);
-    expect(find.text('Video tập'), findsOneWidget);
-    expect(find.text('Dinh dưỡng'), findsAtLeastNWidgets(1));
 
     // Long Chau-style consultation & promo banner right below quick actions
     expect(find.text('BẠN ĐANG CẦN TƯ VẤN?'), findsOneWidget);
