@@ -10,6 +10,7 @@ import '../../assistant/view/medical_assistant_sheet.dart';
 import '../viewmodel/home_state.dart';
 import '../viewmodel/home_viewmodel.dart';
 import 'widgets/home_blood_pressure_card.dart';
+import 'widgets/home_commercial_sections.dart';
 import 'widgets/home_medication_tasks_section.dart';
 import 'widgets/home_user_time_header.dart';
 import 'widgets/manual_blood_pressure_sheet.dart';
@@ -333,14 +334,46 @@ class _HomeScreenState extends State<HomeScreen> {
                       context,
                       AppRoutes.vitalReports,
                     ),
+                    onAddRecord: () => Navigator.pushNamed(
+                      context,
+                      AppRoutes.addRecord,
+                    ),
+                    onOpenDocuments: () => Navigator.pushNamed(
+                      context,
+                      AppRoutes.documents,
+                    ),
+                    onOpenHealthVideos: () => Navigator.pushNamed(
+                      context,
+                      AppRoutes.healthVideos,
+                    ),
+                    onOpenNutrition: () => Navigator.pushNamed(
+                      context,
+                      AppRoutes.nutritionSupplements,
+                    ),
                   ),
-                  const SizedBox(height: 22),
+                  const SizedBox(height: 16),
 
                   Padding(
                     padding: AppLayoutTokens.horizontalScreenPadding,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        // Banner Tư vấn & Quảng cáo Đối tác kiểu Long Châu ngay dưới thanh tiện ích
+                        HomePromoCarouselSection(
+                          onOpenPaywall: () => Navigator.pushNamed(
+                            context,
+                            AppRoutes.paywall,
+                          ),
+                          onOpenPrescriptions: () =>
+                              widget.onSelectMainTab?.call(2),
+                          onOpenDoctors: () => Navigator.pushNamed(
+                            context,
+                            AppRoutes.myDoctors,
+                          ),
+                          onOpenAssistant: _openAssistant,
+                        ),
+                        const SizedBox(height: 20),
+
                         // KHỐI 2: Huyết áp hằng ngày + Thước đo phân vùng màu
                         HomeBloodPressureCard(
                           comparison: state.bpComparison,
@@ -380,8 +413,21 @@ class _HomeScreenState extends State<HomeScreen> {
                         _buildHealthOverviewBento(state.healthOverview),
                         const SizedBox(height: 24),
 
-                        // KHỐI 5: Chăm sóc chủ động (Dải thẻ ngang hiện đại)
+                        // KHỐI 6: Chăm sóc chủ động (Dải thẻ ngang hiện đại)
                         _buildCareProgramsStrip(),
+                        const SizedBox(height: 24),
+
+                        // KHỐI 7: Sản phẩm & Thiết bị Y tế gợi ý (Sẵn sàng thương mại hóa)
+                        HomeCommercialShowcaseSection(
+                          onOpenNutrition: () => Navigator.pushNamed(
+                            context,
+                            AppRoutes.nutritionSupplements,
+                          ),
+                        ),
+                        const SizedBox(height: 24),
+
+                        // KHỐI 8: Cẩm nang sống khỏe mỗi ngày cho người cao tuổi
+                        const HomeDailyHealthTipsSection(),
                       ],
                     ),
                   ),

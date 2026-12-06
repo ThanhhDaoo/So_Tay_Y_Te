@@ -22,6 +22,10 @@ class HomeUserTimeHeader extends StatelessWidget {
   final VoidCallback onOpenTimeline;
   final VoidCallback onOpenDoctors;
   final VoidCallback onOpenReports;
+  final VoidCallback? onAddRecord;
+  final VoidCallback? onOpenDocuments;
+  final VoidCallback? onOpenHealthVideos;
+  final VoidCallback? onOpenNutrition;
 
   const HomeUserTimeHeader({
     super.key,
@@ -36,6 +40,10 @@ class HomeUserTimeHeader extends StatelessWidget {
     required this.onOpenTimeline,
     required this.onOpenDoctors,
     required this.onOpenReports,
+    this.onAddRecord,
+    this.onOpenDocuments,
+    this.onOpenHealthVideos,
+    this.onOpenNutrition,
   });
 
   String _weekdayVi(int weekday) {
@@ -352,7 +360,7 @@ class HomeUserTimeHeader extends StatelessWidget {
 
               const SizedBox(height: 14),
 
-              // Hàng 3: Card 4 tiện ích nhanh nổi trên nền trắng
+              // Hàng 3: Lưới 8 tiện ích nhanh (2 hàng x 4 cột) dễ nhìn, 1 chạm cho người cao tuổi
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.symmetric(
@@ -364,46 +372,92 @@ class HomeUserTimeHeader extends StatelessWidget {
                   borderRadius: BorderRadius.circular(20),
                   boxShadow: AppColors.heroOverlapShadow,
                 ),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                child: Column(
                   children: [
-                    Expanded(
-                      child: ClinicalQuickActionTile(
-                        label: 'Quét máy đo',
-                        icon: Icons.document_scanner_rounded,
-                        accentColor: AppColors.heroBlueStart,
-                        badgeBgColor: AppColors.tonalBlueBg,
-                        onTap: onScanBp,
-                      ),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: ClinicalQuickActionTile(
+                            label: 'Quét máy đo',
+                            icon: Icons.document_scanner_rounded,
+                            accentColor: AppColors.heroBlueStart,
+                            badgeBgColor: AppColors.tonalBlueBg,
+                            onTap: onScanBp,
+                          ),
+                        ),
+                        Expanded(
+                          child: ClinicalQuickActionTile(
+                            label: 'Ghi lần khám',
+                            icon: Icons.add_circle_outline_rounded,
+                            accentColor: AppColors.coralAccent,
+                            badgeBgColor: AppColors.tonalCoralBg,
+                            onTap: onAddRecord ?? onOpenTimeline,
+                          ),
+                        ),
+                        Expanded(
+                          child: ClinicalQuickActionTile(
+                            label: 'Bác sĩ riêng',
+                            icon: Icons.medical_services_rounded,
+                            svgAsset: 'assets/icons/ic_doctor_bag.svg',
+                            accentColor: AppColors.tealAccent,
+                            badgeBgColor: AppColors.tonalTealBg,
+                            onTap: onOpenDoctors,
+                          ),
+                        ),
+                        Expanded(
+                          child: ClinicalQuickActionTile(
+                            label: 'Biểu đồ',
+                            icon: Icons.insights_rounded,
+                            accentColor: AppColors.amberAccent,
+                            badgeBgColor: AppColors.tonalAmberBg,
+                            onTap: onOpenReports,
+                          ),
+                        ),
+                      ],
                     ),
-                    Expanded(
-                      child: ClinicalQuickActionTile(
-                        label: 'Hồ sơ bệnh án',
-                        icon: Icons.assignment_rounded,
-                        svgAsset: 'assets/icons/ic_timeline_history.svg',
-                        accentColor: AppColors.indigoAccent,
-                        badgeBgColor: AppColors.tonalIndigoBg,
-                        onTap: onOpenTimeline,
-                      ),
-                    ),
-                    Expanded(
-                      child: ClinicalQuickActionTile(
-                        label: 'Bác sĩ của tôi',
-                        icon: Icons.medical_services_rounded,
-                        svgAsset: 'assets/icons/ic_doctor_bag.svg',
-                        accentColor: AppColors.tealAccent,
-                        badgeBgColor: AppColors.tonalTealBg,
-                        onTap: onOpenDoctors,
-                      ),
-                    ),
-                    Expanded(
-                      child: ClinicalQuickActionTile(
-                        label: 'Biểu đồ chỉ số',
-                        icon: Icons.insights_rounded,
-                        accentColor: AppColors.amberAccent,
-                        badgeBgColor: AppColors.tonalAmberBg,
-                        onTap: onOpenReports,
-                      ),
+                    const SizedBox(height: 6),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          child: ClinicalQuickActionTile(
+                            label: 'Bệnh án cũ',
+                            icon: Icons.assignment_rounded,
+                            svgAsset: 'assets/icons/ic_timeline_history.svg',
+                            accentColor: AppColors.indigoAccent,
+                            badgeBgColor: AppColors.tonalIndigoBg,
+                            onTap: onOpenTimeline,
+                          ),
+                        ),
+                        Expanded(
+                          child: ClinicalQuickActionTile(
+                            label: 'Giấy tờ',
+                            icon: Icons.folder_shared_rounded,
+                            accentColor: AppColors.heroBlueStart,
+                            badgeBgColor: AppColors.tonalBlueBg,
+                            onTap: onOpenDocuments ?? onOpenTimeline,
+                          ),
+                        ),
+                        Expanded(
+                          child: ClinicalQuickActionTile(
+                            label: 'Video tập',
+                            icon: Icons.play_circle_filled_rounded,
+                            accentColor: AppColors.tealAccent,
+                            badgeBgColor: AppColors.tonalTealBg,
+                            onTap: onOpenHealthVideos ?? onOpenReports,
+                          ),
+                        ),
+                        Expanded(
+                          child: ClinicalQuickActionTile(
+                            label: 'Dinh dưỡng',
+                            icon: Icons.spa_rounded,
+                            accentColor: AppColors.amberAccent,
+                            badgeBgColor: AppColors.tonalAmberBg,
+                            onTap: onOpenNutrition ?? onOpenReports,
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
